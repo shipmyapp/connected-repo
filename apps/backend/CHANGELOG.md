@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `notify()` (`modules/notifications/services/notify.notifications.service.ts`): the fan-out and the reminder pick each person's channels and queue one `notification_dispatch` with the switches, or nothing; `notifications.preferences` / `setPreferences`; `users.notification_prefs` (migration 0019, in the export). The journal entry and reminder workflows gain an email step and skip the channels that are off; entry links open the team's own host.
 - `configs/compat.config.ts`: `COMPAT_SHIMS` (dated, checked by `compat.contract.test.ts`, reported to Sentry at start when overdue) and `MINIMUM_APP_BUILD`; the user-app handler answers an `x-app-build` older than the minimum with 426 `UPDATE_REQUIRED` and allows the header in CORS (root ADR-056).
 - `events/task_failures.ts`: every failed pg-tbus task is logged and sent to Sentry (tag `handler: <task>`) before its retry; the webhook's expected HTTP and SSRF refusals are not reported.
 - Better Auth's logged errors go to Sentry (`handler: better-auth`).

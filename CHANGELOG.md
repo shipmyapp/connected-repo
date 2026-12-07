@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Notification choices per kind and channel (root ADR-059, from Kosh): a teammate's new entry and the reminder each go in the app, as a push and by email as the person chose (`users.notification_prefs`, one set per person across teams; defaults unchanged: in the app and pushed, no email). Push needs a device with push on; email a verified address. `LEGAL_VERSION` 2026-12-07 and the privacy notice name the new data.
 - Every device runs a build the server still serves (ADR-056): the app looks for a new version every 30 minutes, on return and on reconnecting, and takes it on its own at the first moment nothing is in hand (no open form, typed field, team switch, sync push or upload), with a strip at the top that pushes the page down.
 - Each user-app request names its build (`x-app-build`); a build older than `MINIMUM_APP_BUILD` (`apps/backend/src/configs/compat.config.ts`) is answered 426 `UPDATE_REQUIRED` and takes the new version, or shows "Update needed". Requests naming no build (mobile apps, OpenAPI, `/mcp`) are never refused.
 - Dated compatibility shims (`COMPAT_SHIMS`) for anything an installed build still reads: a contract test fails, and Sentry is told at start, after a shim's last day.

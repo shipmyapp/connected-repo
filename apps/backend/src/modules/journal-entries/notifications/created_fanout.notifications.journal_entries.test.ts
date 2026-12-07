@@ -3,14 +3,16 @@ import { defaultContext } from "@backend/test/setup";
 import { addMember, createSharedTeam, memberIdOf } from "@backend/test/utils/team.utils";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const triggerNotification = vi.fn().mockResolvedValue(undefined);
+const notify = vi.fn().mockResolvedValue({ sent: true });
 
-// The test setup has already loaded the handler with the real sender: load it
-// again with the sender faked, on the same database handle (the test transaction).
+// The test setup has already loaded the handler with the real notify(): load
+// it again with notify() faked, on the same database handle (the test transaction).
 let handler: typeof import("./created_fanout.notifications.journal_entries.js").journalEntryCreatedFanoutHandler;
 beforeAll(async () => {
 	vi.resetModules();
-	vi.doMock("@backend/utils/notifications.utils", () => ({ triggerNotification }));
+	vi.doMock("@backend/modules/notifications/services/notify.notifications.service", () => ({
+		notify,
+	}));
 	vi.doMock("@backend/db/db", () => ({ db }));
 	handler = (await import("./created_fanout.notifications.journal_entries.js"))
 		.journalEntryCreatedFanoutHandler;
@@ -27,12 +29,11 @@ const fanOut = (teamId: string, authorUserId: string) =>
 		},
 	});
 
-const recipients = (): string[] =>
-	triggerNotification.mock.calls.map(([call]) => call.subscriberId);
+const recipients = (): string[] => notify.mock.calls.map(([call]) => call.userId);
 
 describe("journal_entry_created_fanout", () => {
 	beforeEach(() => {
-		triggerNotification.mockClear();
+		notify.mockClear();
 	});
 
 	it("tells every other member of the team (team ids are ULIDs, not uuids)", async () => {
@@ -45,8 +46,12 @@ describe("journal_entry_created_fanout", () => {
 
 		expect(recipients().sort()).toEqual([first.user.id, second.user.id].sort());
 		expect(recipients()).not.toContain(owner.user.id);
-		for (const [call] of triggerNotification.mock.calls) {
-			expect(call.workflowId).toBe("journal-entry-created");
+		for (const [call] of notify.mock.calls) {
+			expect(call.kind).toBe("journal_entry_created");
+			expect(call.payload).toMatchObject({
+				entryId: "01JTESTENTRY0000000000000",
+				authorName: "Ada",
+			});
 		}
 	});
 
@@ -54,7 +59,7 @@ describe("journal_entry_created_fanout", () => {
 		if (!defaultContext) throw new Error("test context missing");
 		const { teamId, owner } = await createSharedTeam(defaultContext);
 		await fanOut(teamId, owner.user.id);
-		expect(triggerNotification).not.toHaveBeenCalled();
+		expect(notify).not.toHaveBeenCalled();
 	});
 
 	it("skips a member who has left (soft-deleted row)", async () => {
@@ -71,5 +76,26 @@ describe("journal_entry_created_fanout", () => {
 		await fanOut(teamId, owner.user.id);
 
 		expect(recipients()).toEqual([staying.user.id]);
+	});
+
+	it("links to the team's own host when it has one", async () => {
+		if (!defaultContext) throw new Error("test context missing");
+		const { teamId, owner } = await createSharedTeam(defaultContext);
+		await addMember(owner, teamId, "Member");
+		await db.teamsApp.find(teamId).update({ slug: `fan${Date.now()}` });
+		await fanOut(teamId, owner.user.id);
+		const call = notify.mock.calls[0]?.[0];
+		expect(call?.payload.appUrl).toMatch(/^https?:\/\//);
+	});
+
+	it("throws only when every recipient failed, so pg-tbus retries", async () => {
+		if (!defaultContext) throw new Error("test context missing");
+		const { teamId, owner } = await createSharedTeam(defaultContext);
+		await addMember(owner, teamId, "Member");
+		await addMember(owner, teamId, "Member");
+		notify.mockRejectedValueOnce(new Error("down"));
+		await expect(fanOut(teamId, owner.user.id)).resolves.toBeUndefined();
+		notify.mockRejectedValueOnce(new Error("down")).mockRejectedValueOnce(new Error("down"));
+		await expect(fanOut(teamId, owner.user.id)).rejects.toThrow("all 2 notifications failed");
 	});
 });

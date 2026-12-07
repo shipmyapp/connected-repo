@@ -5,8 +5,8 @@ The code is wired; a deployment needs accounts and environment values. Every mes
 | Workflow (`apps/backend/src/novu/workflows/`) | Channels | Sent when |
 | --- | --- | --- |
 | `team-invitation` | email | someone is invited to a team by email |
-| `journal-entry-created` | in-app, push | a team member writes an entry (to the team's other members) |
-| `user-reminder` | in-app, push | a person's journal reminder time comes (`reminder_dispatch` cron) |
+| `journal-entry-created` | in-app, push, email (each as the person chose) | a team member writes an entry (to the team's other members) |
+| `user-reminder` | in-app, push, email (each as the person chose) | a person's journal reminder time comes (`reminder_dispatch` cron) |
 | `user-created` | in-app, push | an account is created |
 | `test-push` | in-app, push | `notifications.testSendPush` (development aid) |
 

@@ -12,6 +12,7 @@ TODO: effective date (keep it equal to `LEGAL_VERSION`).
 |---|---|---|
 | Sign-in identity from Google or Apple (name, email, picture, provider account id) | To sign you in | While your account exists |
 | Your profile settings (time zone, theme, reminder times) | To run the app as you set it | While your account exists |
+| Your notification choices: for each kind of notification (a teammate's new entry, your reminder), whether it reaches you in the app, as a push and by email | To send each notification only the ways you chose, on every device and in every team | While your account exists |
 | Content you create (journal entries, attached files) | To show it to you and your team | Until you delete it or your account |
 | Team memberships and invitations (email or phone of people you invite) | To share with your team | While the team exists |
 | Sessions (IP address, browser, operating system, device) | Security, "Where you're signed in", rate limits | Up to 30 days per session |

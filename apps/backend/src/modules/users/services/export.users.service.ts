@@ -35,6 +35,7 @@ export async function exportAccountData(userId: string, now = Date.now()): Promi
 			"themeSetting",
 			"journalReminderTimes",
 			"asks",
+			"notificationPrefs",
 			"legalAcceptedVersion",
 			"legalAcceptedAt",
 			"deletionRequestedAt",

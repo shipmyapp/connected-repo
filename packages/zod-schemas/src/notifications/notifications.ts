@@ -53,6 +53,18 @@ export const notificationPreferencesZod = z.object(kindShape).strict();
 
 export type NotificationPreferences = Partial<Record<NotificationKind, Partial<Channels>>>;
 
+/** `notifications.preferences` and `notifications.setPreferences`. */
+export const notificationPreferencesViewZod = z.object({
+	preferences: notificationPreferencesZod,
+	/** A verified address on the account: email can reach the person. */
+	canEmail: z.boolean(),
+});
+export type NotificationPreferencesView = z.infer<typeof notificationPreferencesViewZod>;
+
+export const setNotificationPreferencesInputZod = z.object({
+	preferences: notificationPreferencesZod,
+});
+
 /**
  * The defaults are what the app did before there was a choice: in the app and
  * as a push, no email. Every channel of every kind can be switched.

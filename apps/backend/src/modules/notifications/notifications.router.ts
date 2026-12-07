@@ -2,6 +2,10 @@ import { db } from "@backend/db/db";
 import { deviceKeyOf } from "@backend/modules/devices/device_cookie.devices.middleware";
 import { buildInboxCredentials } from "@backend/modules/notifications/services/inbox_credentials.notifications.service";
 import {
+	preferencesOf,
+	savePreferences,
+} from "@backend/modules/notifications/services/preferences.notifications.service";
+import {
 	registerFcmDevice,
 	revokeFcmDevice,
 	tokenDeviceKey,
@@ -10,6 +14,10 @@ import { rpcProtectedProcedure } from "@backend/procedures/protected.procedure";
 import { rpcSuperAdminProcedure } from "@backend/procedures/super_admin.procedure";
 import { triggerNotification } from "@backend/utils/notifications.utils";
 import { devicePlatformZod } from "@connected-repo/zod-schemas/enums.zod";
+import {
+	notificationPreferencesViewZod,
+	setNotificationPreferencesInputZod,
+} from "@connected-repo/zod-schemas/notifications/notifications";
 import { uniqueTimeArrayZod, zString } from "@connected-repo/zod-schemas/zod_utils";
 import { z } from "zod";
 
@@ -91,6 +99,16 @@ const setReminderTimes = rpcProtectedProcedure
 		return { times: input.times };
 	});
 
+/** The person's choices per kind and channel (root ADR-059): one set for the account. */
+const preferences = rpcProtectedProcedure
+	.output(notificationPreferencesViewZod)
+	.handler(({ context: { user } }) => preferencesOf(user.id));
+
+const setPreferences = rpcProtectedProcedure
+	.input(setNotificationPreferencesInputZod)
+	.output(notificationPreferencesViewZod)
+	.handler(({ input, context: { user } }) => savePreferences(user.id, input.preferences));
+
 // Behind super-admin gate — any authenticated user calling this could spam
 // their own OS-level push and consume Novu quota. The super-admin procedure
 // also layers a 30 req/min rate limit for a second line of defense.
@@ -117,5 +135,7 @@ export const notificationsRouter = {
 	inboxCredentials,
 	getReminderTimes,
 	setReminderTimes,
+	preferences,
+	setPreferences,
 	testSendPush,
 };

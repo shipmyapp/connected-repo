@@ -120,8 +120,11 @@ export const authEmailWorkflow = workflow(
   HTML; `emailCard` escapes its title and paragraphs itself.
 - A push that opens a screen when tapped passes `providers: fcmTapTo({ path,
   url })` (`novu/lib/push.ts`) as the step's options.
-- A step that a person may have turned off takes `skip` (see the channel flags
-  in `novu/lib/channels.ts` once notification preferences exist).
+- A workflow of a switchable kind (sent through `notify()`, root ADR-059)
+  spreads `...CHANNEL_FLAGS` into its `payloadSchema` properties and gives each
+  step `skip: skipInApp(payload)` / `skipPush(payload)` / `skipEmail(payload)`
+  (`novu/lib/channels.ts`). An auth or invitation email has no kind and no
+  flags.
 - Then: add the id to the expected list in
   `src/request_handlers/novu.handler.test.ts`, trigger it through
   `queueNotification` (request) or `triggerNotification` (task), and the next

@@ -92,7 +92,7 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 
 | What | From | Why |
 |---|---|---|
-| Notification preferences per kind and channel (`users.notification_prefs`, channel choice in `queueNotification`, a settings page). | Kosh 8bd8be2 | Every app needs it, but it needs a decision first: per-step `skip` in Novu dashboard-format workflows (unverified) or Novu's own subscriber preferences. It also needs a migration, export and privacy text. |
+| Notification preferences per kind and channel (`users.notification_prefs`, channel choice in `queueNotification`, a settings page). | Kosh 8bd8be2 | Ported (owner, 2026-12-07) with the bridge: per-step `skip` from the channel switches `notify()` puts in the payload (ADR-059). |
 | Pull to refresh, keyboard inset and focused-field scroll. | Kosh becceac | The template avoids keyboard-driven layout changes (`AppLayout` dismissed the iOS keyboard), so this needs iOS Safari testing. Pull to refresh would have to force a DataWorker sync. |
 | Dialog `isDirty` discard confirm. | Kosh becceac | Wire it into the shared drawer wrapper together with an e2e of Back. |
 | Console view of installs per person. | MPI ef003283, 8eb2a7e1 | The data is in `devices`; a super-admin read and a Users column are needed. |
