@@ -145,6 +145,8 @@ Push to the deploy branch.
 
 The new backend migrates while the old one still serves. That is safe because migrations only add: one per pull request, and a drop comes a release after the code stops reading the column (`apps/backend/AGENTS.md`, ADR-B01).
 
+Installed apps keep their build until they take the new one (root ADR-056). Renaming or removing something an installed build reads, a sync select schema included, goes through a dated `COMPAT_SHIMS` entry in `apps/backend/src/configs/compat.config.ts`; when the shim goes, `MINIMUM_APP_BUILD` rises and older builds are told to update (426). If a deploy ever leaves an installed app stuck, `/reset` on the app's host clears the saved app and keeps the sign-in and unsynced changes.
+
 **Rollback:**
 - Application mode: the Application → Deployments → redeploy the previous one.
 - Compose mode: redeploy the previous commit.
