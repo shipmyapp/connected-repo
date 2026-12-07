@@ -10,6 +10,7 @@ import { Paper } from "@connected-repo/ui-mui/layout/Paper";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { AppVersionLabel } from "@frontend/components/AppVersionLabel";
 import { LegalLinks } from "@frontend/components/LegalLinks";
+import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { env, isTest } from "@frontend/configs/env.config";
 import {
 	authorizeUrl,
@@ -161,7 +162,7 @@ export const LoginPage = () => {
 	return (
 		<Box
 			sx={{
-				minHeight: "100vh",
+				minHeight: `calc(100vh - ${TOP_INSET})`,
 				display: "flex",
 				alignItems: "center",
 				justifyContent: "center",

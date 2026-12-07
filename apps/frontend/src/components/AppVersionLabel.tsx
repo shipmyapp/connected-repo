@@ -1,5 +1,6 @@
 import { Typography } from "@connected-repo/ui-mui/data-display/Typography";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
+import { reloadToLatest } from "@frontend/lib/app-update/app-update";
 import { APP_COMMIT, APP_VERSION } from "@frontend/utils/app_version";
 import { checkForSwUpdate } from "@frontend/utils/sw_update_check";
 import { useState } from "react";
@@ -14,8 +15,8 @@ interface AppVersionLabelProps {
 /**
  * Version-number label. Reads as plain caption text; tapping it forces the
  * browser to re-check the service-worker registration against the server
- * and toasts the outcome. If a new SW is found, the global PwaUpdatePrompt
- * takes over (same flow as the automatic periodic check).
+ * and toasts the outcome. A new version found is taken at once
+ * (`reloadToLatest`): the tap asked for it (root ADR-056).
  */
 export const AppVersionLabel = ({ prefix, align = "center" }: AppVersionLabelProps) => {
 	const [checking, setChecking] = useState(false);
@@ -26,7 +27,8 @@ export const AppVersionLabel = ({ prefix, align = "center" }: AppVersionLabelPro
 		try {
 			const result = await checkForSwUpdate();
 			if (result === "already-updating") {
-				toast.info("A new version is downloading…");
+				toast.info("Updating to the new version…");
+				await reloadToLatest();
 			} else if (result === "up-to-date") {
 				toast.success("You're on the latest version.");
 			} else {

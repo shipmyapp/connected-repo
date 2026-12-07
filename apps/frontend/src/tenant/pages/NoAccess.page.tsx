@@ -6,6 +6,7 @@ import { Container } from "@connected-repo/ui-mui/layout/Container";
 import { Paper } from "@connected-repo/ui-mui/layout/Paper";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { DEFAULT_APP_BRAND } from "@connected-repo/zod-schemas/tenant.utils";
+import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { useAsksStore } from "@frontend/lib/asks/asks.store";
 import { useTenant } from "@frontend/tenant/TenantContext";
 import { sharedAppUrl } from "@frontend/tenant/tenant.resolver";
@@ -46,7 +47,7 @@ export default function NoAccessPage() {
 	return (
 		<Box
 			sx={{
-				minHeight: "100vh",
+				minHeight: `calc(100vh - ${TOP_INSET})`,
 				display: "flex",
 				alignItems: "center",
 				justifyContent: "center",

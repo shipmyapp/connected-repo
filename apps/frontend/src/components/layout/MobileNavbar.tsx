@@ -7,6 +7,7 @@ import { Toolbar } from "@connected-repo/ui-mui/navigation/Toolbar";
 import { BrandMark } from "@frontend/components/layout/BrandMark";
 import { ProfileAvatarLink } from "@frontend/components/layout/ProfileAvatarLink";
 import { SyncBubble } from "@frontend/components/layout/SyncBubble";
+import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { NovuInbox } from "@frontend/components/notifications/NovuInbox";
 import { navItems } from "@frontend/configs/nav.config";
 import { useWorkspace } from "@frontend/contexts/WorkspaceContext";
@@ -39,6 +40,7 @@ export const MobileNavbar = () => {
 				position="sticky"
 				elevation={0}
 				sx={{
+					top: TOP_INSET,
 					bgcolor: "background.paper",
 					borderBottom: "1px solid",
 					borderColor: "divider",
