@@ -145,12 +145,11 @@ ENV BACKEND_UPSTREAM=backend:3000
 
 # Build-time smoke test: run the whole entrypoint pipeline, then `nginx -t` on
 # the rendered config, so a template typo or a missing variable fails the
-# build instead of crash-looping on deploy. 127.0.0.1 because nginx resolves
-# upstreams while parsing and `backend` does not exist in the build sandbox.
+# build instead of crash-looping on deploy. The backend is resolved per
+# request, so the default `backend:3000`, unknown in the build sandbox, passes.
 # Realistic values run the Sentry tunnel, CSP-report and MCP-host derivations
 # for real.
 RUN SENTRY_DSN='https://public@o0.ingest.sentry.io/1' \
-    BACKEND_UPSTREAM='127.0.0.1:3000' \
     CSP_CONNECT_EXTRA='https://s3.example.com' \
     MCP_PUBLIC_URL='https://mcp.example.com' \
     /docker-entrypoint.sh nginx -t

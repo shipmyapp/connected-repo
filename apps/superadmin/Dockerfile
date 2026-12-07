@@ -72,7 +72,7 @@ RUN chmod +x /docker-entrypoint.d/05-render-nginx-conf.envsh
 # backend's App Name (deploy/dokploy/superadmin.env).
 ENV BACKEND_UPSTREAM=backend:3000
 # Build-time smoke test of the rendered config (see apps/frontend/Dockerfile).
-RUN BACKEND_UPSTREAM='127.0.0.1:3000' /docker-entrypoint.sh nginx -t
+RUN /docker-entrypoint.sh nginx -t
 EXPOSE 80
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
   CMD curl -fsS http://localhost/healthz || exit 1

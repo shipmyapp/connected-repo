@@ -1,11 +1,13 @@
 # Rendered at container start by the nginx image's envsubst step, which
-# expands ${BACKEND_UPSTREAM} only (exported by
+# expands ${BACKEND_UPSTREAM} and ${NGINX_LOCAL_RESOLVERS} (exported by
 # /docker-entrypoint.d/05-render-nginx-conf.envsh). Every other $var is nginx's own.
 
-upstream backend_upstream {
-    server ${BACKEND_UPSTREAM};
-    keepalive 16;
-}
+# The backend is looked up per request through the container's DNS, not once
+# at startup: a backend that is down, restarting or not yet on the network
+# answers with 502 for that moment instead of keeping nginx from starting at
+# all. valid=10s picks up a redeployed backend's new address.
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+resolver_timeout 5s;
 
 # Client address. Exactly one proxy is in front of this nginx: Dokploy's
 # Traefik, which connects from a private Docker or Swarm network address and
@@ -57,7 +59,10 @@ server {
     # Same origin from the browser, so the session cookie stays first-party.
     # The console calls nothing else: the rest of /api/ answers 404 below.
     location /api/auth/ {
-        proxy_pass http://backend_upstream;
+        # A variable makes nginx resolve at request time (see `resolver` above).
+        # No URI part, so the request's path and query pass through unchanged.
+        set $backend_upstream http://${BACKEND_UPSTREAM};
+        proxy_pass $backend_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         # One address, the client's (set_real_ip_from above): a client's own
@@ -76,7 +81,10 @@ server {
     }
 
     location /api/super-admin/ {
-        proxy_pass http://backend_upstream;
+        # A variable makes nginx resolve at request time (see `resolver` above).
+        # No URI part, so the request's path and query pass through unchanged.
+        set $backend_upstream http://${BACKEND_UPSTREAM};
+        proxy_pass $backend_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;

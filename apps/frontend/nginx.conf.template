@@ -1,12 +1,15 @@
 # Rendered at container start by the nginx image's envsubst step (20-), which
-# expands ${BACKEND_UPSTREAM}, ${SENTRY_INGEST_URL}, ${SENTRY_INGEST_HOST} and
-# ${MCP_HOST} (exported by /docker-entrypoint.d/05-render-nginx-conf.envsh).
+# expands ${BACKEND_UPSTREAM}, ${NGINX_LOCAL_RESOLVERS}, ${SENTRY_INGEST_URL},
+# ${SENTRY_INGEST_HOST} and ${MCP_HOST} (exported by
+# /docker-entrypoint.d/05-render-nginx-conf.envsh).
 # Every other $var is nginx's own.
 
-upstream backend_upstream {
-    server ${BACKEND_UPSTREAM};
-    keepalive 32;
-}
+# The backend is looked up per request through the container's DNS, not once
+# at startup: a backend that is down, restarting or not yet on the network
+# answers with 502 for that moment instead of keeping nginx from starting at
+# all. valid=10s picks up a redeployed backend's new address.
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+resolver_timeout 5s;
 
 # Client address. Exactly one proxy is in front of this nginx: Dokploy's
 # Traefik, which connects from a private Docker or Swarm network address and
@@ -62,7 +65,10 @@ server {
         limit_except POST { deny all; }
         client_max_body_size 5m;
 
-        proxy_pass ${SENTRY_INGEST_URL};
+        # Resolved per request too (a variable), so a DNS hiccup at start cannot
+        # stop nginx. The variable holds the full ingest URI, sent as is.
+        set $sentry_ingest ${SENTRY_INGEST_URL};
+        proxy_pass $sentry_ingest;
         proxy_http_version 1.1;
         # Sentry's ingest routes on Host and would 404 on the visible origin.
         proxy_set_header Host ${SENTRY_INGEST_HOST};
@@ -80,7 +86,10 @@ server {
     # manifest on its own host) and every OpenAPI route. Same origin from the
     # browser, so cookies stay first-party and CORS is not involved.
     location /api/ {
-        proxy_pass http://backend_upstream;
+        # A variable makes nginx resolve at request time (see `resolver` above).
+        # No URI part, so the request's path and query pass through unchanged.
+        set $backend_upstream http://${BACKEND_UPSTREAM};
+        proxy_pass $backend_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         # One address, the client's (set_real_ip_from above): a client's own
@@ -109,7 +118,10 @@ server {
     # on this host and the MCP host's own server block below serves them.
     # Responses are streamed as they come (no buffering).
     location = /mcp {
-        proxy_pass http://backend_upstream;
+        # A variable makes nginx resolve at request time (see `resolver` above).
+        # No URI part, so the request's path and query pass through unchanged.
+        set $backend_upstream http://${BACKEND_UPSTREAM};
+        proxy_pass $backend_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -127,7 +139,10 @@ server {
     }
 
     location ^~ /.well-known/oauth- {
-        proxy_pass http://backend_upstream;
+        # A variable makes nginx resolve at request time (see `resolver` above).
+        # No URI part, so the request's path and query pass through unchanged.
+        set $backend_upstream http://${BACKEND_UPSTREAM};
+        proxy_pass $backend_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -182,7 +197,10 @@ server {
     client_max_body_size 5m;
 
     location / {
-        proxy_pass http://backend_upstream;
+        # A variable makes nginx resolve at request time (see `resolver` above).
+        # No URI part, so the request's path and query pass through unchanged.
+        set $backend_upstream http://${BACKEND_UPSTREAM};
+        proxy_pass $backend_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;

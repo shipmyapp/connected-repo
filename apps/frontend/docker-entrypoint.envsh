@@ -14,6 +14,27 @@ export BACKEND_UPSTREAM
 
 echo "[entrypoint] BACKEND_UPSTREAM=${BACKEND_UPSTREAM}"
 
+# nginx resolves the backend (and the Sentry tunnel) per request through
+# ${NGINX_LOCAL_RESOLVERS}: the container's DNS servers, read from
+# /etc/resolv.conf as the base image's 15-local-resolvers.envsh would (that
+# script stays off: it leaves the value empty when no nameserver is set).
+# Falls back to Docker's embedded DNS. A backend named in /etc/hosts
+# (`--add-host`, `extra_hosts`) is not in DNS, so its IPv4 address is used.
+if [ -z "${NGINX_LOCAL_RESOLVERS:-}" ]; then
+    NGINX_LOCAL_RESOLVERS=$(awk 'BEGIN{ORS=" "} $1=="nameserver" {if ($2 ~ ":") {print "["$2"]"} else {print $2}}' /etc/resolv.conf 2>/dev/null || true)
+    NGINX_LOCAL_RESOLVERS="${NGINX_LOCAL_RESOLVERS% }"
+fi
+: "${NGINX_LOCAL_RESOLVERS:=127.0.0.11}"
+export NGINX_LOCAL_RESOLVERS
+echo "[entrypoint] NGINX_LOCAL_RESOLVERS=${NGINX_LOCAL_RESOLVERS}"
+backend_host="${BACKEND_UPSTREAM%:*}"
+backend_hosts_ip=$(awk -v h="$backend_host" '$1 ~ /^[0-9.]+$/ { for (i = 2; i <= NF; i++) if ($i == h) { print $1; exit } }' /etc/hosts 2>/dev/null || true)
+if [ -n "$backend_hosts_ip" ]; then
+    BACKEND_UPSTREAM="${backend_hosts_ip}:${BACKEND_UPSTREAM##*:}"
+    export BACKEND_UPSTREAM
+    echo "[entrypoint] BACKEND_UPSTREAM=${BACKEND_UPSTREAM} (from /etc/hosts)"
+fi
+
 # Extra origins for the CSP's connect-src (space-separated): the S3 endpoint
 # or bucket host for presigned uploads, a CDN, a self-hosted Novu. Blank is fine.
 : "${CSP_CONNECT_EXTRA:=}"
