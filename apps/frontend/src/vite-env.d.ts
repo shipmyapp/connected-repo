@@ -9,3 +9,6 @@
 interface Window {
 	chrome?: unknown;
 }
+
+/** When this build was made (ISO time), from `define` in vite.config.ts. */
+declare const __APP_BUILT_AT__: string;

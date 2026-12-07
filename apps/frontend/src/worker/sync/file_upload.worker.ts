@@ -1,8 +1,26 @@
 import { orpcFetch } from "@frontend/utils/orpc.client";
+import { isUpdateRequired } from "@frontend/utils/update_required.channel";
 import { filesDb } from "../db/files.db";
 import type { StoredFile } from "../db/schema.db.types";
 import { OPFSManager } from "../utils/opfs.manager";
 import { getMediaProxy } from "../worker.context";
+import {
+	SYNC_ENGINE_STATE_CHANNEL,
+	type UploadsInFlightMessage,
+} from "./sync-engine-state.channel";
+
+const syncEngineStateChannel: BroadcastChannel | null =
+	typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_ENGINE_STATE_CHANNEL) : null;
+
+/** How many uploads are on their way: a new version waits for none (lib/app-update `isMidTask`). */
+const broadcastUploadsInFlight = (uploadsInFlight: number): void => {
+	const msg: UploadsInFlightMessage = { uploadsInFlight };
+	try {
+		syncEngineStateChannel?.postMessage(msg);
+	} catch {
+		// Best effort: the page then only waits for the sync cycle.
+	}
+};
 
 /**
  * State-machine driver for the local → CDN upload pipeline.
@@ -58,6 +76,8 @@ class FileUploadWorker implements FileUploadWorkerApi {
 	 */
 	async run(): Promise<void> {
 		if (this.isProcessing) return;
+		// The server refused this build: every presign would be refused too.
+		if (isUpdateRequired()) return;
 		this.isProcessing = true;
 
 		try {
@@ -70,8 +90,10 @@ class FileUploadWorker implements FileUploadWorkerApi {
 				if (!this.isDueForRetry(row, "main") && !this.isDueForRetry(row, "thumbnail")) continue;
 
 				this.inFlight.add(row.id);
+				broadcastUploadsInFlight(this.inFlight.size);
 				void this.processFile(row).finally(() => {
 					this.inFlight.delete(row.id);
+					broadcastUploadsInFlight(this.inFlight.size);
 				});
 			}
 		} finally {
@@ -164,10 +186,11 @@ class FileUploadWorker implements FileUploadWorkerApi {
 				lastError: null,
 			});
 		} catch (err) {
-			await filesDb.updateUploadState(row.id, "main", {
-				state: row.mainUploadAttempts + 1 >= MAX_ATTEMPTS ? "abandoned" : "failed",
-				lastError: err instanceof Error ? err.message : String(err),
-			});
+			await filesDb.updateUploadState(
+				row.id,
+				"main",
+				this.afterFailure(row.mainUploadAttempts, err),
+			);
 		}
 	}
 
@@ -224,11 +247,26 @@ class FileUploadWorker implements FileUploadWorkerApi {
 				lastError: null,
 			});
 		} catch (err) {
-			await filesDb.updateUploadState(row.id, "thumbnail", {
-				state: row.thumbnailUploadAttempts + 1 >= MAX_ATTEMPTS ? "abandoned" : "failed",
-				lastError: err instanceof Error ? err.message : String(err),
-			});
+			await filesDb.updateUploadState(
+				row.id,
+				"thumbnail",
+				this.afterFailure(row.thumbnailUploadAttempts, err),
+			);
 		}
+	}
+
+	/**
+	 * A failed try counts against `MAX_ATTEMPTS`, except when the server refused
+	 * this build (426, root ADR-056): the file waits, its tries intact, for the
+	 * new version to upload it.
+	 */
+	private afterFailure(
+		attemptsBefore: number,
+		err: unknown,
+	): { state: "pending" | "failed" | "abandoned"; attempts?: number; lastError: string } {
+		const lastError = err instanceof Error ? err.message : String(err);
+		if (isUpdateRequired()) return { state: "pending", attempts: attemptsBefore, lastError };
+		return { state: attemptsBefore + 1 >= MAX_ATTEMPTS ? "abandoned" : "failed", lastError };
 	}
 
 	/**

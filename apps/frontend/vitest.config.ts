@@ -17,6 +17,8 @@ export default defineConfig({
 		},
 	},
 	oxc: { jsx: { runtime: "automatic" } },
+	// vite.config.ts stamps the build's time; tests get a fixed one.
+	define: { __APP_BUILT_AT__: JSON.stringify("2026-12-01T00:00:00.000Z") },
 	test: {
 		environment: "node",
 		setupFiles: ["./src/test/setup.ts"],

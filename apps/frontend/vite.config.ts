@@ -50,6 +50,12 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		base: "/",
+		define: {
+			// The build's own time: every user-app request names it (`x-app-build`,
+			// utils/app_version.ts), and the server answers a build older than
+			// its MINIMUM_APP_BUILD with 426 (root ADR-056). Workers get it too.
+			__APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+		},
 		worker: {
 			format: "es",
 		},
