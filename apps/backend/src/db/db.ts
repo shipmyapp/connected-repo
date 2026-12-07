@@ -17,6 +17,7 @@ import { FileTable } from "@backend/modules/files/tables/files.table";
 import { StorageObjectDeletionTable } from "@backend/modules/files/tables/storage_object_deletions.table";
 import { JournalEntryTable } from "@backend/modules/journal-entries/tables/journal_entries.table";
 import { ApiProductRequestLogsTable } from "@backend/modules/logs/tables/api_product_request_logs.table";
+import { NovuSyncStateTable } from "@backend/modules/notifications/tables/novu_sync_state.table";
 import { PushDeviceTable } from "@backend/modules/notifications/tables/push_devices.table";
 import { PromptsTable } from "@backend/modules/prompts/tables/prompts.table";
 import { SubscriptionsTable } from "@backend/modules/subscriptions/tables/subscriptions.table";
@@ -62,6 +63,8 @@ export const db = orchidORM(
 		pushDevices: PushDeviceTable,
 		// One row per device, per account: installs, push address and permissions.
 		devices: DeviceTable,
+		// The workflow code last synced to Novu (root ADR-059).
+		novuSyncState: NovuSyncStateTable,
 		// Connected apps (ADR-045)
 		oauthClients: OAuthClientTable,
 		oauthAccessTokens: OAuthAccessTokenTable,

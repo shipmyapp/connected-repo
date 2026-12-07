@@ -3,6 +3,7 @@ import { applyDeviceCookie } from "@backend/modules/devices/device_cookie.device
 import { isOAuthServerCall } from "@backend/modules/user_mcp/oauth.user_mcp.config";
 import { prepareAuthorizeClient } from "@backend/modules/user_mcp/services/client_metadata_document.user_mcp.service";
 import { betterAuthHandler } from "@backend/request_handlers/better_auth.handler";
+import { NOVU_BRIDGE_PATH, novuHandler } from "@backend/request_handlers/novu.handler";
 import {
 	handleOAuthRegistration,
 	isOAuthRegistrationRequest,
@@ -114,6 +115,12 @@ export async function mainRequestDispatcher(req: NodeHttpRequest, res: NodeHttpR
 		// /oauth2/register takes public clients only over HTTP.
 		if (isOAuthRegistrationRequest(requestUrl)) {
 			return await handleOAuthRegistration(req, res);
+		}
+
+		// 2d2. The Novu workflow bridge (root ADR-059): Novu's own signed calls,
+		// never a browser's, so no device cookie.
+		if (requestUrl === NOVU_BRIDGE_PATH || requestUrl?.startsWith(`${NOVU_BRIDGE_PATH}?`)) {
+			return await novuHandler.handle(req, res);
 		}
 
 		// 2e. The device cookie: sign-in and the app's procedures carry it,

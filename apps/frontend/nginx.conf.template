@@ -83,8 +83,9 @@ server {
 
     # Everything under /api/* goes to the backend: /api/auth/* (Better Auth and
     # the OAuth provider), /api/user-app/* (oRPC), /api/tenant/* (a team's web
-    # manifest on its own host) and every OpenAPI route. Same origin from the
-    # browser, so cookies stay first-party and CORS is not involved.
+    # manifest on its own host), /api/novu (the Novu workflow bridge, called by
+    # Novu with a signature, root ADR-059) and every OpenAPI route. Same origin
+    # from the browser, so cookies stay first-party and CORS is not involved.
     location /api/ {
         # A variable makes nginx resolve at request time (see `resolver` above).
         # No URI part, so the request's path and query pass through unchanged.

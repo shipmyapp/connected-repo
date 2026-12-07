@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `test:contract` (`vitest.contract.config.ts`) and `modules/user_mcp/mcp_surface.contract.test.ts` + snapshot.
 
 ### Changed
+- Novu on the bridge (root ADR-059): workflows in `src/novu/workflows` are `@novu/framework` code (same ids and wording) served at `/api/novu` (`request_handlers/novu.handler.ts`, HMAC-checked); at start `novu/sync_on_start.ts` syncs the bridge once when the code's fingerprint differs from `novu_sync_state` (migration 0018) or Novu lacks a workflow, retried after 8 s, 30 s and 2 min. `novu:sync` added; `novu:pull` writes `.novu-pull/<id>.json`; `novu:status`, `novu:check` and `ensureNovuWorkflows` removed; the build is `tsc && tsc-alias` again.
 - `WEBAPP_URL`, `VITE_API_URL`, `S3_ENDPOINT` and `REDIS_URL` errors say what a valid value looks like and, for the URLs, what was given.
 - Raw SQL carries `// raw-sql: <why>` (root ADR-057); the new-entry fan-out reads its recipients through Orchid.
 - Request-context stamps (`team_id`, `created_by_team_member_id`) are runtime defaults (`stampedOnInsert`), never `setOnCreate`.

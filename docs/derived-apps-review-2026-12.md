@@ -61,7 +61,7 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | `underLock` helper without the tracing. | Kosh 58124e8 | Five crons with about 20 lines each. A refactor with no behaviour change; not worth the churn now. |
 | Email + password sign-in in production. | Kosh 0532177 | ADR-020/047: OAuth-only is the safer template default. An opt-in would also need password re-auth for sensitive procedures and per-address limits. |
 | Account deletion cancelled by signing in. | Kosh fed1ff6 | ADR-046 keeps an explicit `cancelDeletion`, which is clearer and safer. |
-| Novu bridge sync, fingerprint sync, `npx novu sync`. | Kosh 27a82b3, b8d1ae1; MPI 66eb0ef4, f817332a | Superseded by ADR-044: plain-object workflows, newer wins at boot. |
+| Novu bridge sync, fingerprint sync, `npx novu sync`. | Kosh 27a82b3, b8d1ae1; MPI 66eb0ef4, f817332a | Ported (owner, 2026-12-07): ADR-059 supersedes ADR-044. `/api/novu`, `novu/sync_state.ts`, `novu:sync`. |
 | Phone / email OTP. | MPI 401f55ab; Kosh ed0c706 | ADR-020 removed phone-code sign-in on purpose. |
 | GA4 through the Google tag gateway; dead and rage clicks to GA4 and Sentry breadcrumbs; action events. | MPI d961870a, 8b67c38a, 235a29c5, 4e14e08e, 50ad4881, c68e0329, 5fce5ba1 | An analytics vendor is a per-product and legal choice (consent, privacy text). Take MPI's `lib/analytics` whole if a fork adopts GA4. |
 | Pino lines to Sentry Logs; business metrics. | MPI cc1efe8f | The template sends logs as breadcrumbs by choice (Sentry runbook); the metrics are MPI's counters. |

@@ -62,7 +62,7 @@ Each nginx finds the backend through `BACKEND_UPSTREAM` (`host:port`; image defa
    - Never publish the backend's port: a direct connection could write its own header.
 9. **Google OAuth.** Redirect URI `https://<app host>/api/auth/callback/google`. Add the app, console and team origins as authorised JavaScript origins.
 10. **Apple sign-in** (optional): return URL `https://<app host>/api/auth/callback/apple`. `APPLE_PRIVATE_KEY` goes on one line in double quotes with `\n` line breaks. Check that Dokploy kept the quotes: `docker exec <backend> printenv APPLE_PRIVATE_KEY | head -c 40`.
-11. **Novu.** No bridge and no post-deploy step: at boot the backend brings the Novu environment of `NOVU_SECRET_KEY` in line with the workflows in code (`apps/backend/src/novu/`). Set the email integration and the push (FCM) integration in the Novu dashboard.
+11. **Novu.** No post-deploy step: the workflows in code (`apps/backend/src/novu/`) are served to Novu on the bridge `https://<app host>/api/novu`, and a start whose workflow code changed since the last sync asks Novu to read them (root ADR-059). Novu must reach that URL from the internet; set `NOVU_BRIDGE_URL` only when it is somewhere else. Set the email integration and the push (FCM) integration in the Novu dashboard. Runbook: `docs/runbooks/notifications.md`.
 12. **The application MCP's own host** (optional). Blank `MCP_PUBLIC_URL`: AI apps connect to `https://<app host>/mcp`. To give it a host of its own, use `mcp.<root>` (a reserved team slug): the wildcard route and certificate already cover it, and the frontend nginx passes that host to the backend. Set `MCP_PUBLIC_URL=https://mcp.<root>`; both the backend and the frontend read it. See `docs/runbooks/connected-apps.md`.
 
 ## Compose mode

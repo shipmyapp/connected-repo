@@ -20,6 +20,7 @@ Backend (Dokploy environment; `apps/backend/.env` locally):
 ```
 NOVU_SECRET_KEY=<Production secret key>
 NOVU_API_URL=https://api.novu.co          # or https://eu.api.novu.co; blank = Novu Cloud (US)
+NOVU_BRIDGE_URL=                           # blank = <VITE_API_URL origin>/api/novu
 ```
 
 Frontend (build arguments; rebuild the frontend after changing them):
@@ -30,7 +31,9 @@ VITE_NOVU_API_URL=https://api.novu.co      # same region as above
 VITE_NOVU_SOCKET_URL=https://ws.novu.co    # or https://eu.ws.novu.co
 ```
 
-3. Workflows sync themselves, with no bridge (ADR-044): at every start `ensureNovuWorkflows` creates what Novu lacks and updates a workflow only when the code is newer than the dashboard. After the first deploy, Novu → Workflows lists the five above. Wording edited in the dashboard is kept; bring it into code with `yarn workspace @connected-repo/backend novu:pull` (root AGENTS.md, "Rule: Novu workflows and templates").
+3. Workflows are code on the bridge (ADR-059). The backend serves them at `/api/novu`, and Novu must be able to reach that address: by default `<VITE_API_URL origin>/api/novu` (the frontend's nginx passes `/api/` to the backend), or `NOVU_BRIDGE_URL` when Novu reaches the backend another way. Check it from outside: `curl https://<api host>/api/novu?action=health-check` answers `{"status":"ok",…}`; any other action without Novu's signature answers 401.
+   At start, when the workflow code changed since the last sync (a fingerprint kept in the `novu_sync_state` table) or Novu lacks one of the workflows, the backend asks Novu to sync the bridge (one request, retried after 8 s, 30 s and 2 min; the app serves meanwhile). The log says `Novu workflow sync completed` or why it skipped; a last failure goes to Sentry as `novu.sync`. After the first deploy, Novu → Workflows lists the five below. By hand (a new Novu environment, or after fixing the bridge address): `NOVU_SECRET_KEY=… NOVU_API_URL=… yarn workspace @connected-repo/backend novu:sync --bridge-url https://<api host>/api/novu`.
+   A sync replaces Novu's copy with the code's. Before changing a workflow, pull what the dashboard holds (`novu:pull`, root AGENTS.md "Rule: Novu workflows: pull before you change them").
 4. Novu → Integrations → **In-App** (Production): turn on **HMAC encryption**. The app signs each person's subscriber id with the secret key (`inbox_credentials.notifications.service.ts`), so nobody can open someone else's Inbox.
 
 ## 2. Email
@@ -65,9 +68,9 @@ Test: on a phone, install the app and allow notifications; from another account 
 
 | Where | Value |
 | --- | --- |
-| Backend | `NOVU_SECRET_KEY`, `NOVU_API_URL`, `FIREBASE_SERVICE_ACCOUNT_JSON` |
+| Backend | `NOVU_SECRET_KEY`, `NOVU_API_URL`, `NOVU_BRIDGE_URL` (optional), `FIREBASE_SERVICE_ACCOUNT_JSON` |
 | Frontend build | `VITE_NOVU_APP_IDENTIFIER`, `VITE_NOVU_API_URL`, `VITE_NOVU_SOCKET_URL`, the six `VITE_FIREBASE_*` |
-| Novu, Production | email provider (primary), FCM integration (service-account JSON), In-App HMAC on, five workflows listed |
+| Novu, Production | email provider (primary), FCM integration (service-account JSON), In-App HMAC on, five workflows listed after the first start; the bridge reachable from Novu |
 | DNS | SPF, DKIM, DMARC for the sending domain |
 
 Rotating: a new Novu secret key needs a backend redeploy, and a frontend rebuild only if the Application Identifier changed; provider keys live in Novu and need neither. A new Firebase service-account key goes into Novu and `FIREBASE_SERVICE_ACCOUNT_JSON` (backend redeploy).

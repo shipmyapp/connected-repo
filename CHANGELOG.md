@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `docs/derived-apps-review-2026-12.md`: every change in MyPropInfo and Kosh considered, with what was copied and why the rest was not.
 
 ### Changed
+- Novu workflows are `@novu/framework` code on the bridge (`/api/novu`, root ADR-059, replacing ADR-044): a start syncs Novu only when the workflow code changed, with retries; `yarn workspace @connected-repo/backend novu:sync` by hand, `novu:pull` before changing one. `NOVU_BRIDGE_URL` (optional). From MyPropInfo and Kosh.
 - Advisories: `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`, and `vite-plugin-pwa` as a dev dependency, take production dependencies to no high or critical advisory. Biome refuses `@ts-ignore`.
 - Both nginx images resolve the backend (and the Sentry ingest) per request, so a backend that is down or not yet on the network no longer keeps them from starting.
 

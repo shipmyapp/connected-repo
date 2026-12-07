@@ -1,54 +1,34 @@
-// Kept in step with the Novu dashboard (newer updatedAt wins at boot). Before editing this workflow, run `yarn novu:status` (skill novu-pull); a hand edit sets updatedAt to now.
-import type { CodeWorkflow } from "@backend/novu/code_workflow";
+import { env } from "@backend/configs/env.config";
+import { workflow } from "@novu/framework";
+import { fcmTapTo } from "../lib/push";
 
-export const userReminderWorkflow: CodeWorkflow = {
-	updatedAt: "2026-11-15T21:45:36.000Z",
-	definition: () => ({
-		workflowId: "user-reminder",
-		name: "Journal Reminder",
-		description: "Daily nudge to write a journal entry at the user's chosen time.",
-		active: true,
+/** The daily nudge at each time the person chose (`reminder_dispatch` cron). */
+export const userReminderWorkflow = workflow(
+	"user-reminder",
+	async ({ step, payload }) => {
+		const subject = payload.title || "Time to journal ✍️";
+		const body = payload.body || "Take a moment to log today’s entry.";
+		const path = "/journal-entries/new";
+		await step.push("send-push", async () => ({ subject, body }), {
+			providers: fcmTapTo({ path, url: `${new URL(env.WEBAPP_URL).origin}${path}` }),
+		});
+		await step.inApp("send-in-app", async () => ({
+			subject,
+			body,
+			redirect: { url: path, target: "_self" },
+		}));
+	},
+	{
 		payloadSchema: {
 			type: "object",
 			properties: {
-				title: {
-					type: "string",
-				},
-				body: {
-					type: "string",
-				},
-				reminderTime: {
-					type: "string",
-				},
+				title: { type: "string" },
+				body: { type: "string" },
+				reminderTime: { type: "string" },
 			},
-		},
-		isTranslationEnabled: false,
-		severity: "none",
-		source: "dashboard",
-		steps: [
-			{
-				stepId: "send-push",
-				name: "Push",
-				type: "push",
-				controlValues: {
-					subject: "{{payload.title | default: 'Time to journal ✍️'}}",
-					body: "{{payload.body | default: 'Take a moment to log today’s entry.'}}",
-				},
-			},
-			{
-				stepId: "send-in-app",
-				name: "In-app",
-				type: "in_app",
-				controlValues: {
-					body: "{{payload.body | default: 'Take a moment to log today’s entry.'}}",
-					subject: "{{payload.title | default: 'Time to journal ✍️'}}",
-					redirect: {
-						url: "/journal-entries/new",
-						target: "_self",
-					},
-					disableOutputSanitization: false,
-				},
-			},
-		],
-	}),
-};
+			additionalProperties: false,
+		} as const,
+		name: "Journal Reminder",
+		description: "Daily nudge to write a journal entry at the user's chosen time.",
+	},
+);
