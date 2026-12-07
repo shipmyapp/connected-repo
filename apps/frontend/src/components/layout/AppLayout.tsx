@@ -10,6 +10,7 @@ import { useTheme } from "@mui/material/styles";
 import { useEffect } from "react";
 import { Outlet, useLoaderData } from "react-router";
 import { AppBadgeSync } from "./AppBadgeSync";
+import { AppPullToRefresh } from "./AppPullToRefresh";
 import { DesktopNavbar } from "./DesktopNavbar";
 import { MobileNavbar } from "./MobileNavbar";
 import { OfflineBanner } from "./OfflineBanner";
@@ -54,8 +55,10 @@ export const AppLayout = () => {
 	// `isKeyboardOpen`, then shrunk the main padding to 0. On iOS Safari, the
 	// resulting re-render + layout shift while the keyboard was opening
 	// caused the input to lose focus mid-animation and dismissed the
-	// keyboard again. We now leave the layout static — the browser handles
-	// scrolling the focused input above the keyboard on its own.
+	// keyboard again. We now leave the layout static: `useFocusedFieldVisible`
+	// (RootLayout) scrolls the focused field above the keyboard, and a drawer
+	// rises by `--keyboard-inset` (ui-mui `AppDialog`); neither moves the shell.
+	// Pull to refresh draws a fixed indicator over the page for the same reason.
 
 	return (
 		<userContext.Provider value={sessionInfo}>
@@ -70,6 +73,7 @@ export const AppLayout = () => {
 				>
 					<OfflineBanner />
 					<AppBadgeSync />
+					<AppPullToRefresh />
 					{isMobile ? <MobileNavbar /> : <DesktopNavbar />}
 
 					{/* Main content area */}

@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `index.html` paints a brandless background and a loading line before the app starts (system dark mode, reduced motion).
 - An upload that spends its last try is reported to Sentry with its step, HTTP status, part, type and size (never the file name).
 - The team, invite and journal-delete dialogs use ui-mui `AppDialog`: a close button, Back, and, with typed text, "Discard what you typed?" before the close button, a tap outside, Escape or Back drops it.
+- Pull to refresh in the installed app (`AppPullToRefresh`, ADR-F18): a forced DataWorker sync and the screen's queries, never a reload; only at the top of the page and never from a dialog, a drawer or a sideways swipe.
+- A focused field scrolls above a phone keyboard (`useFocusedFieldVisible`); the shell stays still.
 
 ### Changed
 - The update snackbar (`components/pwa/update_prompt.pwa.tsx`) is replaced by `UpdateBanner`; tapping the version label takes a version it finds at once.
