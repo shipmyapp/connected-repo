@@ -58,6 +58,7 @@ export class OAuthClientTable extends BaseTable {
 		dpopBoundAccessTokens: t.boolean().default(false).nullable(),
 		referenceId: t.text().nullable(),
 		metadata: t.json<Record<string, unknown>>().nullable(),
+		// raw-sql: a database-side column default
 		createdAt: t.timestamp().asDate().default(t.sql`now()`).nullable(),
 		updatedAt: t.timestamp().asDate().default(t.sql`now()`).nullable(),
 	}));
@@ -83,6 +84,7 @@ export class OAuthRefreshTokenTable extends BaseTable {
 			resources: t.array(t.text()).nullable(),
 			requestedUserInfoClaims: t.array(t.text()).nullable(),
 			expiresAt: t.timestamp().asDate(),
+			// raw-sql: a database-side column default
 			createdAt: t.timestamp().asDate().default(t.sql`now()`),
 			revoked: t.timestamp().asDate().nullable(),
 			rotatedAt: t.timestamp().asDate().nullable(),
@@ -126,6 +128,7 @@ export class OAuthAccessTokenTable extends BaseTable {
 			resources: t.array(t.text()).nullable(),
 			requestedUserInfoClaims: t.array(t.text()).nullable(),
 			expiresAt: t.timestamp().asDate(),
+			// raw-sql: a database-side column default
 			createdAt: t.timestamp().asDate().default(t.sql`now()`),
 			revoked: t.timestamp().asDate().nullable(),
 			confirmation: t.json<Record<string, unknown>>().nullable(),
@@ -158,6 +161,7 @@ export class OAuthConsentTable extends BaseTable {
 			resources: t.array(t.text()).nullable(),
 			requestedUserInfoClaims: t.array(t.text()).nullable(),
 			scopes: t.array(t.text()),
+			// raw-sql: a database-side column default
 			createdAt: t.timestamp().asDate().default(t.sql`now()`),
 			updatedAt: t.timestamp().asDate().default(t.sql`now()`),
 		}),
@@ -189,6 +193,7 @@ export class OAuthResourceTable extends BaseTable {
 		disabled: t.boolean().default(false).nullable(),
 		policyVersion: t.integer().default(1).nullable(),
 		metadata: t.json<Record<string, unknown>>().nullable(),
+		// raw-sql: a database-side column default
 		createdAt: t.timestamp().asDate().default(t.sql`now()`).nullable(),
 		updatedAt: t.timestamp().asDate().default(t.sql`now()`).nullable(),
 	}));
@@ -211,6 +216,7 @@ export class OAuthClientResourceTable extends BaseTable {
 				.text()
 				.foreignKey("oauth_resources", "identifier", { onUpdate: "CASCADE", onDelete: "CASCADE" }),
 			metadata: t.json<Record<string, unknown>>().nullable(),
+			// raw-sql: a database-side column default
 			createdAt: t.timestamp().asDate().default(t.sql`now()`).nullable(),
 		}),
 		(t) => [

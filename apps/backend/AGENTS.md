@@ -64,6 +64,7 @@ src/
 - **Irreversible migrations**: a migration that cannot be undone says so in its comment and makes `down` a no-op (or the inverse of the constraint only).
 - **Descriptive IDs**: `userId`, `teamId` (PascalCase class, snake_case columns).
 - **Insert stamps**: a column filled from the request context on insert is a runtime default (`stampedOnInsert` in `db/base_table.ts`, or `.default(fn)`), never `setOnCreate`. pqb 0.73 swaps a hook-set column's value with a runtime-default column's (the ULID id) when the caller gives neither; `db/tenant_scope.test.ts` guards it, and is the test to rerun after a pqb upgrade.
+- **Queries** (root ADR-057): write them with Orchid ORM's methods; a task or cron outside a request names its team with `.unscope("default")` and a `where`. Raw SQL only where the ORM cannot say it, with `// raw-sql: <why>` on or just above the line; `yarn lint:sql` checks it.
 - **Sync**: Expose a `pullBundles` procedure per synced table backed by `syncDeltaService`; clients pull deltas (no ORM-hook push).
 
 ### oRPC Endpoints
@@ -78,6 +79,7 @@ export const create = rpcProtectedProcedure
 ### Event Bus (pg-tbus)
 - **Emit**: `tbus.emit(eventDef, payload)`.
 - **Tasks**: `tbus.registerTask(taskDef, handler)` with exponential backoff.
+- **Failures**: every handler is registered through `reportTaskFailures` (`events/task_failures.ts`): a failed attempt is logged and sent to Sentry, then rethrown for the retry. A failure that is someone else's and recorded elsewhere (a subscriber's webhook endpoint) is passed as `expected`.
 - Notifications: from a request, `queueNotification()` (`modules/notifications/services/dispatch.notifications.service.ts`), which never throws; from a task handler, `triggerNotification()` (`utils/notifications.utils.ts`), which throws so pg-tbus retries. Workflows live in `src/novu/workflows` (see the root rule "Novu workflows and templates" before changing one). An address with no account is the subscriber `emailSubscriberId(email)`.
 - Novu setup per environment: Secret Key → `NOVU_SECRET_KEY`, `NOVU_API_URL`; Application Identifier → frontend `VITE_NOVU_*`; in Novu: a primary email integration, the FCM integration (service-account JSON), In-App HMAC on. The first boot with a key creates the workflows.
 

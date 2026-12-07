@@ -36,6 +36,7 @@ const createSubscription = openApiAuthProcedure
 			return await db.subscriptions.create({
 				apiProductQuantity,
 				apiProductSku,
+				// raw-sql: interval arithmetic on the database clock
 				expiresAt: () => sql`NOW() + ${validityDays} * INTERVAL '1 day'`,
 				maxRequests,
 				requestsConsumed: 0,

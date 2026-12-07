@@ -24,11 +24,13 @@ let scheduledTask: ScheduledTask | null = null;
 export async function reminderDispatchTick(): Promise<void> {
 	try {
 		await db.$transaction(async () => {
+			// raw-sql: transaction advisory lock, which the ORM has no method for
 			const lockResult = await db.$query<{ acquired: boolean }>`
 				SELECT pg_try_advisory_xact_lock(${REMINDER_DISPATCH_LOCK_KEY}::bigint) AS acquired
 			`;
 			if (!lockResult.rows[0]?.acquired) return;
 
+			// raw-sql: per-row time zone arithmetic over an array column (UNNEST)
 			const dueUsersResult = await db.$query<{
 				id: string;
 				email: string;

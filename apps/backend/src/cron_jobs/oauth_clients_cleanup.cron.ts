@@ -18,10 +18,12 @@ let scheduledTask: ScheduledTask | null = null;
 export async function oauthClientsCleanupTick(): Promise<void> {
 	try {
 		await db.$transaction(async () => {
+			// raw-sql: transaction advisory lock, which the ORM has no method for
 			const lock = await db.$query<{ acquired: boolean }>`
 				SELECT pg_try_advisory_xact_lock(${OAUTH_CLIENTS_CLEANUP_LOCK_KEY}::bigint) AS acquired
 			`;
 			if (!lock.rows[0]?.acquired) return;
+			// raw-sql: predates the guard (ADR-057); rewrite with Orchid ORM when this query next changes
 			const result = await db.$query`
 				DELETE FROM oauth_clients c
 				WHERE c.created_at < now() - make_interval(days => ${UNUSED_OAUTH_CLIENT_DAYS})

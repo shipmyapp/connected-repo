@@ -27,6 +27,7 @@ export async function purgeDeletedAccountsTick(now = Date.now()): Promise<{
 	const counts = { purged: 0, blocked: 0, failed: 0 };
 	try {
 		await db.$transaction(async () => {
+			// raw-sql: transaction advisory lock, which the ORM has no method for
 			const lock = await db.$query<{ acquired: boolean }>`
 				SELECT pg_try_advisory_xact_lock(${PURGE_LOCK_KEY}::bigint) AS acquired
 			`;

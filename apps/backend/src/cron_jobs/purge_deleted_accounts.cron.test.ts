@@ -16,6 +16,7 @@ vi.mock("@backend/modules/users/services/deletion.users.service", async (importO
 		findDeletionBlockers: async (userId: string) => {
 			if (failFor.has(userId)) {
 				const { db: database } = await import("@backend/db/db.js");
+				// raw-sql: the test reads or breaks the database directly
 				await database.$query`SELECT 1 / 0`;
 			}
 			return original.findDeletionBlockers(userId);

@@ -14,6 +14,7 @@ import { ORPCError } from "@orpc/server";
  * Owner has joined); `canDelete` = Owner of a shared team.
  */
 export async function findDeletionBlockers(userId: string): Promise<AccountDeletionBlocker[]> {
+	// raw-sql: predates the guard (ADR-057); rewrite with Orchid ORM when this query next changes
 	const result = await db.$query<{
 		team_id: string;
 		name: string;

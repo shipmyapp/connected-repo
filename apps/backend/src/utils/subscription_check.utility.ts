@@ -32,6 +32,7 @@ export const checkSubscriptionAndUpdateLog = async (
 						responseText: !subscription
 							? "No active subscription found for this team and user."
 							: "Invalid API route",
+						// raw-sql: elapsed time from the row's created_at on the database clock
 						responseTime: () => sql`EXTRACT(EPOCH FROM NOW()) - EXTRACT(EPOCH FROM "created_at")`,
 					});
 

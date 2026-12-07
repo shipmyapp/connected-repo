@@ -33,6 +33,7 @@ export async function silentSyncDispatchTick(): Promise<void> {
 
 	try {
 		await db.$transaction(async () => {
+			// raw-sql: transaction advisory lock, which the ORM has no method for
 			const lockResult = await db.$query<{ acquired: boolean }>`
 				SELECT pg_try_advisory_xact_lock(${SILENT_SYNC_LOCK_KEY}::bigint) AS acquired
 			`;

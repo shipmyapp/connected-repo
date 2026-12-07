@@ -12,6 +12,7 @@ export class UserTable extends BaseTable {
 
 	columns = this.setColumns(
 		(t) => ({
+			// raw-sql: a database-side column default
 			id: t.uuid().primaryKey().default(t.sql`gen_random_uuid()`),
 			email: t.string().unique().nullable(),
 			emailVerified: t.boolean().default(false),
@@ -35,6 +36,7 @@ export class UserTable extends BaseTable {
 			journalReminderTimes: t.array(t.time().parse((v) => v.slice(0, 5))).default([]),
 			// The person's answers to the device asks (push, install): the snooze ladder, kept on the
 			// account so every device agrees. Rules: @connected-repo/zod-schemas/devices/asks.rules.
+			// raw-sql: a database-side column default
 			asks: t.json<Asks>().default(t.sql`'{}'::jsonb`),
 			activeTeamAppId: t
 				.ulid()

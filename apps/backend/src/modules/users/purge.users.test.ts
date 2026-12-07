@@ -123,6 +123,7 @@ const rowsNaming = async (userId: string): Promise<Record<string, number>> => {
 	const out: Record<string, number> = {};
 	for (const [table, column] of PERSON_COLUMNS) {
 		// Identifiers from the constant above, never from input.
+		// raw-sql: the test reads or breaks the database directly
 		const result = await db.$query<{ n: number }>(
 			sql({
 				raw: `SELECT count(*)::int AS n FROM ${table} WHERE ${column}::text = $id`,
@@ -136,6 +137,7 @@ const rowsNaming = async (userId: string): Promise<Record<string, number>> => {
 
 describe("purgeAccount", () => {
 	it("knows every foreign key to users on the real schema", async () => {
+		// raw-sql: the test reads or breaks the database directly
 		const result = await db.$query<{ table: string; column: string }>`
 			SELECT c.conrelid::regclass::text AS table, a.attname AS column
 			FROM pg_constraint c

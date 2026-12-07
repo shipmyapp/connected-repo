@@ -48,6 +48,7 @@ export class SessionTable extends BaseTable {
 		default: (q) =>
 			q.where({
 				expiresAt: {
+					// raw-sql: the database clock, not the server's
 					gt: sql`NOW()`,
 				},
 				markedInvalidAt: null,

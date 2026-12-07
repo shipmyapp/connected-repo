@@ -28,6 +28,7 @@ interface SyncDeltaOptions {
  * `numeric / 1000000` keeps the microsecond precision through the cast
  * (no double-to-float truncation).
  */
+// raw-sql: a microsecond sync cursor to timestamptz, on the database
 const toPgTimestamp = (usStr: string) => sql`to_timestamp(${usStr}::numeric / 1000000)`;
 
 /**

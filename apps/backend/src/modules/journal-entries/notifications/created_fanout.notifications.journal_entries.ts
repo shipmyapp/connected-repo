@@ -23,13 +23,14 @@ export const journalEntryCreatedFanoutHandler = async ({
 }) => {
 	const { entryId, teamId, authorUserId, authorName, contentPreview } = input;
 
-	const members = await db.$query<{ user_id: string }>`
-		SELECT user_id FROM team_members
-		WHERE team_id = ${teamId}
-			AND user_id != ${authorUserId}::uuid
-			AND deleted_at IS NULL
-	`;
-	const recipients = members.rows.map((r) => r.user_id);
+	// A task runs outside a request, so it names its team instead of the
+	// tenant scope; soft-deleted members stay out (the table's own scope).
+	// `<>` leaves out pending invitations too: they have no account yet.
+	const userIds = await db.teamMembers
+		.unscope("default")
+		.where({ teamId, userId: { not: authorUserId } })
+		.pluck("userId");
+	const recipients = userIds.filter((id): id is string => id !== null);
 	if (recipients.length === 0) return;
 
 	let failures = 0;

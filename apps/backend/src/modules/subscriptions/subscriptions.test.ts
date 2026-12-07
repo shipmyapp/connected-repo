@@ -22,6 +22,7 @@ describe("API product storage", () => {
 			apiProductQuantity: 1,
 			maxRequests: 100,
 			requestsConsumed: 0,
+			// raw-sql: the test reads or breaks the database directly
 			expiresAt: () => sql`NOW() + INTERVAL '30 days'`,
 			teamApiId: team.teamApiId,
 			teamUserReferenceId: "user-1",

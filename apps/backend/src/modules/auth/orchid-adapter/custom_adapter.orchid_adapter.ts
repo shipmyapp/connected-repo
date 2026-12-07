@@ -142,6 +142,7 @@ export const createCustomAdapterOrchid =
 			const query = applyBetterAuthWhere(db[modelName], where);
 			if (model === "sessions") {
 				return await query.update({
+					// raw-sql: the database clock, not the server's
 					markedInvalidAt: sql`CURRENT_TIMESTAMP`,
 				});
 			}

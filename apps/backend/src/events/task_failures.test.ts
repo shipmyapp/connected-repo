@@ -13,7 +13,7 @@ describe("reportTaskFailures", () => {
 	let reportTaskFailures: typeof ReportTaskFailures;
 	beforeAll(async () => {
 		vi.resetModules();
-		({ reportTaskFailures } = await import("./task_failures"));
+		({ reportTaskFailures } = await import("./task_failures.js"));
 	});
 
 	it("reports a failed attempt with the task's tags and rethrows it for the retry", async () => {

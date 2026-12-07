@@ -10,6 +10,7 @@ import { db } from "@backend/db/db";
 export async function moveUsersOffTeams(teamIds: readonly string[]): Promise<number> {
 	if (teamIds.length === 0) return 0;
 	const ids = [...teamIds];
+	// raw-sql: one UPDATE with a correlated subquery per row
 	const result = await db.$query`
 		UPDATE users u
 		SET active_team_app_id = (

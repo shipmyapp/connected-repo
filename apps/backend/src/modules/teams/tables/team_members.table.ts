@@ -29,6 +29,7 @@ export class TeamMemberTable extends BaseTable {
 			email: t.string().nullable(),
 			phoneNumber: t.string().nullable(),
 			role: t.teamMemberRoleEnum(),
+			// raw-sql: a database-side column default
 			addedAt: t.timestampNumber().default(t.sql`NOW()`),
 			joinedAt: t.timestampNumber().nullable(),
 			deletedAt: t.timestampNumber().nullable(),

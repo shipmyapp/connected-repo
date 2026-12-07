@@ -18,6 +18,7 @@ export async function findActiveSubscription(
 			teamApiId,
 			teamUserReferenceId,
 			apiProductSku,
+			// raw-sql: the database clock, and two columns of the same row compared
 			expiresAt: { gt: sql`NOW()` },
 			requestsConsumed: { lt: sql`"max_requests"` },
 		})
@@ -43,6 +44,7 @@ export function activeSubscriptionsQuery(
 		.where({
 			teamApiId,
 			teamUserReferenceId,
+			// raw-sql: the database clock, and two columns of the same row compared
 			expiresAt: { gt: sql`NOW()` },
 			requestsConsumed: { lt: sql`"max_requests"` },
 		})

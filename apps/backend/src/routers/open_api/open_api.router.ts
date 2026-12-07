@@ -36,6 +36,7 @@ const healthCheck = openApiPublicProcedure
 		const backendTimezone = zTimezone.parse(Intl.DateTimeFormat().resolvedOptions().timeZone);
 		try {
 			// Test database connection by running a simple query
+			// raw-sql: health check (a round trip and a server setting)
 			await db.$query`SELECT 1`;
 			const dbTimezoneResult = await db.$query`SELECT current_setting('timezone') as timezone`;
 			// Whatever Postgres reports, verbatim: the health check must not fail on a POSIX zone string.

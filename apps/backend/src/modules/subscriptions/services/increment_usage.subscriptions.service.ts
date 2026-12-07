@@ -110,6 +110,7 @@ const checkAndScheduleWebhookAt90Percent = async (
 			.find(subscription.subscriptionId)
 			.where({ notifiedAt90PercentUse: null })
 			.update({
+				// raw-sql: the database clock, not the server's
 				notifiedAt90PercentUse: () => sql`NOW()`,
 			});
 	}
@@ -161,6 +162,7 @@ export async function incrementSubscriptionUsage(
 		.selectAll()
 		.where({
 			subscriptionId,
+			// raw-sql: compares two columns of the same row
 			requestsConsumed: { lt: sql`"max_requests"` },
 		})
 		.increment("requestsConsumed");

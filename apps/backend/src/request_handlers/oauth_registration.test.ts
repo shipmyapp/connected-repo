@@ -235,6 +235,7 @@ describe("Connected apps: registration (RFC 7591)", () => {
 	});
 
 	it("closes registration while the app limit is reached", async () => {
+		// raw-sql: the test reads or breaks the database directly
 		await db.$query`
 			INSERT INTO oauth_clients (id, client_id, redirect_uris)
 			SELECT substr(md5(g::text), 1, 26), 'cap-' || g, ARRAY['https://cap.example/cb']
