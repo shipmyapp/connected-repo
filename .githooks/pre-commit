@@ -1,7 +1,8 @@
 #!/bin/sh
 # Fast, on what you are committing: Biome on the staged files, where unused imports and
 # unused variables are errors (biome.json), with the format and the rest of the lint; and
-# no raw SQL without its reason (scripts/lint-raw-sql.mjs, ADR-057).
+# no raw SQL without its reason (scripts/lint-raw-sql.mjs, ADR-057); no colour, shadow or font
+# outside the theme without its reason (scripts/lint-design.mjs, docs/design/direction.md).
 # Dead files, exports and dependencies across the monorepo are pre-push (knip).
 files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(ts|tsx|js|jsx|mjs|cjs|json|jsonc)$' | grep -v '^apps/backend/\.novu-pull/')
 [ -z "$files" ] && exit 0
@@ -16,5 +17,11 @@ fi
 if ! node scripts/lint-raw-sql.mjs $files; then
 	echo ""
 	echo "pre-commit: raw SQL without a reason in the staged files."
+	exit 1
+fi
+# shellcheck disable=SC2086
+if ! node scripts/lint-design.mjs $files; then
+	echo ""
+	echo "pre-commit: a colour, shadow or font outside the theme in the staged files."
 	exit 1
 fi

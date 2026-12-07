@@ -30,6 +30,8 @@ None (release 2.0.0). See the root `AGENTS.md`.
 | [ADR-U08] | Back closes overlays | Accepted | `utils/use_back_closes.ts` is the one implementation; `ConfirmDialog` calls it; an app's own dialog calls it with its `open` / `onClose`. |
 | [ADR-U09] | Toasts stay announced under a dialog | Accepted | `feedback/AppToastContainer` portals the toasts into their own element on `<body>` (`data-app-toasts`) and removes any `aria-hidden` MUI's modal manager puts on it, so a toast said while a dialog is open is still read out. |
 | [ADR-U10] | File extensions match `exports` | Accepted | A file's extension matches its folder's `types` pattern in `package.json` `exports`: `.tsx` for components, feedback, form, layout, mrt, rhf-form and theme; `.ts` for data-display, icons, navigation and utils. Otherwise an import resolves only through `dist/`, and a typecheck on a fresh clone (the pre-push hook) fails. |
+| [ADR-U11] | Tokens, not literals | Accepted | Colours, shadows and fonts are read from the theme everywhere except `theme/theme.config.tsx`, so a team's branding (ADR-035) and dark mode reach every screen. `yarn lint:design` (`scripts/lint-design.mjs`; pre-commit, pre-push, CI) fails on a colour literal or a named font elsewhere; a literal the theme cannot reach (a worker's canvas, a third party's logo) carries `// design-literal: <why>`. From Kosh. |
+| [ADR-U12] | The contrast floor is in the palette | Accepted | Every stock `main` colour reaches AA (4.5:1) against its `contrastText` (white in light mode, black in dark), and primary and error also as text on both backgrounds; `contrastThreshold: 4.5` makes MUI pick a readable `contrastText` for a team's own primary. `theme/theme.config.test.ts` checks these pairs in both modes and for sample team colours. Warning yellow is a fill, never text. |
 
 ## Technical Guidelines
 
@@ -45,8 +47,10 @@ import { RhfTextField } from '@connected-repo/ui-mui/rhf-form/RhfTextField';
 ```
 
 ### Design Standards
+The full direction is `docs/design/direction.md`; words follow `docs/design/voice.md`.
 - **Spacing**: Use `theme.spacing` (8px). Common: `p: 2` (16px), `mb: 3` (24px).
-- **Transitions**: 200-300ms ease-in-out (`all 0.2s ease-in-out`).
+- **Colour and depth**: palette roles (`"primary.main"`, `"error.lighter"`, `"action.hover"`), `alpha(theme.palette.…, n)` for tints, `boxShadow: 0–24` for shadows; never a literal (ADR-U11).
+- **Transitions**: `theme.transitions.create(["opacity", "transform"], { duration: theme.transitions.duration.short })`; never `all`.
 - **Touch**: Min 44x44px targets.
 
 ### Best Practices
