@@ -1,4 +1,5 @@
 import { registerSW } from "virtual:pwa-register";
+import { followNewVersion, startUpdateChecks } from "@frontend/lib/app-update/app-update";
 import { getDataProxy } from "@frontend/worker/worker.proxy";
 
 /**
@@ -53,8 +54,16 @@ export function initPWA() {
 
 	// Register service worker for PWA functionality
 	registerSW({
+		// A new version is taken by lib/app-update (at a free moment, or on a tap),
+		// which reloads the page itself, to the page it chooses: vite-plugin-pwa
+		// must not reload on its own when the new worker takes control.
+		onNeedReload() {},
 		onRegistered(r: ServiceWorkerRegistration | undefined) {
+			// Look for new versions often and take a waiting one at a safe moment
+			// (root ADR-056); the strip at the top follows one as it downloads.
+			startUpdateChecks();
 			if (r) {
+				followNewVersion(r);
 				// Monitor installation state
 				const sw = r.installing || r.waiting || r.active;
 				if (sw) {
