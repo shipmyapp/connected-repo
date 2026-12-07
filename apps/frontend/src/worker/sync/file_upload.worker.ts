@@ -8,6 +8,7 @@ import {
 	SYNC_ENGINE_STATE_CHANNEL,
 	type UploadsInFlightMessage,
 } from "./sync-engine-state.channel";
+import { type UploadFailureReport, UploadStepError } from "./upload_failure.report";
 
 const syncEngineStateChannel: BroadcastChannel | null =
 	typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_ENGINE_STATE_CHANNEL) : null;
@@ -156,6 +157,7 @@ class FileUploadWorker implements FileUploadWorkerApi {
 	}
 
 	private async runMainUpload(row: StoredFile): Promise<void> {
+		let sizeKb = 0;
 		await filesDb.updateUploadState(row.id, "main", {
 			state: "uploading",
 			attempts: row.mainUploadAttempts + 1,
@@ -164,6 +166,7 @@ class FileUploadWorker implements FileUploadWorkerApi {
 
 		try {
 			const blob = row.mainOpfsPath ? await OPFSManager.readFile(row.mainOpfsPath) : null;
+			sizeKb = Math.round((blob?.size ?? 0) / 1024);
 			if (!blob) {
 				await filesDb.updateUploadState(row.id, "main", {
 					state: "lost",
@@ -189,12 +192,17 @@ class FileUploadWorker implements FileUploadWorkerApi {
 			await filesDb.updateUploadState(
 				row.id,
 				"main",
-				this.afterFailure(row.mainUploadAttempts, err),
+				this.afterFailure(row.mainUploadAttempts, err, {
+					part: "main",
+					contentType: row.mimeType,
+					sizeKb,
+				}),
 			);
 		}
 	}
 
 	private async runThumbnailUpload(row: StoredFile): Promise<void> {
+		let sizeKb = 0;
 		await filesDb.updateUploadState(row.id, "thumbnail", {
 			state: "generating",
 			attempts: row.thumbnailUploadAttempts + 1,
@@ -204,6 +212,7 @@ class FileUploadWorker implements FileUploadWorkerApi {
 		try {
 			// Read the main source blob (thumbnails derive from it).
 			const sourceBlob = row.mainOpfsPath ? await OPFSManager.readFile(row.mainOpfsPath) : null;
+			sizeKb = Math.round((sourceBlob?.size ?? 0) / 1024);
 			if (!sourceBlob) {
 				await filesDb.updateUploadState(row.id, "thumbnail", {
 					state: "not_attempted",
@@ -250,7 +259,11 @@ class FileUploadWorker implements FileUploadWorkerApi {
 			await filesDb.updateUploadState(
 				row.id,
 				"thumbnail",
-				this.afterFailure(row.thumbnailUploadAttempts, err),
+				this.afterFailure(row.thumbnailUploadAttempts, err, {
+					part: "thumbnail",
+					contentType: row.mimeType,
+					sizeKb,
+				}),
 			);
 		}
 	}
@@ -263,10 +276,33 @@ class FileUploadWorker implements FileUploadWorkerApi {
 	private afterFailure(
 		attemptsBefore: number,
 		err: unknown,
+		report: Pick<UploadFailureReport, "part" | "contentType" | "sizeKb">,
 	): { state: "pending" | "failed" | "abandoned"; attempts?: number; lastError: string } {
 		const lastError = err instanceof Error ? err.message : String(err);
 		if (isUpdateRequired()) return { state: "pending", attempts: attemptsBefore, lastError };
-		return { state: attemptsBefore + 1 >= MAX_ATTEMPTS ? "abandoned" : "failed", lastError };
+		if (attemptsBefore + 1 < MAX_ATTEMPTS) return { state: "failed", lastError };
+		// The last try: tell the page, which reports it (upload_failure.report.ts).
+		const message: UploadFailureReport = {
+			type: "upload-failure",
+			...report,
+			step:
+				err instanceof UploadStepError
+					? err.step
+					: report.part === "thumbnail"
+						? "thumbnail"
+						: "put",
+			status: err instanceof UploadStepError ? err.status : undefined,
+			attempts: attemptsBefore + 1,
+			message: lastError,
+		};
+		try {
+			// The worker's own port; the options form types on both Window and the
+			// worker scope (the frontend is typed with the DOM lib).
+			self.postMessage(message, {});
+		} catch {
+			// Best effort: the row's lastError keeps the reason either way.
+		}
+		return { state: "abandoned", lastError };
 	}
 
 	/**
@@ -285,26 +321,41 @@ class FileUploadWorker implements FileUploadWorkerApi {
 		contentType: string;
 		blob: Blob;
 	}): Promise<string> {
-		const [presigned] = await orpcFetch.cdn.generateBatchPresignedUrls([
-			{
-				id: input.id,
-				fileName: input.fileName,
-				resourceType: "media",
-				contentType: input.contentType,
-				contentLength: input.blob.size,
-			},
-		]);
+		let presigned: { signedUrl?: string; fetchUrl?: string } | undefined;
+		try {
+			[presigned] = await orpcFetch.cdn.generateBatchPresignedUrls([
+				{
+					id: input.id,
+					fileName: input.fileName,
+					resourceType: "media",
+					contentType: input.contentType,
+					contentLength: input.blob.size,
+				},
+			]);
+		} catch (err) {
+			throw new UploadStepError("presign", err instanceof Error ? err.message : String(err));
+		}
 		if (!presigned?.signedUrl || !presigned.fetchUrl) {
-			throw new Error("CDN presign returned no signedUrl");
+			throw new UploadStepError("presign", "CDN presign returned no signedUrl");
 		}
 
-		const res = await fetch(presigned.signedUrl, {
-			method: "PUT",
-			body: input.blob,
-			headers: { "Content-Type": input.contentType },
-		});
+		let res: Response;
+		try {
+			res = await fetch(presigned.signedUrl, {
+				method: "PUT",
+				body: input.blob,
+				headers: { "Content-Type": input.contentType },
+			});
+		} catch (err) {
+			// Blocked before an answer: CORS on the bucket, or the network.
+			throw new UploadStepError("put", err instanceof Error ? err.message : String(err), 0);
+		}
 		if (!res.ok) {
-			throw new Error(`CDN PUT failed: ${res.status} ${res.statusText}`);
+			throw new UploadStepError(
+				"put",
+				`CDN PUT failed: ${res.status} ${res.statusText}`,
+				res.status,
+			);
 		}
 
 		return presigned.fetchUrl;

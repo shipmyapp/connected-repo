@@ -37,6 +37,9 @@ Stateful. Owns the per-user Dexie DB and the sync engine.
   *generation*, and PUT-s to the CDN via presigned URLs directly in the
   DataWorker realm (no Comlink hop for the raw bytes). Retries with
   backoff `[1, 2, 4, 8, 16]s`, max 5 attempts, `MAX_CONCURRENT = 3`.
+  The last failed try posts an `upload-failure` report on the worker's own
+  port (`sync/upload_failure.report.ts`: step, PUT status, type, size, never
+  the name); `worker.proxy.ts` sends it to Sentry from the page.
   Runs alongside every sync cycle. Broadcasts `uploadsInFlight` on
   `SYNC_ENGINE_STATE_CHANNEL` (the page takes no new version mid-upload).
 - **A refused build** (426 `UPDATE_REQUIRED`, root ADR-056): the ORPC

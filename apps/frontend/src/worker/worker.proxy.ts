@@ -1,7 +1,9 @@
+import { captureHandledError } from "@frontend/instrumentation";
 import { getActiveTeamIdForRequests } from "@frontend/utils/active_team_header.client";
 import * as Comlink from "comlink";
 import type { DataWorkerAPI } from "./data.worker";
 import type { MediaWorkerAPI } from "./media.worker";
+import { isUploadFailureReport } from "./sync/upload_failure.report";
 import { ProxyCell } from "./utils/ProxyCell";
 
 let mediaWorker: Worker | null = null;
@@ -59,6 +61,21 @@ export const getDataProxy = (): Promise<Comlink.Remote<DataWorkerAPI>> => {
 			type: "module",
 		});
 		dataWorker = worker;
+		// An upload that spent its last try, reported from the page, where
+		// Sentry runs (sync/upload_failure.report.ts).
+		worker.addEventListener("message", (event: MessageEvent<unknown>) => {
+			if (!isUploadFailureReport(event.data)) return;
+			const { message, part, step, status, contentType, sizeKb, attempts } = event.data;
+			void captureHandledError(new Error(`Upload failed (${part}, ${step}): ${message}`), {
+				area: "upload",
+				part,
+				step,
+				status: status ?? "none",
+				content_type: contentType,
+				size_kb: sizeKb,
+				attempts,
+			});
+		});
 		const proxy = Comlink.wrap<DataWorkerAPI>(worker);
 		dataProxyCell.set(proxy);
 		// Broker a direct DataWorker⇄MediaWorker channel. `getMediaProxy()`
