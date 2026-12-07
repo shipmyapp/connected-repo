@@ -83,6 +83,18 @@ const isStandalone = (): boolean => {
 	return document.referrer.includes("android-app://");
 };
 
+/**
+ * The installed app keeps its own sign-in, apart from the browser, on an
+ * iPhone or iPad and in Safari's "Add to Dock" on a Mac: signing in in Safari
+ * does not sign the app in. Chrome, Edge and Firefox apps on a Mac share the
+ * browser's cookies, so they are left out.
+ */
+export const keepsOwnSignInOf = (signals: Signals, standalone: boolean): boolean =>
+	standalone &&
+	(isIOSOf(signals) ||
+		(/Macintosh/.test(signals.userAgent) &&
+			!/Chrome|Chromium|Edg|Firefox/.test(signals.userAgent)));
+
 /** True when the runtime can, in principle, receive Web Push right now (iOS: only inside the installed app). */
 const canReceivePush = (ios: boolean, standalone: boolean): boolean => {
 	if (!isBrowser) return false;
@@ -107,6 +119,8 @@ interface DeviceEnv {
 	canReceivePush: boolean;
 	/** An iPhone or iPad outside the installed app: push waits for the install (one answer for every ask). */
 	needsInstallForPush: boolean;
+	/** The installed app on an Apple device, whose sign-in is its own (the sign-in page says so). */
+	keepsOwnSignIn: boolean;
 	/** The fields that pair an iPhone's Safari with its Home Screen app on the server. */
 	signature: { screen?: string; timeZone?: string; language?: string };
 }
@@ -130,6 +144,7 @@ export const getDeviceEnv = (): DeviceEnv => {
 		canReceivePush: canReceivePush(ios, standalone),
 		needsInstallForPush:
 			permissionPathFor("push", { isIOS: ios, isStandalone: standalone }) === "INSTALL_FIRST",
+		keepsOwnSignIn: keepsOwnSignInOf(signals, standalone),
 		signature: {
 			screen: screenSignature(),
 			timeZone,

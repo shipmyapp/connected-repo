@@ -7,9 +7,10 @@ const RECENT_SIGN_IN_MS = RECENT_SIGN_IN_MINUTES * 60 * 1000;
 
 /**
  * A sensitive act needs a session opened in the last RECENT_SIGN_IN_MINUTES.
- * Sign-in is Google or Apple (no password), so "prove it is you" means signing
- * in again with the provider; the client does that on REAUTH_REQUIRED and
- * comes back. Reads the session ROW, not Better Auth's five-minute cookie
+ * "Prove it is you" means signing in again through one of the account's
+ * doors, named in `data.providers` (`google`, `apple*`, `credential` for a
+ * password; ADR-047, owner 2026-12-07): the client signs in again with the
+ * provider or the password, which opens a new session, and resumes. Reads the session ROW, not Better Auth's five-minute cookie
  * copy, so a session ended on another device cannot pass here either. A
  * connected app's stand-in session has no row: it never passes.
  */

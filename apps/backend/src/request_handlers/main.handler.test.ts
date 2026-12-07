@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { recordAuthEmail } from "@backend/modules/auth/services/auth_email_outbox.auth.service";
 import { mainRequestDispatcher } from "@backend/request_handlers/main.handler";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -31,5 +32,20 @@ describe("GET /robots.txt on the API host", () => {
 	it("answers only GET", async () => {
 		const res = await fetch(`${base}/robots.txt`, { method: "POST" });
 		expect(res.status).not.toBe(200);
+	});
+});
+
+describe("GET /api/test/auth-emails (NODE_ENV=test only)", () => {
+	it("answers the newest sign-in link sent to an address, or 404", async () => {
+		const to = `outbox-${Date.now()}@example.com`;
+		expect((await fetch(`${base}/api/test/auth-emails?to=${to}`)).status).toBe(404);
+		recordAuthEmail(to, { kind: "verify", url: "http://localhost:3001/api/auth/verify-email?t=a" });
+		recordAuthEmail(to, { kind: "reset", url: "http://localhost:3001/api/auth/reset-password/b" });
+		const res = await fetch(`${base}/api/test/auth-emails?to=${to.toUpperCase()}&kind=verify`);
+		expect(res.status).toBe(200);
+		expect(await res.json()).toEqual({
+			kind: "verify",
+			url: "http://localhost:3001/api/auth/verify-email?t=a",
+		});
 	});
 });

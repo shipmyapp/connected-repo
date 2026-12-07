@@ -1,3 +1,4 @@
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import { isLegalConfigured } from "@frontend/components/LegalLinks";
 import { setSentryUser } from "@frontend/instrumentation";
 import {
@@ -21,6 +22,7 @@ import {
 	saveAuthCache,
 	saveLastLogin,
 } from "@frontend/utils/auth.persistence";
+import { settlePendingDeletion } from "@frontend/utils/deletion_cancelled";
 import { runLocalErasureCheck } from "@frontend/utils/local_data_wipe";
 import { mirrorToLocalDb } from "@frontend/utils/mirror_to_local_db";
 import { orpcFetch } from "@frontend/utils/orpc.client";
@@ -107,11 +109,11 @@ export async function authLoader({ request }: LoaderFunctionArgs) {
 		// Consumed only on this online path: the offline branch above never
 		// reaches the network, so the request waits for the next online run.
 		const disableCookieCache = consumeFreshSessionRequest();
-		const { data: session, error } = await authClient.getSession(
+		const { data: firstRead, error } = await authClient.getSession(
 			disableCookieCache ? { query: { disableCookieCache: true } } : undefined,
 		);
 
-		if (error || !session) {
+		if (error || !firstRead) {
 			// If we have a cached session and it seems like a network error or we are known to be offline
 			// Note: error.status might be undefined for network errors in better-auth
 			const isNetworkError = error && (!error.status || error.status >= 500);
@@ -120,6 +122,16 @@ export async function authLoader({ request }: LoaderFunctionArgs) {
 			await runLocalErasureCheck();
 			throw redirect("/auth");
 		}
+
+		// Signing in again cancelled a requested deletion; the cookie copy may
+		// not know yet (deletion_cancelled.ts).
+		const { session, cancelled } = await settlePendingDeletion(firstRead, {
+			alreadyUncached: disableCookieCache,
+			readUncached: async () =>
+				(await authClient.getSession({ query: { disableCookieCache: true } })).data,
+		});
+		if (cancelled)
+			toast.info("Your account deletion was cancelled.", { toastId: "deletion-cancelled" });
 
 		// Save basic info for login page remembered state
 		saveLastLogin({
@@ -156,25 +168,18 @@ export async function authLoader({ request }: LoaderFunctionArgs) {
 		try {
 			const detectedTimezone = detectUserTimezone();
 			if (detectedTimezone && detectedTimezone !== session.user.timezone) {
-				toast.info(`Timezone change detected. Updating timezone to match your current location.`, {
-					position: "top-center",
-					autoClose: 1000,
-				});
-
-				await authClient.updateUser({ timezone: detectedTimezone });
-
-				// Update the session user object with the new timezone
+				const { error: zoneError } = await authClient.updateUser({ timezone: detectedTimezone });
+				if (zoneError) throw zoneError;
 				session.user.timezone = detectedTimezone;
-
-				// Show toast notification
-				toast.success(`Your timezone has been updated to match your current location`, {
+				// One toast, past tense (docs/design/voice.md).
+				toast.success(`Time zone changed to ${detectedTimezone}`, {
 					position: "top-center",
 					autoClose: 3000,
 				});
 			}
 		} catch (timezoneError) {
 			console.error(timezoneError);
-			toast.error("Timezone detection/update failed.");
+			toast.error(describeError(timezoneError));
 		}
 
 		// Self-heal for stale better-auth cookieCache (`auth.config.ts`

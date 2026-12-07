@@ -17,7 +17,7 @@ export const teamInvitationWorkflow = workflow(
 					title: `Join ${payload.teamName}`,
 					paragraphs: [
 						`Hi${payload.name ? ` ${payload.name}` : ""}, ${payload.inviterName} invited you to ${payload.teamName} as ${payload.role}.`,
-						`Sign in to ${payload.appName} with Google or Apple as ${payload.email}, and ${payload.teamName} is there.`,
+						`Sign in to ${payload.appName} as ${payload.email}, and ${payload.teamName} is there.`,
 					],
 					button: {
 						url: payload.url || new URL(env.WEBAPP_URL).origin,

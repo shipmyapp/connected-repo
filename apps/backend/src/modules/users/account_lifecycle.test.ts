@@ -259,6 +259,33 @@ describe("account deletion: the request", () => {
 		expect(answered["teams.getMyTeams"]).toBe("refused");
 	});
 
+	it("is cancelled by signing in again, whose cookie copy still says pending", async () => {
+		const ctx = requireContext();
+		await app(ctx).account.requestDeletion();
+		expect(
+			(await db.users.find(ctx.user.id).select("deletionRequestedAt")).deletionRequestedAt,
+		).not.toBeNull();
+
+		const response = await auth.api.signInEmail({
+			body: { email: ctx.user.email ?? "", password: "password123" },
+			asResponse: true,
+		});
+		const row = await db.users.find(ctx.user.id).select("deletionRequestedAt");
+		expect(row.deletionRequestedAt).toBeNull();
+
+		// Better Auth wrote the cookie copy before the cancel: it still says
+		// "pending" (the app reads the session once uncached on that sign), and
+		// the procedures read the row instead of refusing.
+		const reqHeaders = new Headers({ cookie: response.headers.getSetCookie().join("; ") });
+		const data = await auth.api.getSession({ headers: reqHeaders });
+		if (!data) throw new Error("no session");
+		const signedIn = { ...transformSessionAndUserData(data), reqHeaders };
+		expect(signedIn.user.deletionRequestedAt).not.toBeNull();
+		await expect(app(signedIn).teams.getMyTeams()).resolves.toBeInstanceOf(Array);
+		const uncached = await fresh(signedIn);
+		expect(uncached.user.deletionRequestedAt).toBeNull();
+	});
+
 	it("gives the person's own device the restriction too (the procedure, not the client, decides)", async () => {
 		const ctx = requireContext();
 		await app(ctx).account.requestDeletion();

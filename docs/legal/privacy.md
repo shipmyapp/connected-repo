@@ -11,6 +11,9 @@ TODO: effective date (keep it equal to `LEGAL_VERSION`).
 | Data | Why | Kept |
 |---|---|---|
 | Sign-in identity from Google or Apple (name, email, picture, provider account id) | To sign you in | While your account exists |
+| If you sign in with an email and password: your name, email, and the password stored only as a salted hash (never the password itself); whether you confirmed the email | To sign you in, and to make sure the email is yours | While your account exists |
+| Links we email you to confirm your email or set a new password (each works once, for one hour) | To prove the email is yours before signing you in or changing your password | One hour; the queued email up to 7 days |
+| Sign-in attempts per email (kept as a one-way hash, never the email) and per IP address | To stop guessing and email floods | Up to one hour |
 | Your profile settings (time zone, theme, reminder times) | To run the app as you set it | While your account exists |
 | Your notification choices: for each kind of notification (a teammate's new entry, your reminder), whether it reaches you in the app, as a push and by email | To send each notification only the ways you chose, on every device and in every team | While your account exists |
 | Content you create (journal entries, attached files) | To show it to you and your team | Until you delete it or your account |
@@ -29,11 +32,11 @@ TODO: effective date (keep it equal to `LEGAL_VERSION`).
 
 ## Who else processes it
 
-Hosting: TODO. Object storage: TODO. Google and Apple (sign-in). Novu (notifications). Firebase Cloud Messaging (push). Sentry (error reports). TODO: any other processor.
+Hosting: TODO. Object storage: TODO. Google and Apple (sign-in). Novu (notifications, and the emails that confirm your email or set a new password). Firebase Cloud Messaging (push). Sentry (error reports). TODO: any other processor.
 
 ## Your rights
 
-Download your data from Profile → Download my data. Delete your account from Profile → Delete my account (after leaving or deleting your teams; 30-day grace, during which you can keep it). See and end your sessions from Profile → Where you're signed in. For anything else, write to the privacy contact. TODO: the authority you can complain to.
+Download your data from Profile → Download my data. Delete your account from Profile → Delete my account (after leaving or deleting your teams; 30-day grace, during which signing in again keeps it). See and end your sessions from Profile → Where you're signed in. For anything else, write to the privacy contact. TODO: the authority you can complain to.
 
 ## What deletion removes and what stays
 

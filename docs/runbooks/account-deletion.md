@@ -4,9 +4,10 @@ How a person deletes their account, what operators can do about it, and what the
 
 ## What a person can do
 
-- **Delete**: Profile → Delete my account. Refused while they belong to any team with other people in it (a shared team, as Owner, Admin or Member, or their personal team with someone else in it or invited to it); the dialog lists each team and what to do (leave it, delete it, or hand ownership over and then leave). Needs a sign-in in the last 10 minutes (`RECENT_SIGN_IN_MINUTES`): the app asks to sign in again with Google or Apple and comes back to the dialog.
+- **Delete**: Profile → Delete my account. Refused while they belong to any team with other people in it (a shared team, as Owner, Admin or Member, or their personal team with someone else in it or invited to it); the dialog lists each team and what to do (leave it, delete it, or hand ownership over and then leave). Needs a sign-in in the last 10 minutes (`RECENT_SIGN_IN_MINUTES`): the app asks to sign in again with Google or Apple and comes back to the dialog, or asks for the password of a password account and carries on in place.
 - The request ends every other session, every connected AI app (tokens and consents) and push on every device; the device that asked wipes its local copy and signs out.
-- **Keep**: within 30 days (`ACCOUNT_DELETION_GRACE_DAYS`), sign in → Keep my account. Signing in alone does not cancel; during the grace period every call except `account.cancelDeletion` answers `403 ACCOUNT_DELETION_PENDING`.
+- **Keep**: within 30 days (`ACCOUNT_DELETION_GRACE_DAYS`), sign in again: since 2026-12-07 (owner) signing in cancels the deletion, and the app says "Your account deletion was cancelled" once (the backend logs "Signing in cancelled an account deletion" with the user id). A session from before the request that survived (the asking device, when its sign-out could not reach the server) shows the deletion-pending page with **Keep my account**; every call from such a session except `account.cancelDeletion` answers `403 ACCOUNT_DELETION_PENDING`.
+- The person who asked and then signed in by mistake has kept the account: they ask again (the dialog needs a recent sign-in, which they just made). A device that erased its local copy fills it again from the server at the next sign-in.
 - **Download first**: Profile → Download my data (one JSON file; 5 000 rows per list, the file names the lists that were cut; 3 an hour).
 
 ## See an account

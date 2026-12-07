@@ -98,11 +98,13 @@ export const create = rpcProtectedProcedure
 - **Webhooks**: calls use `webhookHttpsAgent` and `proxy: false`; receivers verify `X-Webhook-Signature` (`t=<unix>,v1=<hex HMAC-SHA256(secret, t + "." + body)>`).
 - **Logs**: fields named in `LOG_REDACT_PATHS` (`utils/logger.utils.ts`) are censored; add a key there (and a case to `logger.utils.test.ts`) before logging a new kind of secret.
 - **Operations**: after deploying encrypted provider tokens, run `yarn workspace @connected-repo/backend auth:encrypt-tokens` once per environment.
+- **Password door** (root ADR-020): `auth.config.ts` `emailAndPassword` and `emailVerification`; the links go out through `services/auth_email.auth.service.ts` (`sendAuthEmail` → `queueNotification`, workflow `auth-email`; without Novu production logs an error, development logs the link), and under NODE_ENV=test also into `auth_email_outbox.auth.service.ts`, read by `GET /api/test/auth-emails?to=&kind=` (`request_handlers/test_auth_outbox.handler.ts`, test only). Limits: `services/attempt_limits.auth.service.ts`, from `hooks.before`.
 
 ### Account lifecycle (root ADR-046 to ADR-049)
 - `modules/users/account.user_app.router.ts`; services `deletion`, `purge`, `export`, `sessions` (`*.users.service.ts`). Operator actions on a deletion are console procedures (`cancelAccountDeletion`, `purgeAccountNow`) through `withOperatorAudit`. Only the purge deletes a `users` row (Better Auth's `deleteUser` stays off). Any new table with a `user_id` gets a line in `purgeAccount` (or a CASCADE FK), a column list in `exportAccountData`, and an entry in `PERSON_COLUMNS` of `purge.users.test.ts` (the test fails on an unlisted foreign key to `users`); never `selectAll()` in the export.
 - `rpcSessionProcedure`: session only, any account state. Only for `account.cancelDeletion`. Everything else is `rpcProtectedProcedure` or narrower (it refuses an account scheduled for deletion with `403 ACCOUNT_DELETION_PENDING`).
-- `rpcSensitiveProcedure` needs a session row younger than `RECENT_SIGN_IN_MINUTES` (`403 REAUTH_REQUIRED`).
+- `rpcSensitiveProcedure` needs a session row younger than `RECENT_SIGN_IN_MINUTES` (`403 REAUTH_REQUIRED`; `providers` names `credential` for a password).
+- Signing in during the grace period cancels the deletion (`cancelDeletionOnSignIn` in `session.create.after`). `rpcProtectedProcedure` re-reads `users.deletion_requested_at` when the cookie copy says pending, so the new session is not refused.
 - A session deleted with Orchid is also passed to `markSessionRevoked` (no Better Auth hook runs).
 - Bucket objects are deleted only through `queueObjectDeletions` (inside the transaction that deletes their rows) and `drainObjectDeletions` (after commit).
 
@@ -128,7 +130,7 @@ export const create = rpcProtectedProcedure
 - A new workspace package the backend imports needs its `dist` copied into the runtime stage of `apps/backend/Dockerfile`; the smoke test fails without it. Packages Yarn cannot hoist land in `apps/backend/node_modules`, which the runtime stage copies too.
 
 ### Testing
-- **Vitest**: Test all CRUD operations. Use `createUserAndLogin` (`src/test/utils/user-auth.utils.ts`) for an auth context; it signs in through the test-only email door.
+- **Vitest**: Test all CRUD operations. Use `createUserAndLogin` (`src/test/utils/user-auth.utils.ts`) for an auth context; it signs in with email + password (no confirmation under NODE_ENV=test). Tests of the production rules build a second `betterAuth` from the production options (`password_door.test.ts`). The password door's limits are charged only on HTTP requests (`ctx.request`): test them through `auth.handler(new Request(...))`, not `auth.api`.
 - **Test files run side by side**, each inside an open transaction. Never write a row that every file reaches (a singleton or settings row), and give fixtures with unique natural keys a per-file value; otherwise files wait on each other's locks until a hook times out. Clear an in-memory cache instead of bumping a shared version row.
 - **No background database work from inside a request** (`setTimeout`, an un-awaited promise): AsyncLocalStorage carries the request's transaction and request context into it. Send a pg-tbus task instead.
 - **A reported bug is fixed test first**: write the test that fails the way the report says, see it fail, then fix.

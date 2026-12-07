@@ -58,7 +58,7 @@ describe("LoginPage", () => {
 		fireEvent.click(screen.getByText("Continue with Google"));
 		expect(await screen.findByRole("alert")).toHaveProperty(
 			"textContent",
-			"Google sign-in isn't available right now. Try again in a minute.",
+			"Google sign-in didn't start. Try again in a moment.",
 		);
 		expect(captureException).toHaveBeenCalledOnce();
 	});

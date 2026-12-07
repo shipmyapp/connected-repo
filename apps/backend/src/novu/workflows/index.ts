@@ -1,3 +1,4 @@
+import { authEmailWorkflow } from "./auth_email.workflow";
 import { journalEntryCreatedWorkflow } from "./journal_entry_created.workflow";
 import { teamInvitationWorkflow } from "./team_invitation.workflow";
 import { testPushWorkflow } from "./test_push.workflow";
@@ -9,6 +10,7 @@ import { userReminderWorkflow } from "./user_reminder.workflow";
  * added here; the next start syncs it to Novu (its fingerprint changed).
  */
 export const novuWorkflows = [
+	authEmailWorkflow,
 	journalEntryCreatedWorkflow,
 	teamInvitationWorkflow,
 	testPushWorkflow,

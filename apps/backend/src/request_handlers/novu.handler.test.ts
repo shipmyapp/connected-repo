@@ -68,6 +68,7 @@ describe("Novu bridge handler", () => {
 		);
 		expect(byId).toEqual({
 			"journal-entry-created": expect.arrayContaining(["push:send-push", "in_app:send-in-app"]),
+			"auth-email": ["email:send-email"],
 			"team-invitation": ["email:send-email"],
 			"test-push": ["push:send-push", "in_app:send-in-app"],
 			"user-created": ["push:send-push", "in_app:send-in-app"],

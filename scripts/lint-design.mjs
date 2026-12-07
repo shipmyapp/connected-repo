@@ -29,15 +29,6 @@ const SKIP = /\.(test|spec)\.tsx?$|\.d\.ts$/;
 /** Where colour and font literals live. */
 const THEME_FILES = new Set(["packages/ui-mui/src/theme/theme.config.tsx"]);
 
-/**
- * Files another change is rewriting at the time of writing; each is taken off this list once it
- * reads its colours from the theme. Do not add to it: fix the file or give the line its reason.
- */
-const NOT_YET = new Set([
-	// The sign-in page (its own hero gradient and shadows).
-	"apps/frontend/src/modules/auth/pages/Login.page.tsx",
-]);
-
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*\d/;
 const GENERIC_FONT = /^(inherit|initial|unset|monospace|serif|sans-serif|system-ui|ui-monospace)$/;
 const FONT = /fontFamily\s*:\s*["'`]([^"'`]*)["'`]/;
@@ -60,8 +51,7 @@ const files = (given.length > 0 ? given.map((f) => join(root, f)) : SCAN.flatMap
 			SCAN.some((d) => rel.startsWith(`${d}/`)) &&
 			EXT.test(rel) &&
 			!SKIP.test(rel) &&
-			!THEME_FILES.has(rel) &&
-			!NOT_YET.has(rel),
+			!THEME_FILES.has(rel),
 	);
 
 const fontProblem = (code) => {

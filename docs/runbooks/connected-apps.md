@@ -37,7 +37,7 @@ There is one issuer, the API's `/api/auth` (`VITE_API_URL`), and the consent scr
 - **Claude Code**: `claude mcp add --transport http oneq <MCP origin>/mcp`, then `/mcp` to sign in.
 - **Cursor / VS Code**: add an HTTP MCP server with the address.
 
-The person signs in with Google or Apple (the authorize request is the sign-in's return address), then chooses on the consent screen whether the app may add journal entries. Reading is part of every connection.
+The person signs in with Google, Apple or an email and password (the authorize request is the sign-in's return address), then chooses on the consent screen whether the app may add journal entries. Reading is part of every connection.
 
 ## What an app can do
 

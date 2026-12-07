@@ -52,6 +52,10 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | The app is offered right after notifications are allowed in a browser (one toast with Install); which comes first is one rule (`permission-path.ts`). | MPI 26fa78c1 (part a); Kosh 1f80dfb | `lib/permissions/`; one line each in NotificationBanner, NotificationPermissionDialog and use-push-toggle. |
 | The install offer waits while a dialog is open, and on the pages outside the app's shell. | Kosh 1f80dfb (`isBusy`); MPI and Kosh quiet paths | `components/pwa/install-quiet.ts`: `/oauth`, `/account/deletion-pending`, `/legal` (devices.here is refused on the deletion page, which read as "due"). |
 | A team's own manifest says what the shared app's says: `handle_links`, `launch_handler`, `display_override`, categories, lang, and `related_applications` naming its own address. An app installed from a team's host opened links in a tab or a second window. | MPI 0d928863 (link handling) | `@connected-repo/zod-schemas/app_manifest` used by `vite.config.ts` and `buildTenantManifest`; `tenantManifestHref`. |
+| Email + password sign-in in production (first listed as not copied; the owner reversed it on 2026-12-07): confirmation by email in production and staging, one-hour links, a reset ends every session, per-address and per-IP limits, password re-auth for sensitive procedures, emails through the Novu workflow `auth-email`. | Kosh 0532177 | ADR-020 and ADR-047 revised; `modules/auth/services/*`, `auth.config.ts`, `novu/workflows/auth_email.workflow.ts`, `modules/auth/components/EmailPasswordForm.tsx`, `ResetPassword.page.tsx`, `ReauthDialog.tsx`; backend tests and an e2e. |
+| Signing in during the grace period cancels the deletion (first listed as not copied; the owner reversed it on 2026-12-07). Keep my account and the operator's keep/delete stay. | Kosh fed1ff6 | ADR-046 revised; `cancelDeletionOnSignIn`, the deletion gate's re-read, `utils/deletion_cancelled.ts`. |
+| The installed app on an iPhone, iPad or Safari's Dock says on its sign-in page that it keeps its own sign-in. | MPI 26fa78c1 | `lib/device/device-env.ts` (`keepsOwnSignIn`), `Login.page.tsx`. |
+| Signing in again (Confirm it's you) says so when Google or Apple sign-in cannot start. | MPI 1ece99fe | `ReauthDialog.tsx` + test. |
 
 ## Not copied
 
@@ -65,8 +69,6 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | Own OpenTelemetry SDK with OTLP traces to Sentry, span attribute copies, `sentry.release` stamping. | Kosh 740abe5, b36945e, 4b9eb4b | ADR-055: Sentry 11 owns tracing, with one SDK, `beforeSendSpan` scrubbing and `check:sentry`. Kosh lost trace-lifecycle profiling with its approach. Reversed on 2026-12-07 by the owner: ported as ADR-058, with trace-lifecycle profiling kept. |
 | Per-job tracing (`underLock` with `Sentry.startSpan({forceTransaction})`; one transaction per bus task). | Kosh 58124e8; MPI 358c2473 | ADR-055: no `Sentry.startSpan`, and no trace outside a request. The crons already lock and report (ADR-B02/B12). Failures are copied; traces are not. |
 | `underLock` helper without the tracing. | Kosh 58124e8 | Five crons with about 20 lines each. A refactor with no behaviour change; not worth the churn now. |
-| Email + password sign-in in production. | Kosh 0532177 | ADR-020/047: OAuth-only is the safer template default. An opt-in would also need password re-auth for sensitive procedures and per-address limits. |
-| Account deletion cancelled by signing in. | Kosh fed1ff6 | ADR-046 keeps an explicit `cancelDeletion`, which is clearer and safer. |
 | Novu bridge sync, fingerprint sync, `npx novu sync`. | Kosh 27a82b3, b8d1ae1; MPI 66eb0ef4, f817332a | Ported (owner, 2026-12-07): ADR-059 supersedes ADR-044. `/api/novu`, `novu/sync_state.ts`, `novu:sync`. |
 | Phone / email OTP. | MPI 401f55ab; Kosh ed0c706 | ADR-020 removed phone-code sign-in on purpose. |
 | GA4 through the Google tag gateway; dead and rage clicks to GA4 and Sentry breadcrumbs; action events. | MPI d961870a, 8b67c38a, 235a29c5, 4e14e08e, 50ad4881, c68e0329, 5fce5ba1 | An analytics vendor is a per-product and legal choice (consent, privacy text). Take MPI's `lib/analytics` whole if a fork adopts GA4. |
@@ -101,7 +103,6 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | Notification preferences per kind and channel (`users.notification_prefs`, channel choice in `queueNotification`, a settings page). | Kosh 8bd8be2 | Ported (owner, 2026-12-07) with the bridge: per-step `skip` from the channel switches `notify()` puts in the payload (ADR-059). |
 | Console view of installs per person. | MPI ef003283, 8eb2a7e1 | The data is in `devices`; a super-admin read and a Users column are needed. |
 | Link previews (static `og:`/`twitter:` tags, absolute `og:image` through `sub_filter`). | MPI 2334b822 | Low value. It needs a team-host-aware image. |
-| iOS standalone sign-in note. | MPI 26fa78c1 (part b) | The auth stream adds it to the sign-in page. |
 | Concurrent rate-limit test. | Kosh bf64c62 | ADR-016's Lua script is atomic, so this only documents it. Optional. |
 | Plan format ("Ships", "Done when", status table, owner asks). | Kosh 4b68e3d | Optional improvement to the `plan-manager` skill. |
 | Demo seed and screenshot script; `docs/research` convention; dated owner decisions. | MPI aef0edb7, e18eada1, AGENTS conventions | Low-value conventions. A fork can add them when it has content. |
