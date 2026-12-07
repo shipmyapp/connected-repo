@@ -14,6 +14,7 @@ import {
 import { shouldAskInstallBlocker } from "@connected-repo/zod-schemas/devices/install_tries.rules";
 
 const DEVICE_COLUMNS = [
+	"id",
 	"deviceKey",
 	"platform",
 	"browser",
@@ -36,6 +37,7 @@ const DEVICE_COLUMNS = [
 
 /** A device row as the rules read it. */
 interface DeviceRow {
+	id: string;
 	userId: string;
 	deviceKey: string;
 	platform: AppPlatform;
@@ -57,12 +59,12 @@ interface DeviceRow {
 	lastSeenAt: number;
 }
 
-/** Every device of one account, or of several (a future admin summary). */
-const devicesOf = async (userIds: string[]): Promise<DeviceRow[]> =>
+/** Every device of one account, or of several (a future admin summary). Also read by `listDevices`. */
+export const devicesOf = async (userIds: string[]): Promise<DeviceRow[]> =>
 	db.devices.where({ userId: { in: userIds } }).select("userId", ...DEVICE_COLUMNS);
 
 /** A row as the rules read it. */
-const factsOf = (row: DeviceRow): DeviceFacts => ({
+export const factsOf = (row: DeviceRow): DeviceFacts => ({
 	...row,
 	hasLivePush: row.fcmToken !== null && row.pushOffAt === null,
 });

@@ -129,6 +129,23 @@ export const deviceHereZod = z.object({
 });
 export type DeviceHere = z.infer<typeof deviceHereZod>;
 
+/** One of the person's devices, for the profile's list (`devices.list`). From Kosh. */
+export const deviceListItemZod = z.object({
+	id: zString,
+	platform: appPlatformZod,
+	browser: zString.nullable(),
+	os: zString.nullable(),
+	model: zString.nullable(),
+	isStandalone: z.boolean(),
+	/** The device in the person's hand (its device key sent this request). */
+	isThisDevice: z.boolean(),
+	installedHere: z.boolean(),
+	/** Push is on there: a live push address, so this person's notifications reach it. */
+	pushHere: z.boolean(),
+	lastSeenAt: zTimeEpoch,
+});
+export type DeviceListItem = z.infer<typeof deviceListItemZod>;
+
 /** The device asks. Rules: `devices/asks.rules.ts`. A project adds its own kinds here. */
 export const ASK_KINDS = ["push", "install"] as const;
 export const askKindZod = z.enum(ASK_KINDS);
