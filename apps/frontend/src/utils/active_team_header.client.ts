@@ -101,7 +101,7 @@ export const getActiveTeamIdReady = (): Promise<string | null> => {
  * as `teams.getBrandingBySlug`, `teams.listMyActiveTeamIds`,
  * `teams.getDefaultTeam`). Such a call must not wait for the seed: before a
  * session exists nothing seeds the cache, and the wait would never end (a
- * team host signed out would show "Loading workspace…" for ever).
+ * team host signed out would show "Loading your team…" for ever).
  */
 export interface RpcCallContext {
 	noTeam?: boolean;

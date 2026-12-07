@@ -1,4 +1,5 @@
 import { AppDialog } from "@connected-repo/ui-mui/components/AppDialog";
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import { mirrorToLocalDb } from "@frontend/utils/mirror_to_local_db";
 import { orpc } from "@frontend/utils/orpc.tanstack.client";
 import { Button, DialogActions, DialogContent, TextField } from "@mui/material";
@@ -29,12 +30,13 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 				// mirror is consistent immediately, without waiting for the
 				// next sync pull cycle.
 				await mirrorToLocalDb({ table: "teamsApp", rows: [createdTeam] });
-				toast.success("Team created successfully!");
+				toast.success("Team created");
 				queryClient.invalidateQueries(orpc.teams.getMyTeams.queryOptions({}));
 				close();
 			},
 			onError: (error) => {
-				toast.error(`Failed to create team: ${error.message}`);
+				// The server's own sentence for a refusal, never a raw 500 message.
+				toast.error(describeError(error));
 			},
 		}),
 	);
@@ -49,7 +51,7 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 		<AppDialog
 			open={open}
 			onClose={close}
-			title="Create New Team"
+			title="New team"
 			isDirty={name.trim() !== ""}
 			pending={createTeamMutation.isPending}
 			fullWidth
@@ -60,7 +62,7 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 					<TextField
 						autoFocus
 						margin="dense"
-						label="Team Name"
+						label="Team name"
 						type="text"
 						fullWidth
 						variant="outlined"
@@ -80,7 +82,7 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 						variant="contained"
 						disabled={!name.trim() || createTeamMutation.isPending}
 					>
-						{createTeamMutation.isPending ? "Creating..." : "Create Team"}
+						{createTeamMutation.isPending ? "Creating…" : "Create team"}
 					</Button>
 				</DialogActions>
 			</form>

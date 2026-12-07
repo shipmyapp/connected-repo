@@ -151,7 +151,7 @@ test.describe("Journal Entries", () => {
 			await submitButton.click();
 
 			// Should show success message
-			await expect(page.getByText("Journal entry created successfully!")).toBeVisible({
+			await expect(page.getByText("Entry saved.")).toBeVisible({
 				timeout: 5000,
 			});
 		});
@@ -182,7 +182,7 @@ test.describe("Journal Entries", () => {
 			await expect(page.locator('textarea[name="content"]')).toHaveValue("");
 
 			// Success message might be intercepted on mobile, so we check it with a shorter timeout or skip if needed
-			await expect(page.getByText("Journal entry created successfully!")).toBeVisible({
+			await expect(page.getByText("Entry saved.")).toBeVisible({
 				timeout: 5000,
 			});
 		});
@@ -203,7 +203,7 @@ test.describe("Journal Entries", () => {
 			await submitButton.click();
 
 			// Wait for success message
-			await expect(page.getByText("Journal entry created successfully!")).toBeVisible({
+			await expect(page.getByText("Entry saved.")).toBeVisible({
 				timeout: 5000,
 			});
 
@@ -227,7 +227,7 @@ test.describe("Journal Entries", () => {
 					// Verify detail page elements
 					await expect(page.locator("text=Back to Journal Entries")).toBeVisible();
 					await expect(page.locator("text=Your Entry")).toBeVisible();
-					await expect(page.getByRole("button", { name: "Delete Entry" })).toBeVisible();
+					await expect(page.getByRole("button", { name: "Delete entry" })).toBeVisible();
 				} else {
 					test.skip(true, "No entries available for detail view test");
 				}
@@ -249,7 +249,7 @@ test.describe("Journal Entries", () => {
 			await page.locator('button[type="submit"]').click();
 
 			// Wait for success message
-			await expect(page.getByText("Journal entry created successfully!")).toBeVisible({
+			await expect(page.getByText("Entry saved.")).toBeVisible({
 				timeout: 5000,
 			});
 
@@ -328,7 +328,7 @@ test.describe("Journal Entries", () => {
 			await page.locator('button[type="submit"]').click();
 
 			// Wait for success message
-			await expect(page.getByText("Journal entry created successfully!")).toBeVisible({
+			await expect(page.getByText("Entry saved.")).toBeVisible({
 				timeout: 5000,
 			});
 
@@ -353,17 +353,17 @@ test.describe("Journal Entries", () => {
 						await page.waitForURL(/\/journal-entries\/.+/);
 
 						// Click delete button
-						await page.getByRole("button", { name: "Delete Entry" }).click();
+						await page.getByRole("button", { name: "Delete entry" }).click();
 
 						// Dialog should appear
-						await expect(page.locator("text=Delete Journal Entry?")).toBeVisible();
+						await expect(page.locator("text=Delete this entry?")).toBeVisible();
 
 						// Type DELETE to confirm
 						await page.locator("input").waitFor();
 						await page.locator("input").fill("DELETE");
 
 						// Click delete button in dialog
-						await page.locator('button.MuiButton-contained:has-text("Delete Entry")').click();
+						await page.locator('button.MuiButton-contained:has-text("Delete entry")').click();
 
 						// Should navigate back to list
 						await expect(page).toHaveURL(/\/journal-entries$/);
@@ -377,12 +377,12 @@ test.describe("Journal Entries", () => {
 							await allCards.first().locator("text=Read More →").click();
 							await page.waitForURL(/\/journal-entries\/.+/);
 							await page.waitForLoadState("networkidle");
-							await page.getByRole("button", { name: "Delete Entry" }).waitFor();
-							await page.getByRole("button", { name: "Delete Entry" }).click();
-							await expect(page.locator("text=Delete Journal Entry?")).toBeVisible();
+							await page.getByRole("button", { name: "Delete entry" }).waitFor();
+							await page.getByRole("button", { name: "Delete entry" }).click();
+							await expect(page.locator("text=Delete this entry?")).toBeVisible();
 							await page.locator("input").waitFor();
 							await page.locator("input").fill("DELETE");
-							await page.locator('button.MuiButton-contained:has-text("Delete Entry")').click();
+							await page.locator('button.MuiButton-contained:has-text("Delete entry")').click();
 							await expect(page).toHaveURL(/\/journal-entries$/);
 						} else {
 							test.skip(
@@ -419,7 +419,7 @@ test.describe("Journal Entries", () => {
 
 			// Wait for success message
 			// Success message check (optional on mobile)
-			await expect(page.getByText("Journal entry created successfully!")).toBeVisible({
+			await expect(page.getByText("Entry saved.")).toBeVisible({
 				timeout: 5000,
 			});
 
@@ -445,24 +445,24 @@ test.describe("Journal Entries", () => {
 						await page.waitForURL(/\/journal-entries\/.+/);
 
 						// Click delete button
-						await page.getByRole("button", { name: "Delete Entry" }).click();
+						await page.getByRole("button", { name: "Delete entry" }).click();
 
 						// Try to delete without typing DELETE
-						await page.locator('button.MuiButton-contained:has-text("Delete Entry")').click();
+						await page.locator('button.MuiButton-contained:has-text("Delete entry")').click();
 
 						// Should show error
-						await expect(page.locator('text=Please type "DELETE" to confirm')).toBeVisible();
+						await expect(page.locator("text=Type DELETE first.")).toBeVisible();
 
 						// Type incorrect text
 						await page.locator("input").fill("del");
-						await page.locator('button.MuiButton-contained:has-text("Delete Entry")').click();
+						await page.locator('button.MuiButton-contained:has-text("Delete entry")').click();
 
 						// Should still show error
-						await expect(page.locator('text=Please type "DELETE" to confirm')).toBeVisible();
+						await expect(page.locator("text=Type DELETE first.")).toBeVisible();
 
 						// Close dialog
 						await page.locator('button:has-text("Cancel")').click();
-						await expect(page.locator("text=Delete Journal Entry?")).not.toBeVisible();
+						await expect(page.locator("text=Delete this entry?")).not.toBeVisible();
 					} else {
 						// Our entry wasn't found, check what entries exist
 						const allCards = page.locator(".MuiCard-root");
@@ -472,15 +472,15 @@ test.describe("Journal Entries", () => {
 						if (cardCount > 0) {
 							await allCards.first().locator("text=Read More →").click();
 							await page.waitForURL(/\/journal-entries\/.+/);
-							await page.getByRole("button", { name: "Delete Entry" }).click();
+							await page.getByRole("button", { name: "Delete entry" }).click();
 
 							// Test validation without typing DELETE
-							await page.locator('button.MuiButton-contained:has-text("Delete Entry")').click();
-							await expect(page.locator('text=Please type "DELETE" to confirm')).toBeVisible();
+							await page.locator('button.MuiButton-contained:has-text("Delete entry")').click();
+							await expect(page.locator("text=Type DELETE first.")).toBeVisible();
 
 							// Close dialog
 							await page.locator('button:has-text("Cancel")').click();
-							await expect(page.locator("text=Delete Journal Entry?")).not.toBeVisible();
+							await expect(page.locator("text=Delete this entry?")).not.toBeVisible();
 						} else {
 							test.skip(
 								true,

@@ -38,7 +38,7 @@ export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogPro
 	const mutation = useMutation(
 		orpc.teams.addTeamMember.mutationOptions({
 			onSuccess: () => {
-				toast.success("Invitation sent successfully");
+				toast.success("Invitation sent");
 				onSuccess();
 				close();
 			},
@@ -55,7 +55,7 @@ export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogPro
 		<AppDialog
 			open={open}
 			onClose={close}
-			title="Invite Team Member"
+			title="Invite a member"
 			isDirty={email.trim() !== ""}
 			pending={mutation.isPending}
 			fullWidth
@@ -64,7 +64,7 @@ export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogPro
 			<form onSubmit={handleSubmit}>
 				<DialogContent sx={{ display: "flex", flexDirection: "column", gap: 3, pt: 1 }}>
 					<TextField
-						label="Email Address"
+						label="Email address"
 						type="email"
 						fullWidth
 						value={email}
@@ -90,7 +90,7 @@ export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogPro
 						Cancel
 					</Button>
 					<Button type="submit" variant="contained" disabled={!email || mutation.isPending}>
-						{mutation.isPending ? "Inviting..." : "Send Invitation"}
+						{mutation.isPending ? "Inviting…" : "Send invitation"}
 					</Button>
 				</DialogActions>
 			</form>

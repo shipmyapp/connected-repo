@@ -14,6 +14,7 @@ import { router } from "@frontend/router";
 import { orpc } from "@frontend/utils/orpc.tanstack.client";
 import BusinessIcon from "@mui/icons-material/Business";
 import PersonIcon from "@mui/icons-material/Person";
+import { alpha } from "@mui/material/styles";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
@@ -87,10 +88,12 @@ const DashboardPage = () => {
 						<Card
 							sx={{
 								p: { xs: 3, md: 4 },
-								background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-								color: "white",
+								// The team's own primary (a team host re-colours it), never a fixed hue.
+								background: (theme) =>
+									`linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+								color: "primary.contrastText",
 								borderRadius: 2,
-								boxShadow: "0 8px 32px rgba(102, 126, 234, 0.3)",
+								boxShadow: 4,
 							}}
 						>
 							<Stack
@@ -105,14 +108,15 @@ const DashboardPage = () => {
 										sx={{
 											width: 80,
 											height: 80,
-											border: "4px solid rgba(255,255,255,0.3)",
+											border: "4px solid",
+											borderColor: (theme) => alpha(theme.palette.primary.contrastText, 0.3),
 											boxShadow: 3,
 										}}
 									/>
 								)}
 								<Box sx={{ textAlign: { xs: "center", sm: "left" } }}>
 									<Typography variant="h4" fontWeight={600} gutterBottom>
-										Welcome back, {user?.name || "User"}!
+										{user?.name ? `Welcome back, ${user.name}` : "Welcome back"}
 									</Typography>
 									<Typography variant="body1" sx={{ opacity: 0.9 }}>
 										{user?.email}

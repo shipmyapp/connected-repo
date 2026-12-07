@@ -124,7 +124,7 @@ Each trigger calls `sync.processQueue()` on the DataWorker, which is idempotent
 - An effect that redirects (the dashboard's first-run redirect) checks the router's live state, `router.state.navigation` and `router.state.location` (`@frontend/router`), not `useNavigation()`: the router publishes its state in a transition, so a render can still show "idle" after a click has started a navigation, and a `navigate()` then replaces the person's choice.
 
 ### UI Standards
-- **Design**: Tasteful, smooth (200-300ms transitions), responsive.
+- **Design and words**: `docs/design/direction.md` and `docs/design/voice.md`. Colours, shadows, fonts and timings come from the theme (`yarn lint:design`); toasts and errors say what happened and what to do, and a failed call shows `describeError(error)`.
 - **Imports**: Direct imports only (NO barrel exports).
 - **Responsive**: `xs` for mobile, `md`+ for desktop. Touch targets min 44px.
 

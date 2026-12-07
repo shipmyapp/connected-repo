@@ -1,3 +1,4 @@
+import { DEFAULT_APP_BRAND } from "@connected-repo/zod-schemas/tenant.utils";
 import {
 	currentInstallGuide,
 	type InstallGuide,
@@ -106,7 +107,7 @@ const relabelInstallButtons = (root: ShadowRoot, watched: WeakSet<ShadowRoot>): 
 };
 
 /**
- * The dialog's install button says "Install App", like the app's own sheet. The library's English cannot be configured (its
+ * The dialog's install button says "Install app", like the app's own sheet. The library's English cannot be configured (its
  * translations follow the browser's language), so a subclass swaps the label's
  * text after each render, text node by text node so an icon beside it stays.
  * Translated labels are kept.
@@ -142,7 +143,8 @@ const pageAppName = (): string =>
 	INSTALL_COPY.appName;
 
 const tintColour = (): string =>
-	document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content || "#1976d2";
+	document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content ||
+	DEFAULT_APP_BRAND.themeColor;
 
 type ManifestIcon = { src: string; sizes?: string; purpose?: string };
 type ManifestIdentity = {

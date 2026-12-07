@@ -32,6 +32,8 @@ None (release 2.0.0). See the root `AGENTS.md`.
 | [ADR-U10] | File extensions match `exports` | Accepted | A file's extension matches its folder's `types` pattern in `package.json` `exports`: `.tsx` for components, feedback, form, layout, rhf-form, table and theme; `.ts` for data-display, icons, navigation and utils. Otherwise an import resolves only through `dist/`, and a typecheck on a fresh clone (the pre-push hook) fails. |
 | [ADR-U11] | A dialog asks before it drops what was typed | Accepted | `components/AppDialog` is the app dialog: the theme's drawer with a title and a 44px close button, closed by Back, `pending` blocking every dismissal. With `isDirty` (RHF: `formState.isDirty`), the close button, the backdrop, Escape and Back ask through `ConfirmDialog` "Discard what you typed?" (Keep editing / Discard; `DISCARD_COPY`); the question holds no Back entry of its own (`closesOnBack={false}`), so Back while it is up keeps editing. The dialog's own Cancel and a successful save close at once. It sets `--keyboard-inset` on its paper from `utils/use_keyboard_inset` (the visualViewport's shortfall, ignored under 80px) so only the drawer rises; the page underneath never moves (a layout shift dismissed the iOS keyboard). From Kosh becceac. |
 | [ADR-U12] | Pull to refresh | Accepted | `components/PullToRefresh` draws the pull for an app the browser draws none for (an installed app); the app decides `enabled` and what `onRefresh` does. Gesture rules in `utils/pull_gesture.ts` (tested): damped by half, 64px to trigger, decided after 8px (mostly down = pull, anything else is left alone), never inside or under an overlay or a box scrolled down. Fixed over the page, so the layout never moves. |
+| [ADR-U13] | Tokens, not literals | Accepted | Colours, shadows and fonts are read from the theme everywhere except `theme/theme.config.tsx`, so a team's branding (ADR-035) and dark mode reach every screen. `yarn lint:design` (`scripts/lint-design.mjs`; pre-commit, pre-push, CI) fails on a colour literal or a named font elsewhere; a literal the theme cannot reach (a worker's canvas, a third party's logo) carries `// design-literal: <why>`. From Kosh. |
+| [ADR-U14] | The contrast floor is in the palette | Accepted | Every stock `main` colour reaches AA (4.5:1) against its `contrastText` (white in light mode, black in dark), and primary and error also as text on both backgrounds; `contrastThreshold: 4.5` makes MUI pick a readable `contrastText` for a team's own primary. `theme/theme.config.test.ts` checks these pairs in both modes and for sample team colours. Warning yellow is a fill, never text. |
 
 ## Technical Guidelines
 
@@ -47,8 +49,10 @@ import { RhfTextField } from '@connected-repo/ui-mui/rhf-form/RhfTextField';
 ```
 
 ### Design Standards
+The full direction is `docs/design/direction.md`; words follow `docs/design/voice.md`.
 - **Spacing**: Use `theme.spacing` (8px). Common: `p: 2` (16px), `mb: 3` (24px).
-- **Transitions**: 200-300ms ease-in-out (`all 0.2s ease-in-out`).
+- **Colour and depth**: palette roles (`"primary.main"`, `"error.lighter"`, `"action.hover"`), `alpha(theme.palette.…, n)` for tints, `boxShadow: 0–24` for shadows; never a literal (ADR-U11).
+- **Transitions**: `theme.transitions.create(["opacity", "transform"], { duration: theme.transitions.duration.short })`; never `all`.
 - **Touch**: Min 44x44px targets.
 
 ### Best Practices

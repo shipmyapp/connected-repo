@@ -45,7 +45,7 @@ export const TenantGate = ({ children }: { children: ReactNode }) => {
 	if (tenant.status === "loading") {
 		return (
 			<Shell>
-				<LoadingSpinner text="Loading workspace…" />
+				<LoadingSpinner text="Loading your team…" />
 			</Shell>
 		);
 	}
@@ -57,17 +57,17 @@ export const TenantGate = ({ children }: { children: ReactNode }) => {
 			<Shell>
 				<Stack spacing={2} alignItems="flex-start">
 					<Typography variant="h4" sx={{ fontWeight: 800 }}>
-						{notFound ? "Workspace not found" : `Couldn't reach ${DEFAULT_APP_BRAND.appName}`}
+						{notFound ? "Team not found" : `Couldn't reach ${DEFAULT_APP_BRAND.appName}`}
 					</Typography>
 					<Typography color="text.secondary">
 						{notFound
 							? `There is no team at "${tenant.slug}". Check the address, or ask the team's owner for the right link.`
-							: "We couldn't load this workspace. Check your connection and try again."}
+							: "Couldn't load this team. Check your connection and try again."}
 					</Typography>
 					<Stack direction="row" spacing={1}>
 						{!notFound && (
 							<Button variant="contained" onClick={() => void tenant.refresh()}>
-								Retry
+								Try again
 							</Button>
 						)}
 						{shared && (

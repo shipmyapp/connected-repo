@@ -10,6 +10,7 @@
 - **Same origin**: `/api/*` is proxied to the backend (Vite in dev, nginx in production). Dev on http://localhost:5175 (`strictPort`; 5174 is the frontend's Playwright preview); the origin must be in the backend's `ALLOWED_ORIGINS`. In production `PROD_COOKIE_DOMAIN=.<root>` is required (Google's callback lands on the app's host), so a console sign-in is also an app sign-in.
 - **Budget**: 30 calls a minute per operator: queries stale for 30 s, no refetch on focus, never retry a 401/403 (`utils/query_client.ts`).
 - **Shared pieces**: every component or helper the frontend could also use comes from `@connected-repo/ui-mui` (`ConfirmDialog`, `When`, `QueryState`, `PageHeader`, `DataTable`, `ErrorScreen`, `AppErrorBoundary`, `AppToastContainer`, `utils/rpc_errors`, `utils/api_origin`). Never copy one into `src/`, and never import from `apps/frontend`.
+- **Design and words**: the same `docs/design/direction.md` and `docs/design/voice.md` as the app (colours from the theme, `yarn lint:design`), except that the console speaks to operators and may say "user", "account" and "slug".
 
 ## 2. Pages
 | Route | Page |

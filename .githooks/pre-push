@@ -8,6 +8,11 @@ if ! yarn -s lint:sql; then
 	echo "pre-push: write it with Orchid ORM's methods, or say why it cannot be (// raw-sql: <why>)."
 	exit 1
 fi
+echo "pre-push: design (colours, shadows and fonts come from the theme)"
+if ! yarn -s lint:design; then
+	echo "pre-push: read it from the theme, or say why it cannot be (// design-literal: <why>)."
+	exit 1
+fi
 echo "pre-push: knip (unused files, exports, dependencies)"
 if ! yarn -s knip; then
 	echo "pre-push: knip found dead code. Remove it (or, if it is truly used, teach knip.jsonc why)."

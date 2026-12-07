@@ -27,7 +27,7 @@ export const INSTALL_COPY = {
 		"Open this page in Safari, then add it to your Home Screen to get your reminders.",
 	dialogLineMac: "Add it to your Dock to open it like any other app.",
 	/** The install button everywhere: the dialog's (the library's "Add to Home Screen" / "Install" are relabelled) and the sheet's. */
-	install: "Install App",
+	install: "Install app",
 	gotIt: "Got it",
 	notNow: "Not now",
 	copyLink: "Copy link",

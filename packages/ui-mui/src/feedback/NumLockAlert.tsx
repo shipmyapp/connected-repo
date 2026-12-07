@@ -54,7 +54,7 @@ export const NumLockAlert = () => {
 					severity="warning"
 					variant="filled"
 					sx={{
-						boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
+						boxShadow: 6,
 						borderRadius: 2,
 						animation: "slideInRight 0.3s ease-out",
 						"@keyframes slideInRight": {

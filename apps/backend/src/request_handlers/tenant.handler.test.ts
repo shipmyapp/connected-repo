@@ -37,7 +37,7 @@ describe("buildTenantManifest", () => {
 		const manifest = buildTenantManifest(branding());
 		expect(manifest.id).toBe("/?tenant=acme");
 		expect(manifest.name).toBe("Acme");
-		expect(manifest.theme_color).toBe("#1976d2");
+		expect(manifest.theme_color).toBe("#0069d9");
 		expect(manifest.icons.map((i) => i.src)).toEqual([
 			"/android-chrome-192x192.png",
 			"/android-chrome-512x512.png",

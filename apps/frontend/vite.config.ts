@@ -133,7 +133,7 @@ export default defineConfig(({ mode }) => {
 					// The profile's Install card leaves once the app is installed.
 					related_applications: relatedApplicationsFor("/manifest.webmanifest"),
 					background_color: "#ffffff",
-					theme_color: "#1976d2",
+					theme_color: "#0069d9",
 					icons: [
 						{
 							src: "android-chrome-192x192.png",

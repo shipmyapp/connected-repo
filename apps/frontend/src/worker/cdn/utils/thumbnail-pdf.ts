@@ -57,6 +57,9 @@ export async function generatePdfThumbnail(file: File): Promise<File> {
 	}
 }
 
+// design-literal: drawn on a canvas in a worker, where no theme exists; a neutral grey set.
+const PLACEHOLDER = { page: "#f0f0f0", edge: "#dddddd", lock: "#999999", label: "#666666" };
+
 /**
  * Generates a placeholder thumbnail for password-protected PDFs.
  * Draws a simple PDF icon with a lock.
@@ -67,29 +70,29 @@ async function generatePasswordPlaceholder(fileName: string): Promise<File> {
 	if (!ctx) throw new Error("Could not get context for placeholder");
 
 	// Clear background (rounded white page)
-	ctx.fillStyle = "#f0f0f0";
+	ctx.fillStyle = PLACEHOLDER.page;
 	ctx.beginPath();
 	ctx.roundRect(20, 20, 260, 360, 20);
 	ctx.fill();
-	ctx.strokeStyle = "#ddd";
+	ctx.strokeStyle = PLACEHOLDER.edge;
 	ctx.lineWidth = 2;
 	ctx.stroke();
 
 	// Draw Lock Icon (Simplified)
-	ctx.fillStyle = "#999";
+	ctx.fillStyle = PLACEHOLDER.lock;
 	// Body
 	ctx.beginPath();
 	ctx.roundRect(110, 180, 80, 60, 8);
 	ctx.fill();
 	// Shackle
-	ctx.strokeStyle = "#999";
+	ctx.strokeStyle = PLACEHOLDER.lock;
 	ctx.lineWidth = 10;
 	ctx.beginPath();
 	ctx.arc(150, 180, 25, Math.PI, 0);
 	ctx.stroke();
 
 	// "PDF" Text
-	ctx.fillStyle = "#666";
+	ctx.fillStyle = PLACEHOLDER.label;
 	ctx.font = "bold 50px sans-serif";
 	ctx.textAlign = "center";
 	ctx.fillText("PDF", 150, 340);

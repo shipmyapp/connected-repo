@@ -85,6 +85,6 @@ export const DEFAULT_APP_BRAND = {
 	appName: "OneQ",
 	shortName: "OneQ",
 	tagline: "Helps you journal",
-	themeColor: "#1976d2",
+	themeColor: "#0069d9",
 	backgroundColor: "#ffffff",
 } as const;

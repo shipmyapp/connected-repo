@@ -124,6 +124,11 @@ jobs:
       - name: Raw-SQL guard
         run: yarn lint:sql
 
+      # Colours, shadows and fonts come from the theme; a literal carries its
+      # `design-literal:` reason (docs/design/direction.md).
+      - name: Design guard
+        run: yarn lint:design
+
       # Backend tests run against NODE_ENV=test using the committed
       # apps/backend/.env.test (placeholder values, DB pointed at localhost).
       # The postgres service above matches its postgres/postgres credentials;

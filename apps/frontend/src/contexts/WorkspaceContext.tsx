@@ -1,3 +1,4 @@
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import { useDeviceReport } from "@frontend/lib/device/use-device-report";
 import { getTenantSlug } from "@frontend/tenant/tenant.resolver";
 import {
@@ -160,7 +161,7 @@ export function WorkspaceProvider({ children, sessionInfo }: WorkspaceProviderPr
 				// failed. Reopen so the rest of the app doesn't stall on the
 				// timeout waiting for a switch that never happened.
 				switchGate.open();
-				toast.error(err.message || "Failed to switch team");
+				toast.error(describeError(err));
 			},
 		}),
 	);
@@ -210,9 +211,7 @@ export function WorkspaceProvider({ children, sessionInfo }: WorkspaceProviderPr
 					await setActiveTeamMutation.mutateAsync({
 						teamAppId: fallback.id,
 					});
-					toast.info(
-						`You were removed from the previous workspace. Switched to "${fallback.name}".`,
-					);
+					toast.info(`You're no longer in that team. You're now in ${fallback.name}.`);
 				} catch (err) {
 					console.warn("[WorkspaceContext] auto-switch after wipe failed", err);
 				}
@@ -221,7 +220,7 @@ export function WorkspaceProvider({ children, sessionInfo }: WorkspaceProviderPr
 
 			// No remaining teams — force sign-out. `signout` handles the
 			// backend session teardown + redirect to /auth/login.
-			toast.info("You were removed from your workspace. Signing you out.");
+			toast.info("You're no longer in that team. Signing you out.");
 			await signout("clear-cache");
 		};
 		return () => {

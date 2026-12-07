@@ -59,8 +59,7 @@ export const RhfFormProvider = <T extends FieldValues>({
 
 				// Set as root error for display
 				setError("root", {
-					message:
-						error instanceof Error ? error.message : "Form submission failed. Please try again.",
+					message: error instanceof Error ? error.message : "Couldn't save the form. Try again.",
 				});
 
 				// Call optional error callback

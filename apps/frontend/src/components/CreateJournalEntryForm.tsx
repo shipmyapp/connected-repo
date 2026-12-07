@@ -180,7 +180,7 @@ export function CreateJournalEntryForm() {
 					content: "",
 				});
 
-				setSuccess("Journal entry created successfully!");
+				setSuccess("Entry saved.");
 				setTimeout(() => setSuccess(""), 5000);
 
 				// Post-entry notification prompt, while the browser permission is
@@ -197,7 +197,7 @@ export function CreateJournalEntryForm() {
 				console.error("[CreateJournalEntryForm] Create failed:", error);
 				formMethods.setError("root.unexpected", {
 					type: "create-failed",
-					message: error instanceof Error ? error.message : "Failed to save journal entry",
+					message: error instanceof Error ? error.message : "Couldn't save the entry. Try again.",
 				});
 			}
 		},
@@ -302,7 +302,6 @@ export function CreateJournalEntryForm() {
 								position: "relative",
 								borderLeft: "4px solid",
 								borderLeftColor: "primary.main",
-								boxShadow: "0 4px 12px 0 rgba(0,0,0,0.02)",
 							}}
 						>
 							<Box
@@ -438,7 +437,7 @@ export function CreateJournalEntryForm() {
 									borderRadius: 2,
 									fontWeight: 700,
 									fontSize: "0.9375rem",
-									boxShadow: "0 4px 12px 0 rgba(0,0,0,0.08)",
+									boxShadow: 2,
 								},
 							}}
 						/>

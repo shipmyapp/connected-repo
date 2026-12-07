@@ -9,7 +9,7 @@ test("Back closes a dialog, and asks first when something was typed", async ({ p
 	await page.goto("/profile");
 	const newTeam = page.getByRole("button", { name: "New team" });
 	await expect(newTeam).toBeVisible();
-	const dialog = page.getByRole("dialog", { name: "Create New Team" });
+	const dialog = page.getByRole("dialog", { name: "New team" });
 	const discard = page.getByRole("dialog", { name: "Discard what you typed?" });
 
 	// Nothing typed: Back closes it and the page stays.

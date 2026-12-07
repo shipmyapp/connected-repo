@@ -83,15 +83,15 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | A cache-mount id per app and stage. | MPI ef1f3a67 | ADR-051 deliberately uses one id for identical install stages. |
 | Dockerfile scan for unresolved `require("@connected-repo/…")`. | Kosh dfad44d | The backend image's `--smoke-test` boot already fails on a missing dist. |
 | Default `VITE_API_URL` to `WEBAPP_URL`. | Kosh dfad44d | Optional. It would change three env examples and `check:deploy` for a small convenience. |
-| Design systems, themes, palettes, `lint-design.mjs`, the Kosh `kit`, `InfoButton`, `Banner calm`. | Kosh 7cab4de, 972af1c, c617e6e; MPI 5e379263, 8288ff62 | Brand. The template's accessibility floor (ADR-U07) covers the generic part. |
-| `user-signals` skill. | MPI f52e4354 and others | Built on MPI's events, GA4, surveys and interviews. |
+| Design systems, themes, palettes, `lint-design.mjs`, the Kosh `kit`, `InfoButton`, `Banner calm`. | Kosh 7cab4de, 972af1c, c617e6e; MPI 5e379263, 8288ff62 | The palettes, the kit and the brand pieces are product. The generic direction, `lint-design.mjs` and a contrast floor were copied in the second pass (see [Design and voice](#design-and-voice-second-pass)). |
+| `user-signals` skill. | MPI f52e4354 and others | Its sources and scripts are MPI's. A generic version was copied in the second pass (see [Design and voice](#design-and-voice-second-pass)). |
 | Google Maps import fence, Drive, contact picker, location asks, share target. | MPI biome override, c6a06dc2, 59054a48, 0d928863 | Product features the template lacks. |
 | Settings table read in one query. | MPI 2956106c | No typed settings table here. Feature flags are read rarely. |
 | `secret_box.ts` (AES-GCM sealing of third-party credentials). | Kosh 4823298 | No template feature stores third-party secrets. Provider tokens use Better Auth's encryption. |
 | Operator alerts through `notify()` (`source_health`, team digest). | Kosh cd10520 | Built for Kosh's market-data sources. Cron failures already go to Sentry (ADR-B12), where alert rules do the same. |
 | e2e `databaseHooks` marking test sign-ups verified. | Kosh ab7bd0d | Needed only once an e2e test claims an invitation. |
 | Wayfinder issue-tracker doc. | Kosh 1fe9bb4 | Tied to one repository and a third-party skill. The template has its own plan flow. |
-| Messaging, "get notified" and "every push bumps the version" rules; Open/Locked rename. | MPI 30e69713, e4e42493, a067de2c, 9fb4c20d | Product voice, or covered by the `version-bumper` skill. |
+| Messaging, "get notified" and "every push bumps the version" rules; Open/Locked rename. | MPI 30e69713, e4e42493, a067de2c, 9fb4c20d | The product voice and its words stay in MPI; the general writing rules were copied in the second pass (see [Design and voice](#design-and-voice-second-pass)). The version rule is covered by the `version-bumper` skill. |
 | Every form as a modal so auto-update sees it (`FormPage`). | MPI 2aec41ec, a067de2c | Already true: every template dialog opens as a drawer (`aria-modal`), which `isMidTask` sees. |
 
 ## Deferred
@@ -168,3 +168,48 @@ A second reviewer walked both histories again from the fork point (template f835
 - The nginx images were not built (no Docker daemon). The entrypoint snippets were run against sample `resolv.conf` and `hosts` files; CI's `check-images.sh` builds and runs them.
 - Turbo strict env mode does not pass `DB_NAME` through to tests run with `turbo`. Adding it to `passThroughEnv` is suggested, not done.
 - Under `vite dev`, `/reset` is reachable only as `/reset.html`. nginx serves both.
+
+## Design and voice (second pass)
+
+The owner asked for a second look at both apps' rules and skills, "especially around design and voice-guidelines". Every rule, guideline, skill, check and design doc in both repositories was sorted into generic and product-specific. The generic parts were rewritten for this template (teams, offline-first, team branding) rather than copied word for word.
+
+### Copied
+
+| What | From | Where it landed |
+|---|---|---|
+| Design direction: mobile first at 390px, one main action per screen, colours by role, type scale, 8px spacing, depth from the theme, states (loading, error, empty, offline, disabled), motion, accessibility, touch and safe areas. | MPI `docs/design/direction.md`; Kosh build plan §2 and ui-mui rules | `docs/design/direction.md`, linked from the root, frontend, console and ui-mui `AGENTS.md`. MPI's palette, illustrations and brand motion were left out. |
+| Voice: write to the reader, true for this person now, title and button first, short plain words, sentence case, no "Oops" or "!", errors that say what happened and what to do, honest empty states, vocabulary (team, member, sign in, connected app), no trust claims the privacy text does not make, a sample cast for fixtures and screenshots. | MPI messaging rules (30e69713, e4e42493) and legal wording; Kosh `copy/` modules and fixtures rule | `docs/design/voice.md`; one rule in the root `AGENTS.md` ("Always: design and words"). |
+| Design guard: no colour literal or named font outside the theme. Generalised: a literal the theme cannot reach carries `// design-literal: <why>` (like `raw-sql:`) instead of a file allowlist; generic families (`monospace`, `system-ui`) are allowed; the console is scanned; staged files in pre-commit. | Kosh `scripts/lint-design.mjs` | `scripts/lint-design.mjs`, `yarn lint:design`, pre-commit, pre-push, CI step "Design guard", ADR-U13. The template code was brought clean: six files read the theme instead (journal entry view and form, dashboard header, members list, media uploader, Num Lock alert), two carry a reason (the PDF thumbnail drawn in a worker, Google's logo). |
+| Contrast floor. The stock palette failed AA: white on Bootstrap blue, green, red and teal is 3.0 to 4.0:1. The `main` colours are now darker shades of the same hues, dark-mode fills take black text, `contrastThreshold: 4.5` gives a team's own primary readable text, and a test checks every pair in both modes. | MPI direction §colour; Kosh tokens | `theme.config.tsx`, `theme.config.test.ts`, ADR-U14. |
+| Words brought in line with the voice: toasts and errors in the journal, team, member, branding and connected-app screens; a failed call shows `describeError(error)` instead of the server's raw message; "workspace" becomes "team" on screen. The e2e specs that matched the old words were updated. | Both apps' voice rules | `JournalEntryDetailView`, `CreateJournalEntryForm`, `Dashboard.page`, `MembersList`, `AddMemberDialog`, `TeamSettings.page`, `CreateTeamDialog`, `TeamBrandingForm`, `WorkspaceContext`, `TenantGate.page`, `orpc.client.ts`, `ConnectedAppsCard`, ui-mui `FormErrorDisplayer`, `RhfFormProvider`; `e2e/journal-entries.spec.ts`, `e2e/tenant.spec.ts`. |
+| The dashboard header used a fixed purple gradient that ignored a team's branding; it now runs from the team's primary to its dark shade. | MPI direction ("brand colour from the theme") | `Dashboard.page.tsx`. |
+| Hygiene skill: a "Screens and words" check (direction, voice, guard, states, `<module>.copy.ts`, e2e words), `yarn lint:design` in Verify, folder `AGENTS.md` kept under about 30 lines. | Kosh `.claude/skills/hygiene`, Kosh root AGENTS ("aim < 30 lines") | `.claude/skills/hygiene/SKILL.md`. |
+| User signals skill, generic: Sentry issues, replays and feedback; the database through a read-only role only; analytics if a fork adds it; interviews. Rules (privacy first, say n, leave out the owner's accounts, observation before diagnosis, cross-check), the run, the report's shape, a value-proposition ledger and an issues list. | MPI `.claude/skills/user-signals` (f52e4354) | `.claude/skills/user-signals/SKILL.md`. |
+
+### Not copied
+
+| What | From | Why |
+|---|---|---|
+| MPI's palette, illustration prompts, door glyphs, map style, named animations and navbar. | MPI `docs/design/direction.md` | Brand. The template's look is the team's branding over a neutral stock palette. |
+| Ban on importing `@mui/material` directly in the app (only through ui-mui). | Kosh `lint-design.mjs` rule 2 | The template's ui-mui re-exports are optional, and 38 files in the two apps import MUI directly. Moving them is churn with no visible gain; the colour rule is what keeps branding working. |
+| Kosh's component kit and `/kit` gallery; MPI's `/dev/ui` page. | Kosh `/kit`; MPI `/dev/ui` | Deferred: worth having once the template has more shared components than its few screens. |
+| `DecisionInfo` "i" buttons with opinions left behind them. | MPI | Needs an events table and a decisions log; product research tooling. |
+| `GetNotified` (offer push, then email, where a person waits). | Kosh ADR-021 | Belongs with notification preferences (deferred above). The voice keeps one line on asking for notifications. |
+| The apps' own word lists (property, broker, holdings, forward…). | MPI, Kosh `copy/` | Product words. The template's vocabulary table holds its own. |
+| One copy file per screen for every string (Kosh's `copy/` folder of 28 modules). | Kosh | Too heavy for the template's few screens: words stay beside their component, and a module with more than a few strings keeps them in `<module>.copy.ts` (as `install.copy.ts` already does). |
+| Wayfinder issue-tracker doc. | Kosh `docs/agents/issue-tracker.md` (1fe9bb4) | Tied to one repository and a third-party skill. |
+| `live-db.mjs` and `transcribe.py` beside the user-signals skill. | MPI | `live-db.mjs` goes through the operator MCP, which is not carried forward; `transcribe.py` is for MPI's Hindi and Gujarati recordings. |
+| MPI's `settings.json` hook and the read-only check of the operator MCP. | MPI `scripts/check-super-admin-mcp-read-only.mjs` | The operator MCP is not carried forward. |
+| Architecture HTML, help pages, PRD and launch checklist. | MPI `docs/design/architecture-*.html`, `docs/help`, `docs/PRD-v1.md` | Product documents. The template's runbooks and `AGENTS.md` cover the generic part. |
+| Biome import fences (maps). | MPI `biome.json` | Product dependency. |
+| "Every push bumps the version." | MPI AGENTS | Covered by the `version-bumper` skill. |
+
+### Left as they are, for now
+
+Places that still disagree with the new docs, left alone because another change is rewriting those files:
+
+- `modules/auth/pages/Login.page.tsx`: its own colours (exempted in `lint-design.mjs` as not yet done) and "Authentication failed. Please try again." / "Session expired. Please try signing in again."
+- `components/pwa/install-dialog.ts`: the fallback colour `#1976d2` (exempted the same way) and the "Install App" label (ADR-040).
+- Notification settings, the permission dialog and the banner: "Failed to save reminder times", "Couldn't save reminder time — please try again from Profile.", "Enable notifications in your browser settings to receive push alerts."
+- The theme colour in `index.html`, the manifest and `DEFAULT_APP_BRAND` (`#1976d2`) is not the theme's primary (`#0069d9`).
+- Deleting a journal entry still asks to type DELETE; the voice keeps typing-to-confirm for an account or a team only.

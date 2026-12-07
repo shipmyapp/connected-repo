@@ -17,7 +17,7 @@ export interface FormErrorDisplayerProps {
 export const FormErrorDisplayer = ({
 	showFieldErrors = true,
 	maxErrors = 5,
-	title = "Please fix the following errors:",
+	title = "Fix these to continue:",
 	severity = "error",
 }: FormErrorDisplayerProps) => {
 	const {

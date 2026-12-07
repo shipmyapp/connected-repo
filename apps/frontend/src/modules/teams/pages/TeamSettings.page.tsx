@@ -154,7 +154,7 @@ export default function TeamSettingsPage() {
 						onClick={() => setIsAddDialogOpen(true)}
 						sx={{ borderRadius: 2 }}
 					>
-						Add Member
+						Invite member
 					</Button>
 				)}
 			</Stack>

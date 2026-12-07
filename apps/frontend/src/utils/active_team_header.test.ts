@@ -13,7 +13,7 @@ describe("active team header (main thread)", () => {
 		vi.stubGlobal("window", {});
 		const mod = await import("./active_team_header.client");
 		// Resolves at once: a team host's branding lookup must not wait for a
-		// session that does not exist yet ("Loading workspace…" for ever).
+		// session that does not exist yet ("Loading your team…" for ever).
 		await expect(mod.teamIdForCall({ noTeam: true })).resolves.toBeNull();
 	});
 

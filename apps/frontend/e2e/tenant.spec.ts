@@ -26,6 +26,6 @@ test("a subdomain no team holds is a dead end, not a login form", async ({ page,
 	});
 
 	await page.goto(host.toString());
-	await expect(page.getByText("Workspace not found")).toBeVisible();
+	await expect(page.getByText("Team not found")).toBeVisible();
 	await expect(page.getByText("Continue with Google")).toHaveCount(0);
 });

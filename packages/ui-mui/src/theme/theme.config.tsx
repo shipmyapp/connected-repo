@@ -188,14 +188,17 @@ export const createAppTheme = (mode: PaletteMode = "light", overrides?: PaletteO
 		components: { ...baseThemeConfig.components, ...sharedComponentOverrides },
 		palette: {
 			mode,
+			// Text on a coloured fill reaches 4.5:1 (WCAG AA), a team's own primary
+			// included: MUI picks black or white by this threshold (docs/design/direction.md §2).
+			contrastThreshold: 4.5,
 			...(mode === "light"
 				? {
-						// Light mode colors
+						// Light mode colors. Every pair is checked in theme.config.test.ts.
 						primary: {
-							main: "#007bff",
+							main: "#0069d9",
 							light: "#4da3ff",
 							dark: "#0056b3",
-							lighter: "rgba(0, 123, 255, 0.08)", // For hover/selected states
+							lighter: "rgba(0, 105, 217, 0.08)", // For hover/selected states
 						},
 						secondary: {
 							main: "#6c757d",
@@ -204,17 +207,17 @@ export const createAppTheme = (mode: PaletteMode = "light", overrides?: PaletteO
 							contrastText: "#fff",
 						},
 						success: {
-							main: "#28a745",
-							light: "#48b461",
-							dark: "#1e7e34",
-							lighter: "rgba(40, 167, 69, 0.08)",
+							main: "#1e7e34",
+							light: "#28a745",
+							dark: "#155724",
+							lighter: "rgba(30, 126, 52, 0.08)",
 							contrastText: "#fff",
 						},
 						error: {
-							main: "#dc3545",
-							light: "#e35d6a",
-							dark: "#bd2130",
-							lighter: "rgba(220, 53, 69, 0.08)",
+							main: "#c82333",
+							light: "#dc3545",
+							dark: "#a71d2a",
+							lighter: "rgba(200, 35, 51, 0.08)",
 							contrastText: "#fff",
 						},
 						warning: {
@@ -224,9 +227,9 @@ export const createAppTheme = (mode: PaletteMode = "light", overrides?: PaletteO
 							contrastText: "#000",
 						},
 						info: {
-							main: "#17a2b8",
-							light: "#45b5c6",
-							dark: "#117a8b",
+							main: "#117a8b",
+							light: "#17a2b8",
+							dark: "#0c5460",
 							contrastText: "#fff",
 						},
 						background: {
@@ -247,25 +250,26 @@ export const createAppTheme = (mode: PaletteMode = "light", overrides?: PaletteO
 							dark: "#007bff",
 							lighter: "rgba(77, 163, 255, 0.12)",
 						},
+						// Light fills in the dark: their text is black, as MUI's own dark palette does.
 						secondary: {
 							main: "#868e96",
 							light: "#adb5bd",
 							dark: "#6c757d",
-							contrastText: "#fff",
+							contrastText: "#000",
 						},
 						success: {
 							main: "#48b461",
 							light: "#6ec283",
 							dark: "#28a745",
 							lighter: "rgba(72, 180, 97, 0.12)",
-							contrastText: "#fff",
+							contrastText: "#000",
 						},
 						error: {
 							main: "#e35d6a",
 							light: "#e97c86",
 							dark: "#dc3545",
 							lighter: "rgba(227, 93, 106, 0.12)",
-							contrastText: "#fff",
+							contrastText: "#000",
 						},
 						warning: {
 							main: "#ffcd38",
@@ -277,7 +281,7 @@ export const createAppTheme = (mode: PaletteMode = "light", overrides?: PaletteO
 							main: "#45b5c6",
 							light: "#6dc4d2",
 							dark: "#17a2b8",
-							contrastText: "#fff",
+							contrastText: "#000",
 						},
 						background: {
 							default: "#121212",
