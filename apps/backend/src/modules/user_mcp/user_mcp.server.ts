@@ -1,5 +1,5 @@
 import { env } from "@backend/configs/env.config";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import {
 	APP_DISPLAY_NAME,
 	type ConnectedAppScope,
