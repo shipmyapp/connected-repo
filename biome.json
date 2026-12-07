@@ -47,7 +47,7 @@
 			},
 			"preset": "recommended",
 			"suspicious": {
-				"noTsIgnore": "off"
+				"noTsIgnore": "error"
 			}
 		}
 	},

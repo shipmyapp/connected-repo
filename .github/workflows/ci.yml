@@ -85,6 +85,18 @@ jobs:
       - name: Dead code (knip)
         run: yarn knip
 
+      # Known high or critical advisories in production dependencies stop the
+      # merge; development tooling is left to Dependabot. yarn exits with a mask
+      # of every severity it found (1 info, 2 low, 4 moderate, 8 high,
+      # 16 critical) whatever --level prints, so only those two bits fail.
+      # A transitive fix goes in the root package.json `resolutions`.
+      - name: Audit production dependencies
+        run: |
+          set +e
+          yarn audit --groups dependencies --level high
+          code=$?
+          [ $((code & 24)) -eq 0 ]
+
       # The env schemas, the example env files, the images' build args, the
       # compose files and the deploy env files agree, and the three
       # Dockerfiles share one install (scripts/check-deploy-config.mjs).

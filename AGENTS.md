@@ -120,7 +120,7 @@ A change that collects new personal data, adds a processor or a cookie updates `
   - `@opentelemetry/api` 1.10.0 and `@opentelemetry/instrumentation` 0.301.2 (peer of `@orpc/otel`): Firebase's Crashlytics pins `@opentelemetry/api` to exactly 1.9.1, and a second copy next to it splits the backend's `node_modules` (two `@better-auth/core` copies, broken types). The backend stays on 1.9.1 and on `instrumentation` 0.223.2, the last release that accepts it. Moves when Firebase does.
   - Yarn 4 (or pnpm): new lockfile, `.yarnrc.yml`, every Dockerfile stage and the CI cache; an owner decision.
   - MCP SDK v2 (the `@modelcontextprotocol/server` split packages, 2.x) and `@modelcontextprotocol/ext-apps` 2: not needed; `@modelcontextprotocol/sdk` stays on 1.x.
-  - Advisories left (`yarn audit`) are upstream-blocked: `@grpc/grpc-js` through Firebase's Firestore (never bundled; the app imports only `firebase/app` and `firebase/messaging`), and `glob`/`minimatch`/`deepmerge` through `workbox-build` (build time only).
+  - Advisories: CI fails on a high or critical advisory in a production dependency (`yarn audit --groups dependencies --level high`, reading only those bits of yarn's exit mask); Dependabot opens grouped security pull requests. A transitive fix is a root `resolutions` entry: `@grpc/grpc-js` (Firebase's Firestore, never bundled), `cross-spawn` (the MCP SDK), `websocket-driver` (Firebase's database) and `ws` (Novu's socket client) are pinned to patched versions there. Build-only tooling (`vite-plugin-pwa`, `workbox-build`) is a devDependency and left to Dependabot.
   - Upgrade one major per pull request (see `.agent/rules/dependency-upgrades.md`).
 
 ## Module Deep Dives
