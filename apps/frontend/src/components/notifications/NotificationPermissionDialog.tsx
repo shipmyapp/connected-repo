@@ -6,6 +6,7 @@ import { useBackCloses } from "@connected-repo/ui-mui/utils/use_back_closes";
 import { usePwaInstallCtx } from "@frontend/components/notifications/PwaInstallHost";
 import { useAsksStore } from "@frontend/lib/asks/asks.store";
 import { getDeviceEnv } from "@frontend/lib/device/device-env";
+import { offerInstallAfterGrant } from "@frontend/lib/permissions/install-after";
 import { useTenant } from "@frontend/tenant/TenantContext";
 import { orpcFetch } from "@frontend/utils/orpc.client";
 import { promptAndRegisterPush } from "@frontend/utils/push.utils";
@@ -58,7 +59,8 @@ export const NotificationPermissionDialog = ({
 			});
 			const result = await promptAndRegisterPush();
 			if (result === "granted") {
-				toast.success(`Daily reminder set for ${hhmm}`);
+				const confirmation = `Daily reminder set for ${hhmm}.`;
+				if (!(await offerInstallAfterGrant("push", confirmation))) toast.success(confirmation);
 			} else if (result === "denied") {
 				toast.info(
 					`Reminder saved for ${hhmm} — enable notifications in your browser to receive push alerts.`,

@@ -37,6 +37,12 @@ export const INSTALL_COPY = {
 	installing: "Installing the app…",
 	installed: "Installed. Open it from your home screen.",
 	cardLine: "Open it in one tap from your home screen, get your reminders, and write offline.",
+	/** The note right after a permission was allowed in a browser where the app installs (`lib/permissions/install-after.tsx`). */
+	installAfter: {
+		push: "Notifications are on.",
+		line: "Install the app to open it in one tap.",
+		action: "Install",
+	},
 	features: [
 		"Works offline: write even without a connection.",
 		"Opens in one tap, in its own window.",
