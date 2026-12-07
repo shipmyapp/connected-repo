@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes, sign as signWith } from "node:crypto";
 import { createServer, request as httpRequest, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { env } from "@backend/configs/env.config";
@@ -733,6 +733,29 @@ describe("Connected apps: the MCP host (MCP_PUBLIC_URL)", () => {
 	});
 });
 
+const CHATGPT_REDIRECT = "https://chatgpt.com/connector_platform_oauth_redirect";
+
+/** An RSA key that signs client assertions as ChatGPT does (private_key_jwt, RS256). */
+const signingKey = () => {
+	const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+	return { privateKey, publicJwk: publicKey.export({ format: "jwk" }) };
+};
+const chatgptKey = signingKey();
+const otherKey = signingKey();
+const clientAssertion = (clientId: string, signer = chatgptKey) => {
+	const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+	const now = Math.floor(Date.now() / 1000);
+	const input = `${encode({ alg: "RS256", typ: "JWT", kid: "chatgpt-1" })}.${encode({
+		iss: clientId,
+		sub: clientId,
+		aud: `${API}/api/auth/oauth2/token`,
+		jti: randomBytes(16).toString("hex"),
+		iat: now,
+		exp: now + 300,
+	})}`;
+	return `${input}.${signWith("sha256", Buffer.from(input), signer.privateKey).toString("base64url")}`;
+};
+
 describe("Connected apps: a client that is its own metadata document (CIMD)", () => {
 	let documents: Server;
 	let docBase: string;
@@ -770,15 +793,52 @@ describe("Connected apps: a client that is its own metadata document (CIMD)", ()
 							? {
 									client_id: url,
 									redirect_uris: [REDIRECT],
-									token_endpoint_auth_method: "private_key_jwt",
+									token_endpoint_auth_method: "client_secret_basic",
 								}
-							: req.url === "/plain-http.json"
-								? {
+							: req.url === "/chatgpt.json"
+								? // ChatGPT's own document as served on 2026-11-29, on this test host.
+									{
 										client_id: url,
-										redirect_uris: ["http://evil.example/cb"],
-										token_endpoint_auth_method: "none",
+										client_uri: "https://chatgpt.com/",
+										redirect_uris: [CHATGPT_REDIRECT],
+										token_endpoint_auth_method: "private_key_jwt",
+										token_endpoint_auth_methods_supported: ["none", "private_key_jwt"],
+										grant_types: [
+											"authorization_code",
+											"refresh_token",
+											"urn:ietf:params:oauth:grant-type:jwt-bearer",
+										],
+										response_types: ["code"],
+										client_name: "ChatGPT",
+										token_endpoint_auth_signing_alg: "RS256",
+										jwks_uri: `${docBase}/chatgpt-jwks.json`,
 									}
-								: null;
+								: req.url === "/chatgpt-jwks.json"
+									? {
+											keys: [
+												{ ...chatgptKey.publicJwk, kid: "chatgpt-1", alg: "RS256", use: "sig" },
+											],
+										}
+									: req.url === "/foreign-keys.json"
+										? {
+												client_id: url,
+												redirect_uris: [CHATGPT_REDIRECT],
+												token_endpoint_auth_method: "private_key_jwt",
+												jwks_uri: "https://keys.example/jwks.json",
+											}
+										: req.url === "/no-keys.json"
+											? {
+													client_id: url,
+													redirect_uris: [CHATGPT_REDIRECT],
+													token_endpoint_auth_method: "private_key_jwt",
+												}
+											: req.url === "/plain-http.json"
+												? {
+														client_id: url,
+														redirect_uris: ["http://evil.example/cb"],
+														token_endpoint_auth_method: "none",
+													}
+												: null;
 			if (!body) {
 				res.writeHead(404);
 				res.end();
@@ -800,11 +860,16 @@ describe("Connected apps: a client that is its own metadata document (CIMD)", ()
 		await stopApp(app);
 	});
 
-	const authorizeWith = async (clientId: string, verifier: string, ip = freshIp()) => {
+	const authorizeWith = async (
+		clientId: string,
+		verifier: string,
+		ip = freshIp(),
+		redirectUri = REDIRECT,
+	) => {
 		const query = new URLSearchParams({
 			response_type: "code",
 			client_id: clientId,
-			redirect_uri: REDIRECT,
+			redirect_uri: redirectUri,
 			scope: "read write offline_access",
 			state: "cimd",
 			code_challenge: createHash("sha256").update(verifier).digest("base64url"),
@@ -920,14 +985,77 @@ describe("Connected apps: a client that is its own metadata document (CIMD)", ()
 		expect((again.metadata as { cimd: { fetchedAt: number } }).cimd.fetchedAt).toBe(fetchedAt);
 	});
 
-	it("refuses a document that is not its own, that wants a secret, or whose redirect URI is plain http, and an id that is no document", async () => {
+	it("keeps ChatGPT's document (private_key_jwt, keys at jwks_uri): back to ChatGPT after consent, and its signed assertion gets the token", async () => {
+		const clientId = `${docBase}/chatgpt.json`;
+		const verifier = randomBytes(32).toString("base64url");
+		const authorize = await authorizeWith(clientId, verifier, freshIp(), CHATGPT_REDIRECT);
+		expect(authorize.status).toBe(302);
+		const consentUrl = new URL(authorize.headers.get("location") ?? "");
+		expect(consentUrl.pathname).toBe("/oauth/consent");
+
+		const row = await db.oauthClients.where({ clientId }).take();
+		expect(row).toMatchObject({
+			public: false,
+			requirePKCE: true,
+			tokenEndpointAuthMethod: "private_key_jwt",
+			name: "ChatGPT",
+			redirectUris: [CHATGPT_REDIRECT],
+			jwksUri: `${docBase}/chatgpt-jwks.json`,
+		});
+		expect(row.clientSecret).toBeNull();
+
+		const cookie = requireContext().reqHeaders.get("cookie") ?? "";
+		const consent = await auth.handler(
+			new Request(`${API}/api/auth/oauth2/consent`, {
+				method: "POST",
+				headers: { "content-type": "application/json", cookie, origin: env.WEBAPP_URL },
+				body: JSON.stringify({ accept: true, oauth_query: consentUrl.search.slice(1) }),
+			}),
+		);
+		const back = new URL(((await consent.json()) as { url: string }).url);
+		expect(`${back.origin}${back.pathname}`).toBe(CHATGPT_REDIRECT);
+		const code = back.searchParams.get("code") ?? "";
+
+		const tokenWith = (assertion: string) =>
+			auth.handler(
+				new Request(`${API}/api/auth/oauth2/token`, {
+					method: "POST",
+					headers: { "content-type": "application/x-www-form-urlencoded" },
+					body: new URLSearchParams({
+						grant_type: "authorization_code",
+						code,
+						redirect_uri: CHATGPT_REDIRECT,
+						client_id: clientId,
+						code_verifier: verifier,
+						resource: userMcpResourceUrl(),
+						client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+						client_assertion: assertion,
+					}),
+				}),
+			);
+		// A key that is not ChatGPT's is turned away; ChatGPT's own key gets the token.
+		expect((await tokenWith(clientAssertion(clientId, otherKey))).status).not.toBe(200);
+		const token = await tokenWith(clientAssertion(clientId));
+		expect(token.status, await token.clone().text()).toBe(200);
+		const { access_token } = (await token.json()) as { access_token: string };
+		expect((await call(await mcpClient(access_token), "whoami")).isError).toBe(false);
+	});
+
+	it("refuses a document that is not its own, that wants a secret, whose keys live elsewhere or nowhere, or whose redirect URI is plain http, and an id that is no document", async () => {
 		for (const clientId of [
 			`${docBase}/wrong-id.json`,
 			`${docBase}/secret.json`,
+			`${docBase}/foreign-keys.json`,
+			`${docBase}/no-keys.json`,
 			`${docBase}/missing.json`,
 			`${docBase}/plain-http.json`,
 		]) {
-			const authorize = await authorizeWith(clientId, randomBytes(32).toString("base64url"));
+			const authorize = await authorizeWith(
+				clientId,
+				randomBytes(32).toString("base64url"),
+				freshIp(),
+				clientId.endsWith("keys.json") ? CHATGPT_REDIRECT : REDIRECT,
+			);
 			expect(authorize.status, clientId).toBe(302);
 			expect(authorize.headers.get("location") ?? "", clientId).toContain("error=invalid_client");
 			expect(await db.oauthClients.where({ clientId }).takeOptional()).toBeUndefined();

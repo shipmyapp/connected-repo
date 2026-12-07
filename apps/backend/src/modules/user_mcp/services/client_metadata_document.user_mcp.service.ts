@@ -22,9 +22,15 @@ import { FetchRefusal, fetchRemoteFile } from "./fetch_remote.user_mcp.service";
  * document's host. Claude offers this as "Use Claude's published identity".
  *
  * Better Auth's provider does not fetch them here, but it finds a client by
- * `client_id` in our table, so when an authorize request names such a URL we fetch the
- * document, check it, and keep it as a public client under that very
- * `client_id`; the token exchange then finds it as any other. Documents are
+ * `client_id` in our table, so when an authorize request names such a URL we
+ * fetch the document, check it, and keep it under that very `client_id`; the
+ * token exchange then finds it as any other. A document is kept either as a
+ * public client (`none`, PKCE: Claude) or as one that signs its token
+ * requests with its own key (`private_key_jwt`, keys at a `jwks_uri` on the
+ * document's own origin: ChatGPT). The keys are fetched with the document and
+ * kept inline, so the provider verifies against what was checked; on a
+ * signature with an unknown key it fetches `jwks_uri` again itself, which
+ * follows a key rotation. A shared secret never stands behind a document. Documents are
  * fetched with the SSRF guard (never a private address),
  * kept for a day, and fetched again at most a few times an hour, so an
  * authorize request cannot make us fetch at will.
@@ -68,7 +74,21 @@ const documentZod = z.object({
 	policy_uri: z.string().url().max(2048).optional(),
 	software_id: z.string().max(200).optional(),
 	software_version: z.string().max(200).optional(),
+	jwks_uri: z.string().url().max(2048).optional(),
 });
+
+/** Public keys only: a key with a private part (`d`) is refused. */
+const jwksZod = z.object({
+	keys: z
+		.array(
+			z.looseObject({ kty: z.string().min(1) }).refine((key) => !("d" in key), "a private key"),
+		)
+		.min(1)
+		.max(20),
+});
+
+/** The auth methods a metadata document may name: no shared secret can stand behind one. */
+const DOCUMENT_AUTH_METHODS: readonly string[] = ["none", "private_key_jwt"];
 
 class DocumentRefusal extends Error {}
 
@@ -94,11 +114,10 @@ const fetchDocument = async (clientId: string) => {
 	if (doc.client_id !== clientId) {
 		throw new DocumentRefusal("The document's client_id is not its own URL.");
 	}
-	// No secret can stand behind a document fetched from anywhere: only a
-	// public client (PKCE) is kept here.
-	if (doc.token_endpoint_auth_method && doc.token_endpoint_auth_method !== "none") {
+	const authMethod = doc.token_endpoint_auth_method ?? "none";
+	if (!DOCUMENT_AUTH_METHODS.includes(authMethod)) {
 		throw new DocumentRefusal(
-			`token_endpoint_auth_method ${doc.token_endpoint_auth_method} is not supported for a metadata document; use none.`,
+			`token_endpoint_auth_method ${authMethod} is not supported for a metadata document; use none or private_key_jwt.`,
 		);
 	}
 	if (doc.grant_types && !doc.grant_types.includes("authorization_code")) {
@@ -112,7 +131,24 @@ const fetchDocument = async (clientId: string) => {
 			"Every redirect URI must be https, or loopback http with a port, with no fragment.",
 		);
 	}
-	return doc;
+	if (authMethod !== "private_key_jwt") return { doc, authMethod: "none" as const, jwks: null };
+	// The keys speak for the document's host, so they live on its origin.
+	if (!doc.jwks_uri) throw new DocumentRefusal("private_key_jwt needs a jwks_uri.");
+	if (new URL(doc.jwks_uri).origin !== new URL(clientId).origin) {
+		throw new DocumentRefusal("The jwks_uri must be on the document's own origin.");
+	}
+	const keys = await fetchRemoteFile(doc.jwks_uri, MAX_DOCUMENT_BYTES, {
+		allowPrivate: isTest,
+		accept: "application/json",
+		timeoutMs: FETCH_TIMEOUT_MS,
+	});
+	let jwks: z.infer<typeof jwksZod>;
+	try {
+		jwks = jwksZod.parse(JSON.parse(keys.bytes.toString("utf8")));
+	} catch {
+		throw new DocumentRefusal("The jwks_uri does not hold a set of public keys.");
+	}
+	return { doc, authMethod: "private_key_jwt" as const, jwks: JSON.stringify(jwks) };
 };
 
 type Outcome = "not_a_document" | "known" | "fetched" | "refused";
@@ -163,9 +199,9 @@ async function ensureClientFromMetadataDocument(
 		return row ? "known" : "refused";
 	}
 
-	let doc: z.infer<typeof documentZod>;
+	let fetched: Awaited<ReturnType<typeof fetchDocument>>;
 	try {
-		doc = await fetchDocument(clientId);
+		fetched = await fetchDocument(clientId);
 	} catch (error) {
 		if (error instanceof DocumentRefusal || error instanceof FetchRefusal) {
 			logger.warn({ clientId, reason: error.message }, "client metadata document refused");
@@ -173,6 +209,8 @@ async function ensureClientFromMetadataDocument(
 		}
 		throw error;
 	}
+	const { doc, authMethod, jwks } = fetched;
+	const isPublic = authMethod === "none";
 
 	const fields = {
 		name: doc.client_name ?? null,
@@ -184,10 +222,12 @@ async function ensureClientFromMetadataDocument(
 		softwareId: doc.software_id ?? null,
 		softwareVersion: doc.software_version ?? null,
 		redirectUris: doc.redirect_uris,
-		tokenEndpointAuthMethod: "none",
+		tokenEndpointAuthMethod: authMethod,
+		jwks,
+		jwksUri: isPublic ? null : (doc.jwks_uri ?? null),
 		grantTypes: ["authorization_code", "refresh_token"],
 		responseTypes: ["code"],
-		public: true,
+		public: isPublic,
 		requirePKCE: true,
 		disabled: false,
 		scopes: [...OAUTH_SCOPES],
@@ -208,6 +248,7 @@ async function ensureClientFromMetadataDocument(
 		{
 			clientId,
 			name: doc.client_name,
+			authMethod,
 			redirectHosts: doc.redirect_uris.map((uri) => new URL(uri).host),
 		},
 		row ? "client metadata document refreshed" : "client metadata document registered",

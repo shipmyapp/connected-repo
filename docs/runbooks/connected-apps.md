@@ -33,7 +33,7 @@ There is one issuer, the API's `/api/auth` (`VITE_API_URL`), and the consent scr
 ## Connecting an app
 
 - **Claude** (claude.ai, Desktop): Settings → Connectors → Add custom connector → `<MCP origin>/mcp`. Either OAuth choice works: Claude's published identity (a Client ID Metadata Document) or automatic registration (confidential client).
-- **ChatGPT**: developer mode → add a connector with the address and OAuth.
+- **ChatGPT**: developer mode → add a connector with the address and OAuth. Its client id is a metadata document naming `private_key_jwt` with its keys at a `jwks_uri` on the document's own origin; the keys are kept with the client, and its token requests are signed with them.
 - **Claude Code**: `claude mcp add --transport http oneq <MCP origin>/mcp`, then `/mcp` to sign in.
 - **Cursor / VS Code**: add an HTTP MCP server with the address.
 
@@ -64,3 +64,5 @@ Larger products add these; build them when a product needs them: an MCP Apps upl
 - **Logs**: one line per tool call, `application MCP call` / `application MCP call refused`, with tool, person, app and duration; registrations log `connected app registered`.
 - **Audit**: `connected_app_actions` (one row per change: tool, what, the person's request, entity).
 - **Known limit**: Better Auth's token endpoint keeps the app's CORS (`ALLOWED_ORIGINS`); MCP clients that exchange tokens from a browser page on another origin are not supported. Server-side clients (Claude, ChatGPT, desktop and CLI apps) are unaffected.
+- **"Authentication failed" in an AI app, or every app disconnecting at once**: the token exchange is failing. An app's server calls `/api/auth/oauth2/token` (and `introspect`, `revoke`, `register`) with no cookie and no `Origin` header; a cookie on such a request makes Better Auth demand a trusted Origin (`403 MISSING_OR_NULL_ORIGIN`). The dispatcher drops cookies on those paths and issues no device cookie there (`isOAuthServerCall`); the backend tests run the Origin check as production does.
+- **An app sent back to an error page after sign-in**: its metadata document was refused (`client metadata document refused` in the log, with the reason). A document may name `none` or `private_key_jwt` (keys on its own origin), never a shared secret.
