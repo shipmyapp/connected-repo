@@ -62,6 +62,9 @@ try {
 				/^\/mobile-app\//,
 				/^\/mcp(\/|$)/,
 				/^\/\.well-known\//,
+				// Reset app (public/reset.html): always from the server, never the
+				// cached shell, since the cached app may be what is broken (root ADR-056).
+				/^\/reset(\.html)?$/,
 			],
 		}),
 	);

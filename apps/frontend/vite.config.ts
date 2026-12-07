@@ -106,7 +106,9 @@ export default defineConfig(({ mode }) => {
 					globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
 					// The install dialog's chunk is fetched only where it is offered, never by an
 					// installed app; the install pictures only when shown.
-					globIgnores: ["**/pwa-install*.js", "screenshots/**"],
+					// /reset (reset.html, reset.js) always comes from the server: it is the
+					// way out when the cached app is what is broken (root ADR-056).
+					globIgnores: ["**/pwa-install*.js", "screenshots/**", "reset.html", "reset.js"],
 				},
 				workbox: {
 					cleanupOutdatedCaches: true,

@@ -156,6 +156,17 @@ server {
         try_files $uri =404;
     }
 
+    # Reset app (root ADR-056): /reset, /reset.html and /reset.js clear the
+    # installed app's code (service workers, Cache Storage; never IndexedDB,
+    # OPFS or cookies) and open the app, even when the app itself cannot start.
+    # Never cached; the service worker leaves these paths to the network.
+    location ~ ^/reset(\.html|\.js)?$ {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        expires 0;
+        try_files $uri /reset.html =404;
+    }
+
     # Vite hashes the file names under /assets: safe to cache for good.
     location /assets/ {
         include /etc/nginx/conf.d/security-headers.inc;
