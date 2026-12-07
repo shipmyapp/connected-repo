@@ -126,6 +126,10 @@ FROM nginx:1.30-alpine AS runner
 RUN apk add --no-cache curl
 
 COPY --from=builder /app/apps/frontend/dist /usr/share/nginx/html
+# Source maps belong in Sentry only and the bundle report is a dev tool: never
+# serve either (they publish the source and its structure).
+RUN find /usr/share/nginx/html -name "*.map" -type f -delete \
+    && rm -rf /usr/share/nginx/html/.dev
 # Both rendered at start by the base image's envsubst step (20-) into
 # /etc/nginx/conf.d/: default.conf, and security-headers.inc, which it includes.
 COPY apps/frontend/nginx.conf.template /etc/nginx/templates/default.conf.template

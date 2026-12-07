@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => {
 				"@mui/icons-material",
 			],
 		},
-		build: { sourcemap: true },
+		// No Sentry in the console, so no maps: served maps would publish the source.
+		build: { sourcemap: false },
 	};
 });

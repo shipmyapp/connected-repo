@@ -60,6 +60,10 @@ RUN --mount=type=cache,target=/app/node_modules/.cache/turbo \
 FROM nginx:1.30-alpine AS runner
 RUN apk add --no-cache curl
 COPY --from=builder /app/apps/superadmin/dist /usr/share/nginx/html
+# Source maps belong in Sentry only and the bundle report is a dev tool: never
+# serve either (they publish the source and its structure).
+RUN find /usr/share/nginx/html -name "*.map" -type f -delete \
+    && rm -rf /usr/share/nginx/html/.dev
 COPY apps/superadmin/nginx.conf.template /etc/nginx/templates/default.conf.template
 # 05-*.envsh: sourced before envsubst (20-), so its export survives.
 COPY apps/superadmin/docker-entrypoint.envsh /docker-entrypoint.d/05-render-nginx-conf.envsh

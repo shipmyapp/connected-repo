@@ -83,7 +83,9 @@ export default defineConfig(({ mode }) => {
 				// analyzerMode: "json",
 				// fileName: path.resolve(__dirname, ".dev", "stats.json");,
 				// Use the below when output needed is html
-				enabled: true,
+				// Opt-in (`yarn build:analyze`): it forces source maps on and writes
+				// its report into dist/, which would publish both on the site.
+				enabled: process.env.ANALYZE === "1",
 				analyzerMode: "static",
 				fileName: ".dev/stats.html",
 				// Never auto-open: fails in Docker builds (no xdg-open) and is
@@ -171,6 +173,8 @@ export default defineConfig(({ mode }) => {
 							project: env.VITE_SENTRY_PROJECT,
 							authToken: env.VITE_SENTRY_AUTH_TOKEN,
 							release: { name: sentryRelease },
+							// Maps go to Sentry only, never to the site (they would publish the source).
+							sourcemaps: { filesToDeleteAfterUpload: ["./dist/**/*.map"] },
 							reactComponentAnnotation: {
 								enabled: true,
 								ignoredComponents: [],
@@ -208,7 +212,10 @@ export default defineConfig(({ mode }) => {
 			],
 		},
 		build: {
-			sourcemap: true,
+			// Maps only when they go to Sentry, and "hidden" (no sourceMappingURL in the
+			// bundle). The plugin deletes them after upload; the Dockerfile also strips
+			// any *.map, so a build without the token serves none either.
+			sourcemap: shouldUploadSourcemaps ? "hidden" : false,
 		},
 	};
 });

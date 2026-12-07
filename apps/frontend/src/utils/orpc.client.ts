@@ -17,10 +17,6 @@ import {
 import { signout } from "./signout.utils";
 import { switchGate } from "./switch_gate";
 
-interface ClientContext extends RpcCallContext {
-	something?: string;
-}
-
 // When VITE_API_URL is empty (Dokploy same-origin reverse-proxy deploy), we
 // must resolve against the current origin ourselves. Passing a relative path
 // like "/api/user-app" here works for `fetch`, but oRPC's RPCLink internally
@@ -30,7 +26,7 @@ interface ClientContext extends RpcCallContext {
 // globalThis.location is defined in main thread, workers, and service workers.
 const orpcBaseUrl = `${resolveApiOrigin(env.VITE_API_URL, globalThis.location.origin)}/api/user-app`;
 
-const link = new RPCLink<ClientContext>({
+const link = new RPCLink<RpcCallContext>({
 	url: orpcBaseUrl,
 	// Async by design: awaits two barriers before every outbound request.
 	//   0. A call with context.noTeam skips both barriers and sends no x-team-id.
@@ -52,10 +48,10 @@ const link = new RPCLink<ClientContext>({
 			await switchGate.waitOpen();
 		}
 		const teamId = await teamIdForCall(context);
-		const headers: Record<string, string> = {
-			Authorization: "Bearer token",
-		};
-		if (context.something) headers["x-api-key"] = context.something;
+		// The web app is signed in by its session cookie only. Never send an
+		// Authorization header here: Better Auth's bearer plugin then treats the
+		// call as a bearer call, and the device cookie is never issued to it.
+		const headers: Record<string, string> = {};
 		if (teamId) headers["x-team-id"] = teamId;
 		return headers;
 	},
