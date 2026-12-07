@@ -7978,9 +7978,7 @@ __metadata:
   resolution: "connected-repo@workspace:."
   dependencies:
     "@biomejs/biome": "npm:^2.6.10"
-    concurrently: "npm:^10.1.0"
     knip: "npm:^6.53.0"
-    tsc-alias: "npm:^1.9.12"
     turbo: "npm:^2.11.14"
     typescript: "npm:7.0.2"
   languageName: unknown
