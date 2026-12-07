@@ -120,13 +120,20 @@ const envSchema = z.object({
 	// proxy, the socket address is the client (host-mode dev, tests).
 	// Deployed and dev-compose stacks (the app's nginx in front): 1.
 	TRUSTED_PROXY_COUNT: z.coerce.number().int().min(0).max(5).default(0),
-	VITE_API_URL: publicUrl("https://api.example.com"),
+	// The backend's public origin (Better Auth's base URL, Google's callback
+	// host). Blank: the same as WEBAPP_URL, which is the shipped deploy (the
+	// app's nginx proxies /api to the backend on the app host).
+	VITE_API_URL: z.preprocess(
+		(val) => (val === "" ? undefined : val),
+		publicUrl("https://app.example.com").optional(),
+	),
 	WEBAPP_URL: publicUrl("https://app.example.com"),
-	// The application MCP's own host, e.g. https://mcp.example.com. Set: /mcp
-	// and its protected-resource document are served there only, that host
-	// serves nothing else, and the app host answers 404 for them. Unset (dev,
-	// tests, single-host deploys): they are served on the API origin
-	// (VITE_API_URL).
+	// The application MCP's own host, https://mcp.<root> (root ADR-045): AI
+	// apps connect to https://mcp.<root>/mcp. Required for a production or
+	// staging boot (deploymentEnvProblem). Set: /mcp and its protected-resource
+	// document are served there only, that host serves nothing else, and the
+	// app host answers 404 for them. Unset (dev, tests): they are served on
+	// the API origin (VITE_API_URL).
 	MCP_PUBLIC_URL: optionalUrl,
 	S3_ENDPOINT: publicUrl("https://s3.example.com"),
 	S3_REGION: zString.min(1),
@@ -161,25 +168,27 @@ const envSchema = z.object({
  * app, so the bucket's public host (user content) must live on another
  * domain.
  */
-const checkedEnvSchema = envSchema.superRefine((values, ctx) => {
-	if (values.TENANT_ROOT_DOMAIN && values.S3_PUBLIC_URL) {
-		const root = values.TENANT_ROOT_DOMAIN.toLowerCase().replace(/^\.+/, "");
-		let host = "";
-		try {
-			host = new URL(values.S3_PUBLIC_URL).hostname.toLowerCase();
-		} catch {
-			return; // the field's own check reports a malformed URL
+const checkedEnvSchema = envSchema
+	.superRefine((values, ctx) => {
+		if (values.TENANT_ROOT_DOMAIN && values.S3_PUBLIC_URL) {
+			const root = values.TENANT_ROOT_DOMAIN.toLowerCase().replace(/^\.+/, "");
+			let host = "";
+			try {
+				host = new URL(values.S3_PUBLIC_URL).hostname.toLowerCase();
+			} catch {
+				return; // the field's own check reports a malformed URL
+			}
+			if (host === root || host.endsWith(`.${root}`)) {
+				ctx.addIssue({
+					code: "custom",
+					path: ["S3_PUBLIC_URL"],
+					message:
+						"S3_PUBLIC_URL must not be TENANT_ROOT_DOMAIN or a subdomain of it: uploaded files would share the session cookie. Serve the bucket from another domain.",
+				});
+			}
 		}
-		if (host === root || host.endsWith(`.${root}`)) {
-			ctx.addIssue({
-				code: "custom",
-				path: ["S3_PUBLIC_URL"],
-				message:
-					"S3_PUBLIC_URL must not be TENANT_ROOT_DOMAIN or a subdomain of it: uploaded files would share the session cookie. Serve the bucket from another domain.",
-			});
-		}
-	}
-});
+	})
+	.transform((values) => ({ ...values, VITE_API_URL: values.VITE_API_URL ?? values.WEBAPP_URL }));
 
 /**
  * Parses an environment. A blank value means "not set": Dokploy's
@@ -213,8 +222,19 @@ const EXAMPLE_AUTH_SECRET_PREFIX = "32-characters-or-more-better-auth-secret";
 export const deploymentEnvProblem = (values: {
 	NODE_ENV: string;
 	BETTER_AUTH_SECRET: string;
-}): string | null =>
-	(values.NODE_ENV === "production" || values.NODE_ENV === "staging") &&
-	values.BETTER_AUTH_SECRET.startsWith(EXAMPLE_AUTH_SECRET_PREFIX)
-		? "BETTER_AUTH_SECRET is the example value; generate one with `openssl rand -base64 48`"
-		: null;
+	MCP_PUBLIC_URL?: string | undefined;
+}): string | null => {
+	if (values.NODE_ENV !== "production" && values.NODE_ENV !== "staging") return null;
+	if (values.BETTER_AUTH_SECRET.startsWith(EXAMPLE_AUTH_SECRET_PREFIX)) {
+		return "BETTER_AUTH_SECRET is the example value; generate one with `openssl rand -base64 48`";
+	}
+	// Every deployment serves the application MCP on its own host (ADR-045).
+	if (!values.MCP_PUBLIC_URL) {
+		return "MCP_PUBLIC_URL is not set; AI apps connect to https://mcp.<root>/mcp (deploy/README.md)";
+	}
+	const mcp = new URL(values.MCP_PUBLIC_URL);
+	if (mcp.protocol !== "https:" || (mcp.pathname !== "/" && mcp.pathname !== "")) {
+		return `MCP_PUBLIC_URL must be an https origin such as https://mcp.example.com (no path); got "${values.MCP_PUBLIC_URL}"`;
+	}
+	return null;
+};

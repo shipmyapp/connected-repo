@@ -4,7 +4,7 @@
 # Replace example.com with the tenant root (TENANT_ROOT_DOMAIN; escape its
 # dots in the rule) and <frontend-app-name> with the frontend application's App
 # Name. Routes every <team>.example.com (and mcp.example.com, the application
-# MCP's own host when MCP_PUBLIC_URL is set) to the frontend, below any host
+# MCP's host, MCP_PUBLIC_URL) to the frontend, below any host
 # another router names exactly (priority 1), with one wildcard certificate
 # from the DNS-challenge resolver (deploy/README.md).
 http:

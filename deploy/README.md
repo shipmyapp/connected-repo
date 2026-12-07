@@ -24,7 +24,7 @@ Each nginx finds the backend through `BACKEND_UPSTREAM` (`host:port`; image defa
 ## One-time setup
 
 1. **Hosts.** Pick a root domain for the app, `<root>` (e.g. `example.com`); it is `TENANT_ROOT_DOMAIN`. The shared app lives on `app.<root>` (`APP_HOST`), the console on `sa.<root>` (`SUPERADMIN_HOST`), each team on `<slug>.<root>`. The console's first label must be one of `RESERVED_TENANT_SLUGS` (`packages/zod-schemas/src/tenant.utils.ts`: `sa`, `admin`, `superadmin`, …), or the app would read it as a team's host.
-2. **DNS.** Point `app.<root>`, `sa.<root>` and `*.<root>` (team hosts, and `mcp.<root>` if the MCP gets its own host) at the server.
+2. **DNS.** Point `app.<root>`, `sa.<root>` and `*.<root>` (team hosts, and `mcp.<root>`, the application MCP's host) at the server.
 3. **Wildcard certificate.** Let's Encrypt issues `*.<root>` only over a DNS challenge. Add a resolver named `letsencrypt-dns` to Dokploy's Traefik (Dokploy → Settings → Traefik → `traefik.yml`), and give Traefik the DNS provider's API token as an environment variable (Cloudflare shown, `CF_DNS_API_TOKEN`):
 
    ```yaml
@@ -63,7 +63,7 @@ Each nginx finds the backend through `BACKEND_UPSTREAM` (`host:port`; image defa
 9. **Google OAuth.** Redirect URI `https://<app host>/api/auth/callback/google`. Add the app, console and team origins as authorised JavaScript origins.
 10. **Apple sign-in** (optional): return URL `https://<app host>/api/auth/callback/apple`. `APPLE_PRIVATE_KEY` goes on one line in double quotes with `\n` line breaks. Check that Dokploy kept the quotes: `docker exec <backend> printenv APPLE_PRIVATE_KEY | head -c 40`.
 11. **Novu.** No bridge and no post-deploy step: at boot the backend brings the Novu environment of `NOVU_SECRET_KEY` in line with the workflows in code (`apps/backend/src/novu/`). Set the email integration and the push (FCM) integration in the Novu dashboard.
-12. **The application MCP's own host** (optional). Blank `MCP_PUBLIC_URL`: AI apps connect to `https://<app host>/mcp`. To give it a host of its own, use `mcp.<root>` (a reserved team slug): the wildcard route and certificate already cover it, and the frontend nginx passes that host to the backend. Set `MCP_PUBLIC_URL=https://mcp.<root>`; both the backend and the frontend read it. See `docs/runbooks/connected-apps.md`.
+12. **The application MCP's host** (required). AI apps connect to `https://mcp.<root>/mcp`. `mcp.<root>` is a reserved team slug: the wildcard route and certificate already cover it, and the frontend nginx passes that host to the backend. Set `MCP_PUBLIC_URL=https://mcp.<root>`; both the backend and the frontend read it, and the backend refuses a production or staging boot without it (an https origin, no path). See `docs/runbooks/connected-apps.md`.
 
 ## Compose mode
 
@@ -132,7 +132,7 @@ Its app and console hosts share only `.<domain>` with production, so both put th
 - `docker exec <backend container> curl -s localhost:3000/` shows `"status":"ok"` and `"redis":"ok"`.
 - `curl -sI https://<app host>/ | grep -i content-security` shows the enforced `frame-ancestors 'none'` and the report-only policy.
 - A team host: `https://<team>.<root>/api/tenant/manifest.webmanifest` names the team (the team needs its slug, set in the console).
-- The MCP: `curl -s https://<app host>/.well-known/oauth-protected-resource/mcp` returns JSON (with `MCP_PUBLIC_URL` set: `https://mcp.<root>/.well-known/oauth-protected-resource/mcp`, and the app host answers 404).
+- The MCP: `curl -s https://mcp.<root>/.well-known/oauth-protected-resource/mcp` returns JSON naming `https://mcp.<root>/mcp`, and the app host answers 404 for it.
 - Forwarded headers: `curl -s -H 'X-Forwarded-For: 1.2.3.4' -H 'X-Real-IP: 1.2.3.4' https://<app host>/api/auth/ok`, then read the backend's log line for that request: the address is yours, not `1.2.3.4`. An OpenAPI key restricted to another address still gets 403 with a forged header. If the address shown is Traefik's or the CDN's, fix Traefik's `forwardedHeaders` (One-time setup, 8) before launch.
 - API headers: `curl -sI https://<app host>/api/auth/ok | grep -i 'x-content-type-options\|x-frame-options'` prints each once.
 - `curl -s https://<app host>/robots.txt` disallows `/api/`; the console's `robots.txt` disallows everything.

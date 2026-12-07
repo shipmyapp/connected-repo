@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Advisories: `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`, and `vite-plugin-pwa` as a dev dependency, take production dependencies to no high or critical advisory. Biome refuses `@ts-ignore`.
 - Both nginx images resolve the backend (and the Sentry ingest) per request, so a backend that is down or not yet on the network no longer keeps them from starting.
+- **Upgrade note:** every production and staging deployment serves the application MCP at `https://mcp.<root>/mcp`. Set `MCP_PUBLIC_URL=https://mcp.<root>` (the backend refuses to boot without it; compose refuses to start the frontend without it). `VITE_API_URL` may be left blank: it defaults to `WEBAPP_URL`.
 
 ### Fixed
 - Connected apps: the token exchange and every refresh were refused (403, missing Origin) because a device cookie was written into the OAuth server's machine calls; ChatGPT could not connect (its `private_key_jwt` metadata document was refused).

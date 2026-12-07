@@ -76,8 +76,45 @@ describe("deploymentEnvProblem", () => {
 			deploymentEnvProblem({ NODE_ENV: "development", BETTER_AUTH_SECRET: example }),
 		).toBeNull();
 		expect(
-			deploymentEnvProblem({ NODE_ENV: "production", BETTER_AUTH_SECRET: "k".repeat(48) }),
+			deploymentEnvProblem({
+				NODE_ENV: "production",
+				BETTER_AUTH_SECRET: "k".repeat(48),
+				MCP_PUBLIC_URL: "https://mcp.example.com",
+			}),
 		).toBeNull();
+	});
+});
+
+describe("deploymentEnvProblem: the MCP's own host", () => {
+	const secret = "k".repeat(48);
+	it("requires MCP_PUBLIC_URL for a production or staging boot", () => {
+		expect(deploymentEnvProblem({ NODE_ENV: "production", BETTER_AUTH_SECRET: secret })).toMatch(
+			/MCP_PUBLIC_URL is not set/,
+		);
+		expect(deploymentEnvProblem({ NODE_ENV: "staging", BETTER_AUTH_SECRET: secret })).toMatch(
+			/MCP_PUBLIC_URL is not set/,
+		);
+		expect(
+			deploymentEnvProblem({ NODE_ENV: "development", BETTER_AUTH_SECRET: secret }),
+		).toBeNull();
+	});
+	it("takes an https origin only", () => {
+		const check = (MCP_PUBLIC_URL: string) =>
+			deploymentEnvProblem({ NODE_ENV: "production", BETTER_AUTH_SECRET: secret, MCP_PUBLIC_URL });
+		expect(check("http://mcp.example.com")).toMatch(/https origin/);
+		expect(check("https://mcp.example.com/mcp")).toMatch(/no path/);
+		expect(check("https://mcp.example.com")).toBeNull();
+	});
+});
+
+describe("VITE_API_URL", () => {
+	it("defaults to WEBAPP_URL when blank", () => {
+		const parsed = withValues({ VITE_API_URL: "", WEBAPP_URL: "https://app.example.com" });
+		expect(parsed.VITE_API_URL).toBe("https://app.example.com");
+	});
+	it("keeps its own value when set", () => {
+		const parsed = withValues({ VITE_API_URL: "https://api.example.com" });
+		expect(parsed.VITE_API_URL).toBe("https://api.example.com");
 	});
 });
 

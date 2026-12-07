@@ -13,9 +13,9 @@ People connect their own AI apps (Claude, ChatGPT, Claude Code, Cursor, VS Codeâ
 | App origin | `/api/auth/oauth2/{authorize,consent,token,revoke}` | Better Auth's OAuth provider. |
 | App origin | `/oauth/consent` | The consent screen. |
 
-The MCP origin is `MCP_PUBLIC_URL` when set, else the API origin (`VITE_API_URL`). With `MCP_PUBLIC_URL` set, the MCP host serves only `/`, `/mcp` and the two discovery documents (everything else 404), and the app host answers 404 for `/mcp` and the protected-resource document.
+The MCP origin is `MCP_PUBLIC_URL`: every production and staging deployment serves the MCP at `https://mcp.<root>/mcp`, and the backend refuses to start there without it. In development and tests it may be blank, and the MCP is served on the API origin (`VITE_API_URL`). With `MCP_PUBLIC_URL` set, the MCP host serves only `/`, `/mcp` and the two discovery documents (everything else 404), and the app host answers 404 for `/mcp` and the protected-resource document.
 
-### Own host (optional)
+### Its own host (every deployment)
 
 Use `mcp.<root>` (`<root>` is `TENANT_ROOT_DOMAIN`; `mcp` is a reserved team slug), so the team-host route and wildcard certificate already cover it (`deploy/README.md`).
 

@@ -6,8 +6,8 @@
 #
 #   ${APP_HOST}                  → frontend (the shared app)
 #   <team>.${TENANT_ROOT_DOMAIN} → frontend (a team's own host; also the
-#                                  application MCP's own host, mcp.<root>,
-#                                  when MCP_PUBLIC_URL is set)
+#                                  application MCP's host, mcp.<root>,
+#                                  MCP_PUBLIC_URL)
 #   ${SUPERADMIN_HOST}           → superadmin (the operator console)
 #   backend                      → not published; the two nginx containers
 #                                  proxy /api/* (the frontend also /mcp and the
@@ -143,8 +143,8 @@ services:
       SENTRY_DSN: ${VITE_SENTRY_DSN:-}
       CSP_CONNECT_EXTRA: ${CSP_CONNECT_EXTRA:-}
       CSP_ENFORCE: ${CSP_ENFORCE:-}
-      # The MCP's own host, when set: nginx passes that host whole to the backend.
-      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-}
+      # The MCP's host (required): nginx passes that host whole to the backend.
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:?MCP_PUBLIC_URL is required (https://mcp.<root>)}
     depends_on:
       backend:
         condition: service_healthy

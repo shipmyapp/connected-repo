@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `WEBAPP_URL`, `VITE_API_URL`, `S3_ENDPOINT` and `REDIS_URL` errors say what a valid value looks like and, for the URLs, what was given.
 - Raw SQL carries `// raw-sql: <why>` (root ADR-057); the new-entry fan-out reads its recipients through Orchid.
 - Request-context stamps (`team_id`, `created_by_team_member_id`) are runtime defaults (`stampedOnInsert`), never `setOnCreate`.
+- `MCP_PUBLIC_URL` is required for a production or staging boot (an https origin, no path); `VITE_API_URL` blank means `WEBAPP_URL`.
 
 ### Fixed
 - The OAuth server's machine endpoints (`/api/auth/oauth2/token`, `introspect`, `revoke`, `register`) get no device cookie and drop one that arrives; the token exchange and refresh were refused with 403 `MISSING_OR_NULL_ORIGIN`. Tests run Better Auth's Origin check.
