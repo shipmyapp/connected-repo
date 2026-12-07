@@ -16,7 +16,7 @@ test.describe("Authentication", () => {
 
 	test("login page shows error message for OAuth failure", async ({ page }) => {
 		await page.goto("/auth/login?error=oauth_failed");
-		await expect(page.locator("text=Authentication failed. Please try again.")).toBeVisible();
+		await expect(page.getByText("Google couldn't sign you in. Try again.")).toBeVisible();
 	});
 
 	test("successful login redirects to dashboard", async ({ page }) => {
