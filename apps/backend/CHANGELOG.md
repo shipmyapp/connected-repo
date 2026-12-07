@@ -6,12 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `OTLP_TRACES_URL` (optional): an OTLP/HTTP traces URL to send spans to instead of Sentry.
 - `configs/compat.config.ts`: `COMPAT_SHIMS` (dated, checked by `compat.contract.test.ts`, reported to Sentry at start when overdue) and `MINIMUM_APP_BUILD`; the user-app handler answers an `x-app-build` older than the minimum with 426 `UPDATE_REQUIRED` and allows the header in CORS (root ADR-056).
 - `events/task_failures.ts`: every failed pg-tbus task is logged and sent to Sentry (tag `handler: <task>`) before its retry; the webhook's expected HTTP and SSRF refusals are not reported.
 - Better Auth's logged errors go to Sentry (`handler: better-auth`).
 - `test:contract` (`vitest.contract.config.ts`) and `modules/user_mcp/mcp_surface.contract.test.ts` + snapshot.
 
 ### Changed
+- Tracing is our own OpenTelemetry `NodeSDK` (`otel.sdk.ts`, root ADR-058): http, pg, ioredis and oRPC instrumentations, `utils/trace_sampler.utils.ts`, OTLP export to Sentry's endpoint for `SENTRY_DSN` (or `OTLP_TRACES_URL`) through `utils/scrub_span_exporter.utils.ts`; `utils/sentry_span_processor.utils.ts` stamps `sentry.release` and keeps trace-lifecycle profiling; `utils/sentry_trace_propagator.utils.ts` reads and writes `sentry-trace` beside `traceparent`. `Sentry.init` keeps errors and profiles and sends no span. Spans flush at graceful shutdown (`closeTracing`). OpenTelemetry 3 / 0.302, `@sentry/node` and `@sentry/profiling-node` 11.23.
 - `WEBAPP_URL`, `VITE_API_URL`, `S3_ENDPOINT` and `REDIS_URL` errors say what a valid value looks like and, for the URLs, what was given.
 - Raw SQL carries `// raw-sql: <why>` (root ADR-057); the new-entry fan-out reads its recipients through Orchid.
 - Request-context stamps (`team_id`, `created_by_team_member_id`) are runtime defaults (`stampedOnInsert`), never `setOnCreate`.

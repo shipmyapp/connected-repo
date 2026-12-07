@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `docs/derived-apps-review-2026-12.md`: every change in MyPropInfo and Kosh considered, with what was copied and why the rest was not.
 
 ### Changed
+- Backend traces come from the backend's own OpenTelemetry SDK and go to Sentry over OTLP (ADR-058, replacing ADR-055). Sentry keeps errors and trace-lifecycle profiles; each request's spans link to its profile. Spans carry the release, the SQL as `db.statement` and the route as `http.route`, and leave without bound SQL values, client IPs, query strings or Redis arguments. `yarn check:sentry` checks the OTLP export, that no span is sent twice, and the profile link.
+- **Upgrade note (deployers)**: new optional backend variable `OTLP_TRACES_URL` (blank: spans go to Sentry's OTLP endpoint for `SENTRY_DSN`; nothing else to set). A self-hosted Sentry needs a version that accepts OTLP traces (`/api/<project>/integration/otlp/v1/traces/`). `SENTRY_TRACES_SAMPLE_RATE` and `SENTRY_PROFILES_SAMPLE_RATE` keep their meaning.
+- `firebase` 13.4 (its Crashlytics takes `@opentelemetry/api` 1.10), so the repository keeps one copy of the api while the backend moves to OpenTelemetry 3.
 - Advisories: `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`, and `vite-plugin-pwa` as a dev dependency, take production dependencies to no high or critical advisory. Biome refuses `@ts-ignore`.
 - Both nginx images resolve the backend (and the Sentry ingest) per request, so a backend that is down or not yet on the network no longer keeps them from starting.
 
