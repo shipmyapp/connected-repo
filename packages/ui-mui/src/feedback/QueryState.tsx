@@ -45,7 +45,7 @@ export const QueryState = <T,>({
 	}
 	if (isEmpty?.(query.data)) {
 		return (
-			<Typography color="text.secondary" sx={{ py: 3 }}>
+			<Typography color="textSecondary" sx={{ py: 3 }}>
 				{emptyText}
 			</Typography>
 		);

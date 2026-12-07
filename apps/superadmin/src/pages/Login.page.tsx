@@ -64,12 +64,12 @@ export default function LoginPage() {
 					width: "100%",
 				}}
 			>
-				<Stack spacing={3} alignItems="center">
-					<Box textAlign="center">
+				<Stack spacing={3} sx={{ alignItems: "center" }}>
+					<Box sx={{ textAlign: "center" }}>
 						<Typography variant="h4" sx={{ fontWeight: 800, color: "primary.main" }}>
 							OneQ Admin
 						</Typography>
-						<Typography color="text.secondary">Teams, users and feature flags.</Typography>
+						<Typography color="textSecondary">Teams, users and feature flags.</Typography>
 					</Box>
 					{startFailed ? (
 						<Alert severity="error" role="alert" sx={{ width: "100%" }}>
@@ -92,7 +92,7 @@ export default function LoginPage() {
 						<GoogleIcon width={20} height={20} />
 						{loading ? "Connecting…" : "Continue with Google"}
 					</Button>
-					<Typography variant="caption" color="text.disabled" textAlign="center">
+					<Typography variant="caption" color="textDisabled" sx={{ textAlign: "center" }}>
 						Access is limited to accounts on the super-admin allowlist.
 					</Typography>
 				</Stack>

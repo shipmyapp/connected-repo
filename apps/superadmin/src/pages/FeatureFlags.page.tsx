@@ -18,7 +18,7 @@ import { PageHeader } from "@connected-repo/ui-mui/layout/PageHeader";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { IconButton } from "@connected-repo/ui-mui/navigation/IconButton";
 import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import { orpc } from "@superadmin/utils/orpc.client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type React from "react";
@@ -91,7 +91,7 @@ export default function FeatureFlagsPage() {
 				<Stack
 					direction={{ xs: "column", md: "row" }}
 					spacing={2}
-					alignItems={{ md: "flex-start" }}
+					sx={{ alignItems: { md: "flex-start" } }}
 				>
 					<TextField
 						label="Key"
@@ -148,7 +148,7 @@ export default function FeatureFlagsPage() {
 								{rows.length === 0 && (
 									<TableRow>
 										<TableCell colSpan={5}>
-											<Typography color="text.secondary" sx={{ py: 2 }}>
+											<Typography color="textSecondary" sx={{ py: 2 }}>
 												No flags set.
 											</Typography>
 										</TableCell>

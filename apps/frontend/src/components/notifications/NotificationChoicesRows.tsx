@@ -27,12 +27,12 @@ export function NotificationChoicesRows() {
 			: "To your sign-in address, for every kind you choose.";
 	return (
 		<>
-			<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 1 }}>
+			<Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", py: 1 }}>
 				<Box>
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
 						Email
 					</Typography>
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" color="textSecondary">
 						{emailNote}
 					</Typography>
 				</Box>

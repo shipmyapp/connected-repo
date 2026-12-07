@@ -7,7 +7,11 @@
  *  1. a colour literal (`#hex`, `rgb()`, `rgba()`, `hsl()`, `hsla()`) in a string outside the
  *     theme file;
  *  2. a `fontFamily` naming a font outside the theme file (generic families such as `monospace`
- *     and `inherit` are fine).
+ *     and `inherit` are fine);
+ *  3. a palette path in a `color` prop (`color="text.secondary"`). MUI 9 dropped system props:
+ *     the component's own `color` takes a palette name (`primary`, `error`, `textSecondary`,
+ *     `textDisabled`) and passes anything else to the DOM, where it paints nothing. TypeScript
+ *     accepts the string, so only this catches it. A path belongs in `sx={{ color: "…" }}`.
  *
  * A literal that cannot come from the theme (a canvas drawn in a worker, a third party's logo,
  * the fallback shown when the theme itself failed) carries a `design-literal: <why>` comment on
@@ -32,6 +36,7 @@ const THEME_FILES = new Set(["packages/ui-mui/src/theme/theme.config.tsx"]);
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*\d/;
 const GENERIC_FONT = /^(inherit|initial|unset|monospace|serif|sans-serif|system-ui|ui-monospace)$/;
 const FONT = /fontFamily\s*:\s*["'`]([^"'`]*)["'`]/;
+const COLOUR_PROP = /\bcolor=(?:"[a-z]+\.[a-zA-Z]+"|\{[^}]*["'][a-z]+\.[a-zA-Z]+["'][^}]*\})/;
 const REASON = /design-literal:\s*\S.{5,}/;
 const LOOK_BACK = 3;
 
@@ -76,6 +81,10 @@ for (const { path, rel } of files) {
 			return;
 		}
 		const code = line.replace(/\/\/.*$/, "");
+		if (COLOUR_PROP.test(code)) {
+			problems.push(`${rel}:${i + 1}  palette path in a color prop: use textSecondary / error / … or sx  ${trimmed.slice(0, 80)}`);
+			return;
+		}
 		// "#123" in a URL fragment or a selector is not a colour: only a literal inside a string.
 		const colour = COLOUR.test(code) && /["'`]/.test(code);
 		const font = fontProblem(code);

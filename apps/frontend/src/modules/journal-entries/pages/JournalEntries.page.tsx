@@ -108,12 +108,12 @@ export default function JournalEntriesPage() {
 					>
 						My Journal
 					</Typography>
-					<Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+					<Typography variant="body2" color="textSecondary" sx={{ fontWeight: 500 }}>
 						{totalCount} entries in total
 					</Typography>
 				</Box>
 
-				<Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 0.5 }}>
+				<Stack direction="row" spacing={2} sx={{ alignItems: "center", mb: 0.5 }}>
 					<ToggleButtonGroup
 						value={viewMode}
 						exclusive

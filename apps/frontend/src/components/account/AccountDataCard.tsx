@@ -60,7 +60,7 @@ function BlockersDialog({
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
 			<DialogTitle sx={{ fontWeight: 700 }}>Leave your teams first</DialogTitle>
 			<DialogContent>
-				<Typography color="text.secondary" sx={{ mb: 2 }}>
+				<Typography color="textSecondary" sx={{ mb: 2 }}>
 					Your account can be deleted once you are in no team with other people. Use the team
 					actions in the Teams list above.
 				</Typography>
@@ -70,7 +70,7 @@ function BlockersDialog({
 							<Typography sx={{ fontWeight: 600 }}>
 								{b.name} ({b.role})
 							</Typography>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" color="textSecondary">
 								{whatToDo(b)}
 							</Typography>
 						</Box>
@@ -207,7 +207,7 @@ export function AccountDataCard({ email }: { email: string | null }) {
 			<Typography variant="h6" sx={{ fontWeight: 700 }}>
 				Your data and account
 			</Typography>
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" color="textSecondary">
 				Download a copy of your data, or delete your account and everything in it.
 			</Typography>
 			<Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 2 }}>
@@ -228,7 +228,7 @@ export function AccountDataCard({ email }: { email: string | null }) {
 				</Button>
 			</Stack>
 			{!isOnline && (
-				<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+				<Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 1 }}>
 					Connect to the internet to download or delete your data.
 				</Typography>
 			)}

@@ -53,9 +53,15 @@ export function UpdateBanner() {
 		>
 			<Stack
 				direction="row"
-				alignItems="center"
 				spacing={1.5}
-				sx={{ px: { xs: 1.5, sm: 3 }, py: 0.75, maxWidth: 960, mx: "auto", minHeight: 44 }}
+				sx={{
+					alignItems: "center",
+					px: { xs: 1.5, sm: 3 },
+					py: 0.75,
+					maxWidth: 960,
+					mx: "auto",
+					minHeight: 44,
+				}}
 			>
 				{isWorking ? (
 					<CircularProgress size={16} color="inherit" aria-hidden />

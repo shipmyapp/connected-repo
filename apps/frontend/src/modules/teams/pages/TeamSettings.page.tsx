@@ -65,7 +65,7 @@ export default function TeamSettingsPage() {
 					<Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
 						Not your active team
 					</Typography>
-					<Typography color="text.secondary" sx={{ mb: 2 }}>
+					<Typography color="textSecondary" sx={{ mb: 2 }}>
 						You're viewing a team you haven't switched into. Switch active team from your profile
 						page to manage it.
 					</Typography>
@@ -100,7 +100,7 @@ export default function TeamSettingsPage() {
 				<Stack
 					direction={{ xs: "column", sm: "row" }}
 					spacing={3}
-					alignItems={{ xs: "center", sm: "flex-start" }}
+					sx={{ alignItems: { xs: "center", sm: "flex-start" } }}
 				>
 					<Avatar
 						src={team?.logoUrl || undefined}
@@ -118,7 +118,7 @@ export default function TeamSettingsPage() {
 						)}
 					</Avatar>
 					<Box sx={{ flexGrow: 1 }}>
-						<Stack direction="row" spacing={1} alignItems="center">
+						<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
 							<Typography variant="h4" sx={{ fontWeight: 800 }}>
 								{team?.name || "Team"}
 							</Typography>
@@ -126,7 +126,7 @@ export default function TeamSettingsPage() {
 								<Chip label="Personal" size="small" color="primary" variant="outlined" />
 							)}
 						</Stack>
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" color="textSecondary">
 							{members.length} member{members.length === 1 ? "" : "s"} · You are{" "}
 							{activeWorkspace.role}
 						</Typography>
@@ -142,7 +142,7 @@ export default function TeamSettingsPage() {
 
 			<Divider sx={{ my: 3 }} />
 
-			<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+			<Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
 				<Typography variant="h5" sx={{ fontWeight: 700 }}>
 					Members
 				</Typography>

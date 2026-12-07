@@ -58,7 +58,7 @@ export function SessionsCard() {
 			<Typography variant="h6" sx={{ fontWeight: 700 }}>
 				Where you're signed in
 			</Typography>
-			<Typography variant="body2" color="text.secondary">
+			<Typography variant="body2" color="textSecondary">
 				Sign out on a device you no longer use. Connected AI apps are managed on their own card.
 			</Typography>
 			<Divider sx={{ my: 2 }} />
@@ -72,7 +72,7 @@ export function SessionsCard() {
 						<Stack
 							key={s.id}
 							direction="row"
-							alignItems="center"
+							sx={{ alignItems: "center" }}
 							spacing={2}
 							data-testid={s.current ? "session-current" : "session-row"}
 						>
@@ -80,7 +80,7 @@ export function SessionsCard() {
 								<Typography variant="body1" sx={{ fontWeight: 600 }}>
 									{s.current ? "This device" : describeSession(s)}
 								</Typography>
-								<Typography variant="caption" color="text.secondary">
+								<Typography variant="caption" color="textSecondary">
 									{s.current ? (
 										describeSession(s)
 									) : (

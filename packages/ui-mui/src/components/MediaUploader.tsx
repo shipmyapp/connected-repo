@@ -279,10 +279,10 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 
 			{files.length === 0 && (
 				<Box sx={{ ml: 1 }}>
-					<Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500, opacity: 0.7 }}>
+					<Typography variant="body2" color="textSecondary" sx={{ fontWeight: 500, opacity: 0.7 }}>
 						No media attached
 					</Typography>
-					<Typography variant="caption" color="text.disabled" sx={{ display: "block" }}>
+					<Typography variant="caption" color="textDisabled" sx={{ display: "block" }}>
 						Images, Videos, or PDFs
 					</Typography>
 				</Box>

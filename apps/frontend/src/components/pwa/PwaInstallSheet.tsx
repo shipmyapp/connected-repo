@@ -200,18 +200,20 @@ export const PwaInstallSheet = () => {
 				anchor="bottom"
 				open={isOpen}
 				onClose={close}
-				PaperProps={{
-					sx: {
-						borderTopLeftRadius: 24,
-						borderTopRightRadius: 24,
-						borderBottomLeftRadius: { xs: 0, sm: 24 },
-						borderBottomRightRadius: { xs: 0, sm: 24 },
-						width: { xs: "100%", sm: 420 },
-						mx: { xs: 0, sm: "auto" },
-						mb: { xs: 0, sm: 3 },
-						pb: "env(safe-area-inset-bottom)",
-						bgcolor: "background.paper",
-						backgroundImage: "none",
+				slotProps={{
+					paper: {
+						sx: {
+							borderTopLeftRadius: 24,
+							borderTopRightRadius: 24,
+							borderBottomLeftRadius: { xs: 0, sm: 24 },
+							borderBottomRightRadius: { xs: 0, sm: 24 },
+							width: { xs: "100%", sm: 420 },
+							mx: { xs: 0, sm: "auto" },
+							mb: { xs: 0, sm: 3 },
+							pb: "env(safe-area-inset-bottom)",
+							bgcolor: "background.paper",
+							backgroundImage: "none",
+						},
 					},
 				}}
 			>
@@ -247,7 +249,7 @@ export const PwaInstallSheet = () => {
 						<InstallScreens />
 					</Box>
 					<Stack spacing={2.5} sx={{ px: 3, pt: 2, pb: 3 }}>
-						<Stack direction="row" spacing={2} alignItems="center">
+						<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
 							<Box
 								component="img"
 								src={brand.iconUrl}
@@ -260,7 +262,7 @@ export const PwaInstallSheet = () => {
 										? INSTALL_COPY.moveTitle(brand.appName)
 										: INSTALL_COPY.title(brand.appName)}
 								</Typography>
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" color="textSecondary">
 									{INSTALL_COPY.description}
 								</Typography>
 							</Box>
@@ -276,7 +278,7 @@ export const PwaInstallSheet = () => {
 							</Stack>
 						) : (
 							<Stack spacing={1.25}>
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" color="textSecondary">
 									{INSTALL_COPY.intro[pwa.guide]}
 								</Typography>
 								<Stack component="ol" spacing={1} sx={{ m: 0, p: 0, listStyle: "none" }}>
@@ -286,8 +288,8 @@ export const PwaInstallSheet = () => {
 											key={step.id}
 											direction="row"
 											spacing={1.5}
-											alignItems="center"
 											sx={{
+												alignItems: "center",
 												px: 1.5,
 												py: 1.25,
 												borderRadius: 2,

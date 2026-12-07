@@ -118,9 +118,8 @@ export const FormErrorDisplayer = ({
 								</ListItemIcon>
 								<ListItemText
 									primary={message}
-									primaryTypographyProps={{
-										variant: "body2",
-										color: "text.primary",
+									slotProps={{
+										primary: { variant: "body2", color: "textPrimary" },
 									}}
 								/>
 							</ListItem>

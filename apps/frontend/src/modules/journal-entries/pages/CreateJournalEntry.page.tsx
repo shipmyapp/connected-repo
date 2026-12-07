@@ -19,7 +19,7 @@ export default function CreateJournalEntryPage() {
 				>
 					New Journal Entry
 				</Typography>
-				<Typography variant="body1" color="text.secondary">
+				<Typography variant="body1" color="textSecondary">
 					Write your thoughts and reflections
 				</Typography>
 			</Box>

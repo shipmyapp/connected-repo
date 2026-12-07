@@ -52,7 +52,7 @@ export default function AcceptLegalPage() {
 							? "Before you continue"
 							: "We've updated our Terms and Privacy Policy"}
 					</Typography>
-					<Typography variant="body1" color="text.secondary">
+					<Typography variant="body1" color="textSecondary">
 						Please read and agree to continue using the app.
 					</Typography>
 					<LegalLinks />

@@ -91,7 +91,7 @@ export const ResetPasswordPage = () => {
 								{problem}
 							</Alert>
 						)}
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" color="textSecondary">
 							Saving signs this account out everywhere, so whoever knew the old password is out too.
 						</Typography>
 						<TextField

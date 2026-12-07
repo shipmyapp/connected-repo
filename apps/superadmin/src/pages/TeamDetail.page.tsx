@@ -20,7 +20,7 @@ const memberColumns: DataColumn<Member>[] = [
 		id: "name",
 		header: "Name",
 		value: (m) => m.userName ?? "",
-		cell: (m) => m.userName ?? <Typography color="text.disabled">Invited</Typography>,
+		cell: (m) => m.userName ?? <Typography color="textDisabled">Invited</Typography>,
 	},
 	{ id: "contact", header: "Email / phone", value: (m) => m.email ?? m.phoneNumber ?? "—" },
 	{
@@ -69,7 +69,7 @@ export default function TeamDetailPage() {
 							title={team.name}
 							description={`${team.personalTeamForUserId ? "Personal team · " : ""}id ${team.id}`}
 							actions={
-								<Typography color="text.secondary">
+								<Typography color="textSecondary">
 									Created <When at={team.createdAt} />
 								</Typography>
 							}

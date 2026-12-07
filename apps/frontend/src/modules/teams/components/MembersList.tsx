@@ -110,7 +110,7 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 											{member.email}
 										</Typography>
 										{member.userId && (
-											<Typography variant="caption" color="text.secondary">
+											<Typography variant="caption" color="textSecondary">
 												Linked to account
 											</Typography>
 										)}

@@ -58,7 +58,7 @@ export const MobileNavbar = () => {
 					{/* The active team's name, as text (switching lives on /profile). */}
 					<Typography
 						variant="body2"
-						color="text.secondary"
+						color="textSecondary"
 						data-testid="active-team-name"
 						sx={{
 							fontWeight: 600,

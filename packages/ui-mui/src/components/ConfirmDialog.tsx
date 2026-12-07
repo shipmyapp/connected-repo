@@ -57,7 +57,7 @@ export function ConfirmDialog({
 		<Dialog open={open} onClose={pending ? undefined : onClose} fullWidth maxWidth="xs">
 			<DialogTitle sx={{ fontWeight: 700 }}>{title}</DialogTitle>
 			<DialogContent>
-				<Typography component="div" color="text.secondary">
+				<Typography component="div" color="textSecondary">
 					{description}
 				</Typography>
 				{error && (

@@ -42,7 +42,7 @@ export function SubdomainCard({ teamId, slug }: { teamId: string; slug: string |
 					<Typography variant="h6" sx={{ fontWeight: 700 }}>
 						Private app subdomain
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						The team's white-labelled app lives at this label under the root domain. Point the
 						wildcard DNS record there before handing it out; the team sees it but cannot change it.
 					</Typography>
@@ -50,7 +50,7 @@ export function SubdomainCard({ teamId, slug }: { teamId: string; slug: string |
 				<Stack
 					direction={{ xs: "column", sm: "row" }}
 					spacing={1.5}
-					alignItems={{ sm: "flex-start" }}
+					sx={{ alignItems: { sm: "flex-start" } }}
 				>
 					<TextField
 						label="Subdomain"

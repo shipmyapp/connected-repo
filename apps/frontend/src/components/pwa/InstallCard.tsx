@@ -27,14 +27,13 @@ export function InstallCard() {
 			<Stack
 				direction={{ xs: "column", sm: "row" }}
 				spacing={2}
-				alignItems={{ sm: "center" }}
-				justifyContent="space-between"
+				sx={{ alignItems: { sm: "center" }, justifyContent: "space-between" }}
 			>
 				<Box>
 					<Typography variant="h6" sx={{ fontWeight: 700 }}>
 						{INSTALL_COPY.title(brand.appName)}
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						{INSTALL_COPY.cardLine}
 					</Typography>
 				</Box>

@@ -160,7 +160,7 @@ export function JournalEntryCardView({
 
 							<Typography
 								variant="body1"
-								color="text.primary"
+								color="textPrimary"
 								sx={{
 									flexGrow: 1,
 									mb: 2,
@@ -185,7 +185,7 @@ export function JournalEntryCardView({
 								}}
 							>
 								<Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-									<Typography variant="caption" color="text.secondary" fontWeight={500}>
+									<Typography variant="caption" color="textSecondary" sx={{ fontWeight: 500 }}>
 										{formatDate(entry.createdAt)}
 									</Typography>
 									<MultipleThumbnailPreview attachments={attachments[entry.id] || []} />
@@ -199,7 +199,7 @@ export function JournalEntryCardView({
 											}}
 										>
 											<AttachFileIcon sx={{ fontSize: 14, transform: "rotate(45deg)" }} />
-											<Typography variant="caption" fontWeight={600}>
+											<Typography variant="caption" sx={{ fontWeight: 600 }}>
 												{attachments[entry.id]?.length || 0}
 											</Typography>
 										</Box>
@@ -207,12 +207,8 @@ export function JournalEntryCardView({
 								</Box>
 								<Typography
 									variant="caption"
-									color="primary.main"
-									fontWeight={600}
-									sx={{
-										textTransform: "uppercase",
-										letterSpacing: "0.5px",
-									}}
+									color="primary"
+									sx={{ fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}
 								>
 									Read More →
 								</Typography>

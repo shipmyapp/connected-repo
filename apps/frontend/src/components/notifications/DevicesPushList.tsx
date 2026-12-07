@@ -33,12 +33,12 @@ export function DevicesPushList({ isOnline }: { isOnline: boolean }) {
 					<Typography variant="body2">
 						{describeSession({ browser: device.browser, os: device.os, device: device.model })}
 					</Typography>
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" color="textSecondary">
 						{stateOf(device)} · last used <When at={device.lastSeenAt} />
 					</Typography>
 				</Box>
 			))}
-			<Typography variant="caption" color="text.secondary">
+			<Typography variant="caption" color="textSecondary">
 				Each device turns its own push on or off.
 			</Typography>
 		</Stack>

@@ -40,12 +40,12 @@ export function TeamsCard({ userId }: { userId: string }) {
 
 	return (
 		<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
-			<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+			<Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
 				<Box>
 					<Typography variant="h6" sx={{ fontWeight: 700 }}>
 						Teams
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						Your teams. Every screen shows the active team's data; choose another to switch.
 					</Typography>
 				</Box>
@@ -99,7 +99,7 @@ export function TeamsCard({ userId }: { userId: string }) {
 								{isPersonal ? <PersonIcon fontSize="small" /> : <GroupIcon fontSize="small" />}
 							</Avatar>
 							<Box sx={{ flexGrow: 1 }}>
-								<Stack direction="row" spacing={1} alignItems="center">
+								<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
 									<Typography variant="body1" sx={{ fontWeight: 600 }}>
 										{team.name}
 									</Typography>
@@ -107,7 +107,7 @@ export function TeamsCard({ userId }: { userId: string }) {
 										<Chip label="Personal" size="small" color="primary" variant="outlined" />
 									)}
 								</Stack>
-								<Typography variant="caption" color="text.secondary">
+								<Typography variant="caption" color="textSecondary">
 									{team.userRole}
 								</Typography>
 							</Box>

@@ -188,16 +188,14 @@ export const LoginPage = () => {
 							bgcolor: "background.paper",
 						}}
 					>
-						<Stack spacing={4} alignItems="center">
+						<Stack spacing={4} sx={{ alignItems: "center" }}>
 							{/* Header Section */}
 							<Box sx={{ textAlign: "center" }}>
 								{isTenant && (
 									<Stack
 										direction="row"
 										spacing={1.5}
-										alignItems="center"
-										justifyContent="center"
-										sx={{ mb: 2 }}
+										sx={{ alignItems: "center", justifyContent: "center", mb: 2 }}
 									>
 										{brand.logoUrl && (
 											<Avatar
@@ -295,10 +293,10 @@ export const LoginPage = () => {
 								<Stack
 									direction="row"
 									spacing={2}
-									alignItems="center"
-									justifyContent="center"
 									onClick={handleGoogleLogin}
 									sx={{
+										alignItems: "center",
+										justifyContent: "center",
 										mb: 4,
 										width: "115%",
 										p: 2,
@@ -326,10 +324,10 @@ export const LoginPage = () => {
 										{lastLogin.name[0]}
 									</Avatar>
 									<Box sx={{ textAlign: "left" }}>
-										<Typography variant="subtitle1" fontWeight={600}>
+										<Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
 											{lastLogin.name}
 										</Typography>
-										<Typography variant="body2" color="text.secondary">
+										<Typography variant="body2" color="textSecondary">
 											{lastLogin.email}
 										</Typography>
 									</Box>
@@ -400,7 +398,7 @@ export const LoginPage = () => {
 							{/* Email and password beside Google (ADR-020). */}
 							<Box sx={{ width: "115%" }}>
 								<Divider sx={{ mb: 2 }}>
-									<Typography variant="caption" color="text.secondary">
+									<Typography variant="caption" color="textSecondary">
 										or with email
 									</Typography>
 								</Divider>

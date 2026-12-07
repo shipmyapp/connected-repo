@@ -45,7 +45,7 @@ export default function NotificationPreferencesPage() {
 					<Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
 						Notifications
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						Set once for your account, in every team and on every device.
 					</Typography>
 				</Box>
@@ -103,7 +103,7 @@ function KindCards({
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
 						{KIND_COPY[kind].title}
 					</Typography>
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" color="textSecondary">
 						{KIND_COPY[kind].detail}
 					</Typography>
 					<Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 0, sm: 3 }} sx={{ mt: 1 }}>
@@ -111,7 +111,7 @@ function KindCards({
 							const state = switchState(view, kind, channel, { isOnline, hasPushDevice });
 							return (
 								<Box key={channel} sx={{ minWidth: 0 }}>
-									<Stack direction="row" alignItems="center" spacing={1}>
+									<Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
 										<Switch
 											checked={state.checked}
 											disabled={state.disabled}
@@ -129,7 +129,7 @@ function KindCards({
 									{state.note && (
 										<Typography
 											variant="caption"
-											color="text.secondary"
+											color="textSecondary"
 											sx={{ display: "block", pl: 1 }}
 										>
 											{state.note}

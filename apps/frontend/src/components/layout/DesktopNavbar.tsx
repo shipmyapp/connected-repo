@@ -39,7 +39,7 @@ export const DesktopNavbar = () => {
 				    and configured on /profile only. */}
 				<Typography
 					variant="body2"
-					color="text.secondary"
+					color="textSecondary"
 					sx={{ fontWeight: 600, mr: 2 }}
 					data-testid="active-team-name"
 				>

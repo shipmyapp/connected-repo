@@ -118,7 +118,7 @@ export function RecoveryActions({ tryLabel, to }: { tryLabel: string; to?: strin
 	);
 
 	return (
-		<Stack spacing={1.5} alignItems="center" sx={{ mt: 1 }}>
+		<Stack spacing={1.5} sx={{ alignItems: "center", mt: 1 }}>
 			<Typography
 				component="output"
 				aria-live="polite"
@@ -128,7 +128,7 @@ export function RecoveryActions({ tryLabel, to }: { tryLabel: string; to?: strin
 				{status}
 			</Typography>
 			{leadsWithReset ? [resetButton, tryButton] : [tryButton, resetButton]}
-			<Typography variant="caption" color="text.disabled" sx={{ pt: 1 }}>
+			<Typography variant="caption" color="textDisabled" sx={{ pt: 1 }}>
 				Version {APP_VERSION}
 				{APP_COMMIT ? ` (${APP_COMMIT})` : ""}
 			</Typography>

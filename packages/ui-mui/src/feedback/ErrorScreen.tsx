@@ -44,12 +44,12 @@ export const ErrorScreen = ({
 			px: 2,
 		}}
 	>
-		<Stack spacing={2} alignItems="center" sx={{ textAlign: "center", maxWidth: 420 }}>
-			<Typography variant="h4" component="h1" fontWeight={700}>
+		<Stack spacing={2} sx={{ alignItems: "center", textAlign: "center", maxWidth: 420 }}>
+			<Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
 				{title}
 			</Typography>
 			{detail && (
-				<Typography variant="body1" color="text.secondary">
+				<Typography variant="body1" color="textSecondary">
 					{detail}
 				</Typography>
 			)}

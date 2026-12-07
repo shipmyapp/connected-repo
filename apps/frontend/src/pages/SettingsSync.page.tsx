@@ -19,7 +19,7 @@ import CloudDoneIcon from "@mui/icons-material/CloudDone";
 import CloudOffIcon from "@mui/icons-material/CloudOff";
 import CloudQueueIcon from "@mui/icons-material/CloudQueue";
 import CloudSyncIcon from "@mui/icons-material/CloudSync";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import DownloadIcon from "@mui/icons-material/Download";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -169,7 +169,7 @@ export default function SettingsSyncPage() {
 						<Typography variant="h6" sx={{ fontWeight: 600 }}>
 							{heroTitle()}
 						</Typography>
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" color="textSecondary">
 							Last synced {formatRelativeTime(snap.lastCompletedAt)}
 							{snap.lastAttemptedAt && snap.lastAttemptedAt !== snap.lastCompletedAt
 								? ` · Last attempt ${formatRelativeTime(snap.lastAttemptedAt)}`
@@ -196,7 +196,7 @@ export default function SettingsSyncPage() {
 						>
 							{downloadingAll ? "Preparing…" : "Download un-synced data"}
 						</Button>
-						<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+						<Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.5 }}>
 							Saves every un-synced entry and file to this device so nothing is lost if syncing
 							can't complete.
 						</Typography>
@@ -398,13 +398,13 @@ function JournalEntryItem({ row }: { row: StoredJournalEntry }) {
 				</Typography>
 				<Typography
 					variant="caption"
-					color={hasError ? "error.main" : "text.secondary"}
+					color={hasError ? "error" : "textSecondary"}
 					sx={{ display: "block", mt: 0.5 }}
 				>
 					{hasError ? row.syncError : "Waiting to sync…"}
 				</Typography>
 				{!isPending && (
-					<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+					<Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.5 }}>
 						Already synced to the server — to remove it, open the entry and use Delete Entry.
 					</Typography>
 				)}
@@ -568,7 +568,7 @@ function FilePendingItem({ row }: { row: StoredFile }) {
 				<Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
 					{row.fileName}
 				</Typography>
-				<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+				<Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.5 }}>
 					{stateLabel()}
 				</Typography>
 			</Box>
@@ -718,11 +718,11 @@ function FileErrorItem({ row }: { row: StoredFile }) {
 				<Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
 					{row.fileName}
 				</Typography>
-				<Typography variant="caption" color="error.main" sx={{ display: "block", mt: 0.5 }}>
+				<Typography variant="caption" color="error" sx={{ display: "block", mt: 0.5 }}>
 					{err}
 				</Typography>
 				{!isPending && (
-					<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+					<Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 0.5 }}>
 						Already synced to the server — to remove it, open the entry and delete the whole entry.
 					</Typography>
 				)}

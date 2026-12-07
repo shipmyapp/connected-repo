@@ -60,7 +60,7 @@ export default function NoAccessPage() {
 					elevation={0}
 					sx={{ p: { xs: 4, sm: 6 }, borderRadius: 3, border: "1px solid", borderColor: "divider" }}
 				>
-					<Stack spacing={3} alignItems="center" textAlign="center">
+					<Stack spacing={3} sx={{ alignItems: "center", textAlign: "center" }}>
 						<Avatar
 							src={brand.logoUrl ?? undefined}
 							sx={{ width: 72, height: 72, bgcolor: "primary.main" }}
@@ -71,7 +71,7 @@ export default function NoAccessPage() {
 							<Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
 								{brand.appName} is private
 							</Typography>
-							<Typography color="text.secondary">
+							<Typography color="textSecondary">
 								{lastLogin?.email ? `${lastLogin.email} isn't` : "Your account isn't"} a member of
 								this team, so you have not been signed in here. Ask a team owner or admin to add
 								you, then sign in again.

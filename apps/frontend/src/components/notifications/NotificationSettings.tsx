@@ -110,17 +110,20 @@ export const NotificationSettings = () => {
 					<Typography variant="h6" sx={{ fontWeight: 700 }}>
 						Notifications
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						Push is set on each device. What reaches you is set once for your account.
 					</Typography>
 				</Box>
 
-				<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 1 }}>
+				<Stack
+					direction="row"
+					sx={{ alignItems: "center", justifyContent: "space-between", py: 1 }}
+				>
 					<Box>
 						<Typography variant="body1" sx={{ fontWeight: 600 }}>
 							Push on this device
 						</Typography>
-						<Typography variant="caption" color="text.secondary">
+						<Typography variant="caption" color="textSecondary">
 							{STANDING_LINE[push.standing]}
 						</Typography>
 					</Box>
@@ -143,9 +146,12 @@ export const NotificationSettings = () => {
 				</Stack>
 
 				{!needsInstallFirst && !device.isStandalone && pushOn && (
-					<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 1 }}>
+					<Stack
+						direction="row"
+						sx={{ alignItems: "center", justifyContent: "space-between", py: 1 }}
+					>
 						<Box>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" color="textSecondary">
 								Install the app for its own window and icon.
 							</Typography>
 						</Box>
@@ -170,7 +176,7 @@ export const NotificationSettings = () => {
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
 						Daily reminders
 					</Typography>
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" color="textSecondary">
 						In your time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone ?? "local"}).
 					</Typography>
 				</Box>
@@ -182,7 +188,7 @@ export const NotificationSettings = () => {
 							key={`${time}-${index}`}
 							direction="row"
 							spacing={1}
-							alignItems="center"
+							sx={{ alignItems: "center" }}
 						>
 							<TimePicker
 								value={dayjs(time, "HH:mm")}

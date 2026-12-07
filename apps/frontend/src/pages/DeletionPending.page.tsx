@@ -55,11 +55,11 @@ export default function DeletionPendingPage() {
 					<Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
 						Your account is scheduled for deletion
 					</Typography>
-					<Typography variant="body1" color="text.secondary">
+					<Typography variant="body1" color="textSecondary">
 						It will be deleted with everything in it on {date}. Until then you can keep it.
 					</Typography>
 					{!isOnline && (
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" color="textSecondary">
 							Connect to the internet to keep your account.
 						</Typography>
 					)}

@@ -27,12 +27,12 @@ export default function DeniedPage() {
 					maxWidth: 440,
 				}}
 			>
-				<Stack spacing={2} alignItems="center" textAlign="center">
+				<Stack spacing={2} sx={{ alignItems: "center", textAlign: "center" }}>
 					<LockOutlinedIcon color="disabled" sx={{ fontSize: 48 }} />
 					<Typography variant="h5" sx={{ fontWeight: 700 }}>
 						Not a super-admin
 					</Typography>
-					<Typography color="text.secondary">
+					<Typography color="textSecondary">
 						You're signed in, but this account isn't on the super-admin allowlist. Ask an operator
 						to add it to <code>SUPER_ADMIN_EMAILS</code> and restart the backend.
 					</Typography>

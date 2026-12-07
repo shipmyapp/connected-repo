@@ -96,7 +96,7 @@ const AttachmentPreview = ({
 				}}
 			>
 				{icon}
-				<Typography variant="caption" color="text.secondary" fontWeight={600}>
+				<Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600 }}>
 					{label}
 				</Typography>
 			</Box>
@@ -214,10 +214,8 @@ export function JournalEntryDetailView({
 					{/* Header Section */}
 					<Stack
 						direction="row"
-						justifyContent="flex-end"
-						alignItems="center"
 						spacing={2}
-						sx={{ mb: 3 }}
+						sx={{ justifyContent: "flex-end", alignItems: "center", mb: 3 }}
 					>
 						<Tooltip title={!canDelete ? deleteDisabledReason : "Delete entry"}>
 							<IconButton
@@ -246,7 +244,7 @@ export function JournalEntryDetailView({
 						<Box sx={{ mb: 4 }}>
 							<Typography
 								variant="overline"
-								color="primary.main"
+								color="primary"
 								sx={{
 									fontWeight: 600,
 									letterSpacing: "0.1em",
@@ -283,7 +281,7 @@ export function JournalEntryDetailView({
 					<Box>
 						<Typography
 							variant="overline"
-							color="text.secondary"
+							color="textSecondary"
 							sx={{
 								fontWeight: 600,
 								letterSpacing: "0.1em",
@@ -310,7 +308,7 @@ export function JournalEntryDetailView({
 					<Box sx={{ mt: 5 }}>
 						<Typography
 							variant="overline"
-							color="text.secondary"
+							color="textSecondary"
 							sx={{
 								fontWeight: 600,
 								letterSpacing: "0.1em",
@@ -381,7 +379,7 @@ export function JournalEntryDetailView({
 							</Box>
 						)}
 						{attachments.length === 0 && (
-							<Typography variant="body2" color="text.secondary" sx={{ fontStyle: "italic" }}>
+							<Typography variant="body2" color="textSecondary" sx={{ fontStyle: "italic" }}>
 								No attachments for this entry.
 							</Typography>
 						)}
@@ -389,9 +387,13 @@ export function JournalEntryDetailView({
 
 					{/* Footer Section: Metadata */}
 					<Box sx={{ mt: 6, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
-						<Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={1}>
+						<Stack
+							direction="row"
+							sx={{ alignItems: "center", justifyContent: "flex-end" }}
+							spacing={1}
+						>
 							<CalendarTodayIcon sx={{ fontSize: 16, color: "text.secondary" }} />
-							<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
+							<Typography variant="caption" color="textSecondary" sx={{ fontWeight: 500 }}>
 								{formatDate(entry.createdAt)}
 							</Typography>
 						</Stack>
@@ -411,7 +413,7 @@ export function JournalEntryDetailView({
 				<DialogContent>
 					<DialogContentText sx={{ mb: 3 }}>
 						It can't be brought back. To delete it, type{" "}
-						<Typography component="span" fontWeight={600} color="error.main">
+						<Typography component="span" sx={{ fontWeight: 600 }} color="error">
 							DELETE
 						</Typography>{" "}
 						below.

@@ -19,7 +19,7 @@ const columns: DataColumn<TeamRow>[] = [
 		header: "Team",
 		value: (team) => team.name,
 		cell: (team) => (
-			<Stack direction="row" spacing={1} alignItems="center">
+			<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
 				<Link component={RouterLink} to={`/teams/${team.id}`}>
 					{team.name}
 				</Link>

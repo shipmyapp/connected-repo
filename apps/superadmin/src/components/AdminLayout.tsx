@@ -14,7 +14,7 @@ import FlagOutlined from "@mui/icons-material/FlagOutlined";
 import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
 import HistoryOutlined from "@mui/icons-material/HistoryOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
-import PeopleOutline from "@mui/icons-material/PeopleOutline";
+import PeopleOutline from "@mui/icons-material/PeopleOutlineOutlined";
 import Drawer from "@mui/material/Drawer";
 import type { AdminSession } from "@superadmin/utils/admin.loader";
 import { signOut } from "@superadmin/utils/sign_out";
@@ -75,12 +75,12 @@ export const AdminLayout = () => {
 					>
 						<MenuIcon />
 					</IconButton>
-					<Typography variant="h6" component="span" fontWeight={600} sx={{ flexGrow: 1 }} noWrap>
+					<Typography variant="h6" component="span" sx={{ fontWeight: 600, flexGrow: 1 }} noWrap>
 						OneQ Admin
 					</Typography>
 					<Typography
 						variant="body2"
-						color="text.secondary"
+						color="textSecondary"
 						noWrap
 						sx={{ display: { xs: "none", sm: "block" }, maxWidth: 260 }}
 					>

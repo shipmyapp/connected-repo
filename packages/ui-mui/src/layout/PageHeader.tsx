@@ -8,16 +8,14 @@ export const PageHeader = ({ title, description, actions }: PageHeaderProps) => 
 	<Stack
 		direction={{ xs: "column", sm: "row" }}
 		spacing={2}
-		justifyContent="space-between"
-		alignItems={{ xs: "flex-start", sm: "center" }}
-		sx={{ mb: 3 }}
+		sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
 	>
 		<div>
-			<Typography variant="h5" component="h1" fontWeight={600}>
+			<Typography variant="h5" component="h1" sx={{ fontWeight: 600 }}>
 				{title}
 			</Typography>
 			{description && (
-				<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, maxWidth: 720 }}>
+				<Typography variant="body2" color="textSecondary" sx={{ mt: 0.5, maxWidth: 720 }}>
 					{description}
 				</Typography>
 			)}

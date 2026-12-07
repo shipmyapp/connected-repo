@@ -89,7 +89,7 @@ export function ReauthDialog({
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
 			<DialogTitle sx={{ fontWeight: 700 }}>Confirm it's you</DialogTitle>
 			<DialogContent>
-				<Typography color="text.secondary">
+				<Typography color="textSecondary">
 					{hasPassword
 						? "For your safety, enter your password before this."
 						: hasGoogle || hasApple

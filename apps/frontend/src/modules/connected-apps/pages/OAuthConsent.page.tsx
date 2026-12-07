@@ -106,10 +106,10 @@ export default function OAuthConsentPage() {
 				{app.data && isValidRequest && (
 					<Stack spacing={2.5} data-testid="oauth-consent">
 						<Box>
-							<Typography variant="h5" component="h1" fontWeight={800} gutterBottom>
+							<Typography variant="h5" component="h1" sx={{ fontWeight: 800 }} gutterBottom>
 								{CONNECTED_APPS_COPY.consentTitle(app.data.platform, brand.appName)}
 							</Typography>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" color="textSecondary">
 								{CONNECTED_APPS_COPY.consentReturnsTo(app.data.host)}
 							</Typography>
 						</Box>
@@ -120,7 +120,7 @@ export default function OAuthConsentPage() {
 						)}
 						<Typography variant="body1">{CONNECTED_APPS_COPY.consentLead}</Typography>
 						<Box>
-							<Typography variant="subtitle1" component="h2" fontWeight={700} gutterBottom>
+							<Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }} gutterBottom>
 								{CONNECTED_APPS_COPY.consentAllowTitle}
 							</Typography>
 							<Stack spacing={1}>
@@ -129,14 +129,13 @@ export default function OAuthConsentPage() {
 										key={scope}
 										direction="row"
 										spacing={1.5}
-										alignItems="center"
-										sx={{ minHeight: 48 }}
+										sx={{ alignItems: "center", minHeight: 48 }}
 									>
 										<Typography variant="body2" sx={{ flexGrow: 1 }}>
 											{CONNECTED_APPS_COPY.scopeLabel[scope]}
 										</Typography>
 										{scope === "read" ? (
-											<Typography variant="caption" color="text.secondary">
+											<Typography variant="caption" color="textSecondary">
 												{CONNECTED_APPS_COPY.consentAlways}
 											</Typography>
 										) : (
@@ -152,7 +151,7 @@ export default function OAuthConsentPage() {
 								))}
 							</Stack>
 						</Box>
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" color="textSecondary">
 							{CONNECTED_APPS_COPY.consentNever}
 						</Typography>
 						{error && (

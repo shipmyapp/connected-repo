@@ -2,7 +2,7 @@
 
 ## 1. Blueprint
 **Intent**: Reusable Material-UI component library optimized for tree-shaking and React Hook Form (RHF) integration.
-**Core Stack**: React 19, MUI 7, Emotion, Material React Table, React Hook Form.
+**Core Stack**: React 19, MUI 9, Emotion, MUI X Data Grid (behind `table/DataTable`), React Hook Form.
 
 **Key Architectures**:
 - **Zero Barrel Exports**: Direct path imports required (e.g., `@connected-repo/ui-mui/form/Button`) to minimize bundle size.
@@ -34,6 +34,7 @@ None (release 2.0.0). See the root `AGENTS.md`.
 | [ADR-U12] | Pull to refresh | Accepted | `components/PullToRefresh` draws the pull for an app the browser draws none for (an installed app); the app decides `enabled` and what `onRefresh` does. Gesture rules in `utils/pull_gesture.ts` (tested): damped by half, 64px to trigger, decided after 8px (mostly down = pull, anything else is left alone), never inside or under an overlay or a box scrolled down. Fixed over the page, so the layout never moves. |
 | [ADR-U13] | Tokens, not literals | Accepted | Colours, shadows and fonts are read from the theme everywhere except `theme/theme.config.tsx`, so a team's branding (ADR-035) and dark mode reach every screen. `yarn lint:design` (`scripts/lint-design.mjs`; pre-commit, pre-push, CI) fails on a colour literal or a named font elsewhere; a literal the theme cannot reach (a worker's canvas, a third party's logo) carries `// design-literal: <why>`. From Kosh. |
 | [ADR-U14] | The contrast floor is in the palette | Accepted | Every stock `main` colour reaches AA (4.5:1) against its `contrastText` (white in light mode, black in dark), and primary and error also as text on both backgrounds; `contrastThreshold: 4.5` makes MUI pick a readable `contrastText` for a team's own primary. `theme/theme.config.test.ts` checks these pairs in both modes and for sample team colours. Warning yellow is a fill, never text. |
+| [ADR-U15] | Styling goes through `sx`, never system props | Accepted | MUI 9 removed system props (`<Box mt={2}>`, `<Typography fontWeight={600}>`): layout and typography values go in `sx`. A component's own `color` prop takes a palette name only (`primary`, `error`, `textSecondary`, `textDisabled`, `textPrimary`); a path such as `"text.secondary"` type-checks but reaches the DOM and paints nothing, so `yarn lint:design` fails on it (rule 3), and a path belongs in `sx={{ color: "text.secondary" }}`. Slots are set through `slotProps` (`paper`, `primary`, …), not `PaperProps` or `primaryTypographyProps`. Moved from MUI 7 on 2026-12-07. |
 
 ## Technical Guidelines
 

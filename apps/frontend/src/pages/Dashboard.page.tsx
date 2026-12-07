@@ -99,7 +99,7 @@ const DashboardPage = () => {
 							<Stack
 								direction={{ xs: "column", sm: "row" }}
 								spacing={3}
-								alignItems={{ xs: "center", sm: "flex-start" }}
+								sx={{ alignItems: { xs: "center", sm: "flex-start" } }}
 							>
 								{user?.image && (
 									<Avatar
@@ -115,7 +115,7 @@ const DashboardPage = () => {
 									/>
 								)}
 								<Box sx={{ textAlign: { xs: "center", sm: "left" } }}>
-									<Typography variant="h4" fontWeight={600} gutterBottom>
+									<Typography variant="h4" sx={{ fontWeight: 600 }} gutterBottom>
 										{user?.name ? `Welcome back, ${user.name}` : "Welcome back"}
 									</Typography>
 									<Typography variant="body1" sx={{ opacity: 0.9 }}>
@@ -127,8 +127,12 @@ const DashboardPage = () => {
 
 						{/* Workspace Status */}
 						<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
-							<Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
-								<Stack direction="row" spacing={2} alignItems="center">
+							<Stack
+								direction="row"
+								spacing={2}
+								sx={{ alignItems: "center", justifyContent: "space-between" }}
+							>
+								<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
 									<Box
 										sx={{
 											p: 1.5,
@@ -143,7 +147,7 @@ const DashboardPage = () => {
 									<Box>
 										<Typography
 											variant="subtitle2"
-											color="text.secondary"
+											color="textSecondary"
 											sx={{
 												textTransform: "uppercase",
 												letterSpacing: "0.05em",
@@ -153,16 +157,16 @@ const DashboardPage = () => {
 										>
 											Active Workspace
 										</Typography>
-										<Typography variant="h6" fontWeight={600}>
+										<Typography variant="h6" sx={{ fontWeight: 600 }}>
 											{activeWorkspace.name}
 										</Typography>
 									</Box>
 								</Stack>
 								<Box sx={{ textAlign: "right" }}>
-									<Typography variant="h4" fontWeight={700} color="primary.main">
+									<Typography variant="h4" sx={{ fontWeight: 700 }} color="primary">
 										{entryCount}
 									</Typography>
-									<Typography variant="caption" color="text.secondary" fontWeight={600}>
+									<Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600 }}>
 										Total Entries
 									</Typography>
 								</Box>
@@ -178,10 +182,10 @@ const DashboardPage = () => {
 									boxShadow: 1,
 								}}
 							>
-								<Typography variant="body1" fontWeight={500}>
+								<Typography variant="body1" sx={{ fontWeight: 500 }}>
 									Your account is now active!
 								</Typography>
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" color="textSecondary">
 									You can now access all features of the application.
 								</Typography>
 							</Alert>
@@ -189,7 +193,7 @@ const DashboardPage = () => {
 
 						{/* Quick Actions */}
 						<Stack spacing={2}>
-							<Typography variant="h5" fontWeight={600}>
+							<Typography variant="h5" sx={{ fontWeight: 600 }}>
 								Quick Actions
 							</Typography>
 							<Stack direction={{ xs: "column", md: "row" }} spacing={2}>
@@ -209,10 +213,10 @@ const DashboardPage = () => {
 									}}
 									onClick={() => navigate(teamId ? `/teams/${teamId}/settings` : "/profile")}
 								>
-									<Typography variant="h6" gutterBottom fontWeight={600}>
+									<Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
 										{teamId ? "Team Settings" : "View Profile"}
 									</Typography>
-									<Typography variant="body2" color="text.secondary" mb={2}>
+									<Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
 										{teamId
 											? "Manage team members and permissions"
 											: "Manage your account settings and preferences"}
@@ -238,10 +242,10 @@ const DashboardPage = () => {
 									}}
 									onClick={() => navigate("/journal-entries")}
 								>
-									<Typography variant="h6" gutterBottom fontWeight={600}>
+									<Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
 										Journal Entries
 									</Typography>
-									<Typography variant="body2" color="text.secondary" mb={2}>
+									<Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
 										View and manage your {teamId ? "team's" : "personal"} entries
 									</Typography>
 									<Button variant="outlined" size="small">

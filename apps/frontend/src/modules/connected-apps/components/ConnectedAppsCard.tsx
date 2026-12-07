@@ -31,14 +31,13 @@ function HowToConnect() {
 	if (!address) return null;
 	return (
 		<Box sx={{ p: 1.5, borderRadius: 2, bgcolor: "background.default" }}>
-			<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+			<Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
 				{CONNECTED_APPS_COPY.howToConnect(brand.appName)}
 			</Typography>
-			<Stack direction="row" spacing={1} alignItems="center">
+			<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
 				<Typography
 					variant="body2"
-					fontFamily="monospace"
-					sx={{ flexGrow: 1, wordBreak: "break-all" }}
+					sx={{ fontFamily: "monospace", flexGrow: 1, wordBreak: "break-all" }}
 					data-testid="connected-apps-address"
 				>
 					{address}
@@ -89,12 +88,12 @@ function AppRow({ app }: { app: ConnectedApp }) {
 		: `${app.platform} (${CONNECTED_APPS_COPY.unverified})`;
 	return (
 		<Stack spacing={1.25} sx={{ py: 1.5 }} data-testid="connected-app">
-			<Stack direction="row" spacing={1.5} alignItems="center">
+			<Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
 				<Box sx={{ flexGrow: 1, minWidth: 0 }}>
-					<Typography variant="body1" fontWeight={600} noWrap>
+					<Typography variant="body1" sx={{ fontWeight: 600 }} noWrap>
 						{title}
 					</Typography>
-					<Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+					<Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
 						{[
 							app.host,
 							app.lastUsedAt
@@ -117,12 +116,17 @@ function AppRow({ app }: { app: ConnectedApp }) {
 				</Button>
 			</Stack>
 			<Box>
-				<Typography variant="overline" color="text.secondary" component="p">
+				<Typography variant="overline" color="textSecondary" component="p">
 					{CONNECTED_APPS_COPY.mayTitle}
 				</Typography>
 				<Typography variant="body2">{CONNECTED_APPS_COPY.scopeLabel.read}</Typography>
 				{NARROWABLE.filter((scope) => app.scopes.includes(scope)).map((scope) => (
-					<Stack key={scope} direction="row" spacing={1} alignItems="center" sx={{ minHeight: 44 }}>
+					<Stack
+						key={scope}
+						direction="row"
+						spacing={1}
+						sx={{ alignItems: "center", minHeight: 44 }}
+					>
 						<Typography variant="body2" sx={{ flexGrow: 1 }}>
 							{CONNECTED_APPS_COPY.scopeLabel[scope]}
 						</Typography>
@@ -140,18 +144,18 @@ function AppRow({ app }: { app: ConnectedApp }) {
 					</Stack>
 				))}
 				{NARROWABLE.some((scope) => !app.scopes.includes(scope)) && (
-					<Typography variant="caption" color="text.secondary">
+					<Typography variant="caption" color="textSecondary">
 						{CONNECTED_APPS_COPY.addBackHint}
 					</Typography>
 				)}
 			</Box>
 			{app.recent.length > 0 && (
 				<Box>
-					<Typography variant="overline" color="text.secondary" component="p">
+					<Typography variant="overline" color="textSecondary" component="p">
 						{CONNECTED_APPS_COPY.recentTitle}
 					</Typography>
 					{app.recent.map((action) => (
-						<Typography key={action.id} variant="body2" color="text.secondary">
+						<Typography key={action.id} variant="body2" color="textSecondary">
 							{action.what} · {when(action.at)}
 						</Typography>
 					))}
@@ -184,10 +188,10 @@ export const ConnectedAppsCard = () => {
 			sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}
 			data-testid="connected-apps"
 		>
-			<Typography variant="h6" fontWeight={700}>
+			<Typography variant="h6" sx={{ fontWeight: 700 }}>
 				{CONNECTED_APPS_COPY.section}
 			</Typography>
-			<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+			<Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
 				{CONNECTED_APPS_COPY.sectionInfo}
 			</Typography>
 			{apps.isPending && <Skeleton variant="rounded" height={52} />}

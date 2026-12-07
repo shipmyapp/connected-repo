@@ -55,11 +55,11 @@ export const TenantGate = ({ children }: { children: ReactNode }) => {
 		const notFound = tenant.status === "not-found";
 		return (
 			<Shell>
-				<Stack spacing={2} alignItems="flex-start">
+				<Stack spacing={2} sx={{ alignItems: "flex-start" }}>
 					<Typography variant="h4" sx={{ fontWeight: 800 }}>
 						{notFound ? "Team not found" : `Couldn't reach ${DEFAULT_APP_BRAND.appName}`}
 					</Typography>
-					<Typography color="text.secondary">
+					<Typography color="textSecondary">
 						{notFound
 							? `There is no team at "${tenant.slug}". Check the address, or ask the team's owner for the right link.`
 							: "Couldn't load this team. Check your connection and try again."}

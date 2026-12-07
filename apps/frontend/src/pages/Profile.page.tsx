@@ -43,7 +43,7 @@ export default function ProfilePage() {
 					<Typography variant="h3" sx={{ fontWeight: 800 }}>
 						Profile & Settings
 					</Typography>
-					<Typography variant="body1" color="text.secondary">
+					<Typography variant="body1" color="textSecondary">
 						{isTenant
 							? `Your ${brand.appName} account and this device's settings.`
 							: "Your account, your teams and this device's settings."}
@@ -51,7 +51,7 @@ export default function ProfilePage() {
 				</Box>
 
 				<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
-					<Stack direction={{ xs: "column", sm: "row" }} spacing={3} alignItems="center">
+					<Stack direction={{ xs: "column", sm: "row" }} spacing={3} sx={{ alignItems: "center" }}>
 						<Avatar
 							src={user.image || undefined}
 							alt={user.name}
@@ -63,15 +63,15 @@ export default function ProfilePage() {
 							<Typography variant="h5" sx={{ fontWeight: 700 }}>
 								{user.name}
 							</Typography>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" color="textSecondary">
 								{user.email}
 							</Typography>
 							{user.phoneNumber && (
-								<Typography variant="body2" color="text.secondary">
+								<Typography variant="body2" color="textSecondary">
 									{user.phoneNumber}
 								</Typography>
 							)}
-							<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+							<Typography variant="caption" color="textSecondary" sx={{ display: "block", mt: 1 }}>
 								Timezone: {user.timezone}
 							</Typography>
 						</Box>
@@ -89,15 +89,14 @@ export default function ProfilePage() {
 				<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
 					<Stack
 						direction={{ xs: "column", sm: "row" }}
-						justifyContent="space-between"
-						alignItems={{ xs: "flex-start", sm: "center" }}
+						sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
 						spacing={2}
 					>
 						<Box>
 							<Typography variant="h6" sx={{ fontWeight: 700 }}>
 								Appearance
 							</Typography>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" color="textSecondary">
 								Saved to your account. System follows your device's setting.
 							</Typography>
 						</Box>
@@ -130,15 +129,14 @@ export default function ProfilePage() {
 				<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
 					<Stack
 						direction={{ xs: "column", sm: "row" }}
-						justifyContent="space-between"
-						alignItems={{ xs: "flex-start", sm: "center" }}
+						sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
 						spacing={2}
 					>
 						<Box>
 							<Typography variant="h6" sx={{ fontWeight: 700 }}>
 								Sign out
 							</Typography>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" color="textSecondary">
 								Signs this device out and removes the offline copy of your account.
 							</Typography>
 						</Box>
@@ -173,15 +171,14 @@ function TeamSettingsCard() {
 		<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
 			<Stack
 				direction={{ xs: "column", sm: "row" }}
-				justifyContent="space-between"
-				alignItems={{ xs: "flex-start", sm: "center" }}
+				sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
 				spacing={2}
 			>
 				<Box sx={{ minWidth: 0 }}>
 					<Typography variant="h6" sx={{ fontWeight: 700 }} data-testid="tenant-team-name">
 						{activeWorkspace.name}
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						You are {activeWorkspace.role}. Members and branding live on the team page.
 					</Typography>
 				</Box>

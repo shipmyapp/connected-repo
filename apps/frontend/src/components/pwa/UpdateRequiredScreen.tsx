@@ -28,11 +28,11 @@ export function UpdateRequiredScreen() {
 				bgcolor: "background.default",
 			}}
 		>
-			<Stack spacing={2} alignItems="center" sx={{ textAlign: "center", maxWidth: 380 }}>
-				<Typography id="update-required-title" variant="h5" component="h1" fontWeight={700}>
+			<Stack spacing={2} sx={{ alignItems: "center", textAlign: "center", maxWidth: 380 }}>
+				<Typography id="update-required-title" variant="h5" component="h1" sx={{ fontWeight: 700 }}>
 					Update needed
 				</Typography>
-				<Typography color="text.secondary">
+				<Typography color="textSecondary">
 					This version of {brand.appName} is out of date. Update to carry on; you stay signed in,
 					and changes not yet synced are kept.
 				</Typography>

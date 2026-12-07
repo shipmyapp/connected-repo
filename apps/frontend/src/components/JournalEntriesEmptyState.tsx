@@ -34,13 +34,13 @@ export function JournalEntriesEmptyState() {
 				📔
 			</Box>
 
-			<Typography variant="h4" color="text.primary" gutterBottom fontWeight={600} sx={{ mb: 2 }}>
+			<Typography variant="h4" color="textPrimary" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
 				No Journal Entries Yet
 			</Typography>
 
 			<Typography
 				variant="body1"
-				color="text.secondary"
+				color="textSecondary"
 				sx={{
 					mb: 4,
 					maxWidth: 500,

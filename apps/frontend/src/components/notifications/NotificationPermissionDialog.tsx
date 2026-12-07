@@ -104,10 +104,10 @@ export const NotificationPermissionDialog = ({
 			<Dialog open={open} onClose={handleDismiss} maxWidth="xs" fullWidth>
 				<DialogContent>
 					<Stack spacing={2} sx={{ pt: 1 }}>
-						<Typography variant="h6" fontWeight={600}>
+						<Typography variant="h6" sx={{ fontWeight: 600 }}>
 							Add {brand.appName} to your home screen
 						</Typography>
-						<Typography variant="body2" color="text.secondary">
+						<Typography variant="body2" color="textSecondary">
 							Reminders reach your iPhone through the installed app. Install it, then pick a time
 							there.
 						</Typography>
@@ -129,10 +129,10 @@ export const NotificationPermissionDialog = ({
 		<Dialog open={open} onClose={handleDismiss} maxWidth="xs" fullWidth>
 			<DialogContent>
 				<Stack spacing={2} sx={{ pt: 1 }}>
-					<Typography variant="h6" fontWeight={600}>
+					<Typography variant="h6" sx={{ fontWeight: 600 }}>
 						Get a daily reminder to write?
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						Pick a time. You can change it on your profile.
 					</Typography>
 					<TimePicker

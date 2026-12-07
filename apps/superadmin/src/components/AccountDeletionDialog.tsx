@@ -73,7 +73,7 @@ export function AccountDeletionDialog({ user, action, onClose }: AccountDeletion
 		>
 			<DialogContent>
 				<Stack spacing={2}>
-					<Typography color="text.secondary">
+					<Typography color="textSecondary">
 						{action === "cancel"
 							? `Clears the deletion request of ${who}. They can sign in and use the app at once.`
 							: `Deletes ${who} and everything in it now instead of on ${purgeDate}. This can't be undone.`}

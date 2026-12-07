@@ -61,15 +61,17 @@ export function InstallBlockerSheet({
 			anchor="bottom"
 			open={isOpen}
 			onClose={close}
-			PaperProps={{
-				sx: {
-					borderTopLeftRadius: 24,
-					borderTopRightRadius: 24,
-					width: { xs: "100%", sm: 420 },
-					mx: { xs: 0, sm: "auto" },
-					pb: "env(safe-area-inset-bottom)",
-					bgcolor: "background.paper",
-					backgroundImage: "none",
+			slotProps={{
+				paper: {
+					sx: {
+						borderTopLeftRadius: 24,
+						borderTopRightRadius: 24,
+						width: { xs: "100%", sm: 420 },
+						mx: { xs: 0, sm: "auto" },
+						pb: "env(safe-area-inset-bottom)",
+						bgcolor: "background.paper",
+						backgroundImage: "none",
+					},
 				},
 			}}
 		>
@@ -92,7 +94,7 @@ export function InstallBlockerSheet({
 					<CloseRoundedIcon fontSize="small" />
 				</IconButton>
 				<Stack spacing={2} sx={{ px: 3, pt: 1, pb: 3 }}>
-					<Stack direction="row" spacing={2} alignItems="center" sx={{ pr: 5 }}>
+					<Stack direction="row" spacing={2} sx={{ alignItems: "center", pr: 5 }}>
 						<Box
 							component="img"
 							src={brand.iconUrl}
@@ -105,7 +107,7 @@ export function InstallBlockerSheet({
 					</Stack>
 					{answer === null ? (
 						<>
-							<Typography variant="body2" color="text.secondary">
+							<Typography variant="body2" color="textSecondary">
 								{COPY.question}
 							</Typography>
 							<Stack spacing={1}>

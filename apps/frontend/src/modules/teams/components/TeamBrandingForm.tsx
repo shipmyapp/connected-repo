@@ -130,7 +130,7 @@ export function TeamBrandingForm({ team, canManage }: TeamBrandingFormProps) {
 					<Typography variant="h6" sx={{ fontWeight: 700 }}>
 						Branding & private app
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="textSecondary">
 						Give this team its own installable app at its own address, with its own name, logo and
 						colours.
 					</Typography>
@@ -266,10 +266,10 @@ export function TeamBrandingForm({ team, canManage }: TeamBrandingFormProps) {
 						bgcolor: form.backgroundColor.trim() || "background.default",
 					}}
 				>
-					<Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1 }}>
+					<Typography variant="caption" color="textSecondary" sx={{ display: "block", mb: 1 }}>
 						Preview
 					</Typography>
-					<Stack direction="row" spacing={1.5} alignItems="center">
+					<Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
 						{form.logoUrl.trim() && (
 							<Box
 								component="img"
@@ -287,7 +287,11 @@ export function TeamBrandingForm({ team, canManage }: TeamBrandingFormProps) {
 					</Stack>
 				</Box>
 
-				<Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ sm: "center" }}>
+				<Stack
+					direction={{ xs: "column", sm: "row" }}
+					spacing={1.5}
+					sx={{ alignItems: { sm: "center" } }}
+				>
 					<Button
 						type="submit"
 						variant="contained"
@@ -325,7 +329,7 @@ interface ColorFieldProps {
 // Text input + native colour swatch. The text field is the source of truth
 // (users paste brand hex codes); the swatch is a convenience picker.
 const ColorField = ({ label, value, onChange, error, disabled }: ColorFieldProps) => (
-	<Stack direction="row" spacing={1} alignItems="flex-start">
+	<Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
 		<TextField
 			label={label}
 			value={value}

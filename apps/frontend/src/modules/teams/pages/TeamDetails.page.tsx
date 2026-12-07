@@ -50,12 +50,12 @@ export default function TeamDetailsPage() {
 	return (
 		<Container maxWidth="lg" sx={{ py: 4 }}>
 			<Box sx={{ mb: 6 }}>
-				<Stack direction="row" justifyContent="space-between" alignItems="center">
+				<Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
 					<Box>
 						<Typography variant="h3" sx={{ fontWeight: 800 }}>
 							{team.name}
 						</Typography>
-						<Typography variant="body1" color="text.secondary">
+						<Typography variant="body1" color="textSecondary">
 							Welcome to your team workspace.
 						</Typography>
 					</Box>
