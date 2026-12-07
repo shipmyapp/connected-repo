@@ -10,5 +10,8 @@
 		"clean": "rm -rf node_modules && rm -rf dist",
 		"lint": "biome check .",
 		"format": "biome format . --write"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10"
 	}
 }

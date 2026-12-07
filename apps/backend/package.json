@@ -53,6 +53,7 @@
 	},
 	"description": "Starter Monorepo using Turbo of Nodejs + OrchidORM + oRPC + Reactjs with Sentry tracing",
 	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
 		"@connected-repo/typescript-config": "*",
 		"@modelcontextprotocol/client": "2.4.0",
 		"@orpc/contract": "1.17.3",

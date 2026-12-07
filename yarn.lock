@@ -1679,6 +1679,7 @@ __metadata:
     "@better-auth/oauth-provider": "npm:1.7.30"
     "@better-auth/utils": "npm:0.5.2"
     "@better-fetch/fetch": "npm:1.3.3"
+    "@biomejs/biome": "npm:^2.6.10"
     "@connected-repo/typescript-config": "npm:*"
     "@connected-repo/zod-schemas": "npm:*"
     "@modelcontextprotocol/client": "npm:2.4.0"
@@ -1742,6 +1743,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@connected-repo/frontend@workspace:apps/frontend"
   dependencies:
+    "@biomejs/biome": "npm:^2.6.10"
     "@connected-repo/typescript-config": "npm:*"
     "@connected-repo/ui-mui": "npm:*"
     "@connected-repo/zod-schemas": "npm:*"
@@ -1787,6 +1789,7 @@ __metadata:
     react-router: "npm:^8.5.3"
     react-toastify: "npm:^11.2.0"
     sharp: "npm:^0.35.6"
+    typescript: "npm:7.0.2"
     ulid: "npm:^3.0.2"
     vite: "npm:^8.4.1"
     vite-bundle-analyzer: "npm:^1.3.9"
@@ -1804,6 +1807,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@connected-repo/superadmin@workspace:apps/superadmin"
   dependencies:
+    "@biomejs/biome": "npm:^2.6.10"
     "@connected-repo/typescript-config": "npm:*"
     "@connected-repo/ui-mui": "npm:*"
     "@connected-repo/zod-schemas": "npm:*"
@@ -1831,6 +1835,7 @@ __metadata:
     react-hook-form: "npm:^7.93.0"
     react-router: "npm:^8.5.3"
     react-toastify: "npm:^11.2.0"
+    typescript: "npm:7.0.2"
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
     zod: "npm:^4.6.7"
@@ -1840,6 +1845,8 @@ __metadata:
 "@connected-repo/typescript-config@npm:*, @connected-repo/typescript-config@workspace:packages/typescript-config":
   version: 0.0.0-use.local
   resolution: "@connected-repo/typescript-config@workspace:packages/typescript-config"
+  dependencies:
+    "@biomejs/biome": "npm:^2.6.10"
   languageName: unknown
   linkType: soft
 
@@ -1847,6 +1854,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@connected-repo/ui-mui@workspace:packages/ui-mui"
   dependencies:
+    "@biomejs/biome": "npm:^2.6.10"
     "@connected-repo/typescript-config": "npm:*"
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
@@ -1857,11 +1865,14 @@ __metadata:
     "@types/node": "npm:^26.6.11"
     "@types/react": "npm:^19.3.3"
     "@types/react-dom": "npm:^19.3.0"
+    concurrently: "npm:^10.1.0"
     dayjs: "npm:^1.11.23"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     react-hook-form: "npm:^7.93.0"
     react-toastify: "npm:^11.2.0"
+    tsc-alias: "npm:^1.9.12"
+    typescript: "npm:7.0.2"
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
   peerDependencies:
@@ -1884,8 +1895,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@connected-repo/zod-schemas@workspace:packages/zod-schemas"
   dependencies:
+    "@biomejs/biome": "npm:^2.6.10"
     "@connected-repo/typescript-config": "npm:*"
     "@faker-js/faker": "npm:^10.6.0"
+    concurrently: "npm:^10.1.0"
     tsc-alias: "npm:^1.9.12"
     typescript: "npm:^7.0.2"
     vite: "npm:^8.4.1"
