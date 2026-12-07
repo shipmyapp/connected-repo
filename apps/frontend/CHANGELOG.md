@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An upload that spends its last try is reported to Sentry with its step, HTTP status, part, type and size (never the file name).
 
 ### Changed
+- Words follow `docs/design/voice.md`: toasts and errors in the journal, team, member, branding and connected-app screens say what happened and what to do, a failed call shows the shared `describeError` text instead of the server's message, and "workspace" reads "team".
+- Colours and shadows come from the theme (`yarn lint:design`); the dashboard header follows the team's primary colour instead of a fixed purple.
 - The update snackbar (`components/pwa/update_prompt.pwa.tsx`) is replaced by `UpdateBanner`; tapping the version label takes a version it finds at once.
 - zod runs jitless (`src/zod-jitless.ts`, first in the app, the service worker and both workers), so the CSP sees no eval probe.
 - Sentry is out of the first bundle: no router wrapper and no static import on the sign-in page (first-load JS 2.27 MB → 1.81 MB).

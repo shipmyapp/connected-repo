@@ -15,8 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CI fails on a high or critical advisory in production dependencies (`yarn audit --groups dependencies --level high`); Dependabot opens npm security updates as one group.
 - Agent rules: code and architecture hygiene (skill `hygiene`), errors first (`docs/sentry-triage.md`), reported bugs fixed test first; `docs/runbooks/notifications.md`.
 - `docs/derived-apps-review-2026-12.md`: every change in MyPropInfo and Kosh considered, with what was copied and why the rest was not.
+- `docs/design/direction.md` (how screens look and behave) and `docs/design/voice.md` (how the product speaks), from MyPropInfo and Kosh, with a root agent rule pointing at both.
+- `yarn lint:design` (`scripts/lint-design.mjs`, from Kosh): no colour literal or named font outside the theme unless it carries `// design-literal: <why>`; run in pre-commit, pre-push and CI.
+- Skill `user-signals` (from MyPropInfo, made generic): read Sentry, the database read-only and interviews to understand the people using the app. The `hygiene` skill checks screens and words too.
 
 ### Changed
+- The stock palette reaches WCAG AA (4.5:1): the light theme's primary, success, error and info are darker shades of the same hues, dark-mode fills carry black text, and `contrastThreshold: 4.5` gives a team's own primary readable text (ui-mui ADR-U12).
 - Advisories: `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`, and `vite-plugin-pwa` as a dev dependency, take production dependencies to no high or critical advisory. Biome refuses `@ts-ignore`.
 - Both nginx images resolve the backend (and the Sentry ingest) per request, so a backend that is down or not yet on the network no longer keeps them from starting.
 
