@@ -43,7 +43,6 @@
 		},
 		"apps/frontend": {
 			"entry": [
-				"index.html",
 				// Asset scripts run by hand (yarn generate:icons, yarn install:shots); the build never runs them.
 				"scripts/*.mjs",
 				// Module workers, started with new Worker(new URL(...)) in src/worker/worker.proxy.ts.
@@ -53,7 +52,6 @@
 			"project": ["src/**/*.{ts,tsx}"]
 		},
 		"apps/superadmin": {
-			"entry": ["index.html"],
 			"project": ["src/**/*.{ts,tsx}"]
 		},
 		// Shared tsconfig files only (read through `extends`); no source to analyse.

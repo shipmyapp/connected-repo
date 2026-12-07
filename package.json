@@ -1,17 +1,17 @@
 {
 	"author": "Balkrishna Agarwal <krishna@shipmyapp.in>",
 	"dependencies": {
-		"@orpc/server": "^1.16.2",
+		"@orpc/server": "^1.17.3",
 		"ulid": "^3.0.2",
 		"zod": "^4.6.7"
 	},
 	"description": "Starter Monorepo using Turbo of Nodejs + OrchidORM + oRPC + Reactjs with Sentry tracing",
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.8",
-		"concurrently": "^10.0.7",
-		"knip": "^6.45.1",
-		"tsc-alias": "^1.9.10",
-		"turbo": "^2.11.11",
+		"@biomejs/biome": "^2.6.10",
+		"concurrently": "^10.1.0",
+		"knip": "^6.53.0",
+		"tsc-alias": "^1.9.12",
+		"turbo": "^2.11.14",
 		"typescript": "7.0.2"
 	},
 	"engines": {
@@ -53,9 +53,9 @@
 		"packages/*"
 	],
 	"resolutions": {
-		"@grpc/grpc-js": "^1.14.5",
+		"@grpc/grpc-js": "^1.14.7",
 		"cross-spawn": "^7.1.2",
 		"websocket-driver": "^0.8.3",
-		"ws": "^8.23.0"
+		"ws": "^8.23.1"
 	}
 }
