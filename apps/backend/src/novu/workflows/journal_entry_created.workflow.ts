@@ -13,8 +13,8 @@ export const journalEntryCreatedWorkflow = workflow(
 	"journal-entry-created",
 	async ({ step, payload, subscriber }) => {
 		const who = payload.authorName || "A teammate";
-		const subject = `${who} added a journal entry`;
-		const preview = payload.contentPreview || "Tap to read.";
+		const subject = `${who} wrote an entry`;
+		const preview = payload.contentPreview || "Open it to read.";
 		const path = `/journal-entries/${payload.entryId}`;
 		const origin = new URL(payload.appUrl ?? env.WEBAPP_URL).origin;
 		await step.push("send-push", async () => ({ subject, body: preview }), {
@@ -34,7 +34,7 @@ export const journalEntryCreatedWorkflow = workflow(
 					content: emailCard({
 						title: subject,
 						paragraphs: payload.contentPreview ? [payload.contentPreview] : [],
-						button: { url: `${origin}${path}`, label: "Read it" },
+						button: { url: `${origin}${path}`, label: "Read the entry" },
 					}),
 					recipientEmail: subscriber.email,
 					settingsUrl: `${origin}/profile/notifications`,

@@ -11,13 +11,13 @@ export const teamInvitationWorkflow = workflow(
 	"team-invitation",
 	async ({ step, payload, subscriber }) => {
 		await step.email("send-email", async () => ({
-			subject: `${payload.inviterName} added you to ${payload.teamName}`,
+			subject: `${payload.inviterName} invited you to ${payload.teamName}`,
 			body: appEmail({
 				content: emailCard({
 					title: `Join ${payload.teamName}`,
 					paragraphs: [
-						`Hi${payload.name ? ` ${payload.name}` : ""}, ${payload.inviterName} added you to ${payload.teamName} as ${payload.role}.`,
-						`Open ${payload.appName} to join: sign in with Google or Apple using ${payload.email} (or just open it, if you already use it with this address), and ${payload.teamName} is there.`,
+						`Hi${payload.name ? ` ${payload.name}` : ""}, ${payload.inviterName} invited you to ${payload.teamName} as ${payload.role}.`,
+						`Sign in to ${payload.appName} with Google or Apple as ${payload.email}, and ${payload.teamName} is there.`,
 					],
 					button: {
 						url: payload.url || new URL(env.WEBAPP_URL).origin,

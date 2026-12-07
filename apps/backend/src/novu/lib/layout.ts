@@ -5,7 +5,10 @@ import { escapeHtml } from "./html";
  * page, the message's own card, and a footer naming the address it went to.
  * Code-defined workflows render their own HTML, so the layout is a function
  * here rather than a dashboard layout. Email clients ignore style sheets, so
- * it is tables and inline styles only.
+ * it is tables and inline styles only. Email cannot read the app's theme, so
+ * its colours repeat the theme's by hand (the button is the theme's primary,
+ * `packages/ui-mui/src/theme/theme.config.tsx`); a palette change updates them
+ * in the same commit.
  */
 export const appEmail = (input: {
 	/** The card: `emailCard(...)`, or a body of its own. */
@@ -60,7 +63,7 @@ export const emailCard = (input: {
 	<tr><td style="padding:32px 40px 36px;font-size:15px;line-height:23px;color:#1f2328;">
 <h1 style="margin:0 0 16px;font-size:24px;line-height:30px;font-weight:600;color:#1f2328;">${escapeHtml(input.title)}</h1>
 ${paragraphs}
-<p style="margin:8px 0 0;"><a href="${escapeHtml(input.button.url)}" style="display:inline-block;background:#1976d2;color:#ffffff;text-decoration:none;font-size:15px;line-height:20px;font-weight:600;padding:12px 22px;border-radius:6px;">${escapeHtml(input.button.label)}</a></p>
+<p style="margin:8px 0 0;"><a href="${escapeHtml(input.button.url)}" style="display:inline-block;background:#0069d9;color:#ffffff;text-decoration:none;font-size:15px;line-height:20px;font-weight:600;padding:12px 22px;border-radius:6px;">${escapeHtml(input.button.label)}</a></p>
 	</td></tr>
 </table>`;
 };

@@ -11,8 +11,8 @@ import { fcmTapTo } from "../lib/push";
 export const userReminderWorkflow = workflow(
 	"user-reminder",
 	async ({ step, payload, subscriber }) => {
-		const subject = payload.title || "Time to journal ✍️";
-		const body = payload.body || "Take a moment to log today’s entry.";
+		const subject = payload.title || "Time to write today’s entry";
+		const body = payload.body || "A few minutes is enough.";
 		const path = "/journal-entries/new";
 		const origin = new URL(env.WEBAPP_URL).origin;
 		await step.push("send-push", async () => ({ subject, body }), {
