@@ -182,6 +182,20 @@ describe("isMidTask (no update while something is in hand)", () => {
 			worker.close();
 		}
 	});
+
+	it("stops waiting for a worker that went quiet (ended mid-cycle by a sign-out)", async () => {
+		const { isMidTask } = await import("./app-update");
+		const worker = new BroadcastChannel(SYNC_ENGINE_STATE_CHANNEL);
+		try {
+			worker.postMessage({ isRunning: true });
+			await vi.waitFor(() => expect(isMidTask()).toBe(true));
+			vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 6 * 60_000 });
+			expect(isMidTask()).toBe(false);
+		} finally {
+			vi.useRealTimers();
+			worker.close();
+		}
+	});
 });
 
 describe("taking a new version without a click", () => {

@@ -92,20 +92,27 @@ if (typeof document !== "undefined") {
 /**
  * The DataWorker's sync state, as it broadcasts it: a push or pull cycle, and file uploads, on
  * their way. A reload in the middle loses nothing (Dexie and OPFS keep the rows, creates are
- * idempotent), but an upload would start again from its first byte.
+ * idempotent), but an upload would start again from its first byte. A worker ended mid-cycle
+ * (sign-out) never says it stopped, so busy counts only while the worker has spoken lately.
  */
-const syncWork = { isRunning: false, uploadsInFlight: 0 };
+const SYNC_BUSY_FOR_AT_MOST_MS = 5 * 60_000;
+const syncWork = { isRunning: false, uploadsInFlight: 0, heardAt: 0 };
 if (typeof BroadcastChannel !== "undefined") {
 	new BroadcastChannel(SYNC_ENGINE_STATE_CHANNEL).onmessage = (
 		event: MessageEvent<Partial<SyncEngineStateMessage & UploadsInFlightMessage> | undefined>,
 	) => {
 		const message = event.data;
+		syncWork.heardAt = Date.now();
 		if (typeof message?.isRunning === "boolean") syncWork.isRunning = message.isRunning;
 		if (typeof message?.uploadsInFlight === "number") {
 			syncWork.uploadsInFlight = message.uploadsInFlight;
 		}
 	};
 }
+
+const isSyncBusy = (): boolean =>
+	(syncWork.isRunning || syncWork.uploadsInFlight > 0) &&
+	Date.now() - syncWork.heardAt < SYNC_BUSY_FOR_AT_MOST_MS;
 
 /**
  * Whether something is in hand that a reload would lose or interrupt. The rule every form follows:
@@ -124,7 +131,7 @@ export function isMidTask(): boolean {
 		typedFields.delete(field);
 	}
 	if (!switchGate.isOpen()) return true;
-	return syncWork.isRunning || syncWork.uploadsInFlight > 0;
+	return isSyncBusy();
 }
 
 /** A service worker as the page sees it; a test hands in its own. */
