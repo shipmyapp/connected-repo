@@ -125,7 +125,7 @@ export default function ProfilePage() {
 
 				<SessionsCard />
 
-				<AccountDataCard />
+				<AccountDataCard email={user.email ?? null} />
 
 				<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
 					<Stack

@@ -98,8 +98,17 @@ const downloadJson = (data: unknown) => {
 	URL.revokeObjectURL(url);
 };
 
+/**
+ * Signed in again: open the same dialog, without acting. Back from Google or
+ * Apple (`?resume=`), or in place after a password (ReauthDialog).
+ */
+const resumeAfterSignIn = (resume: ReauthResume, openDelete: () => void) => {
+	if (resume === "delete-account") openDelete();
+	else toast.info("You're signed in again. Download your data now.");
+};
+
 /** "Your data and account": download a copy, or delete the account. */
-export function AccountDataCard() {
+export function AccountDataCard({ email }: { email: string | null }) {
 	const queryClient = useQueryClient();
 	const isOnline = useOnlineStatus();
 	const [searchParams, setSearchParams] = useSearchParams();
@@ -111,12 +120,10 @@ export function AccountDataCard() {
 	const [deleteError, setDeleteError] = useState<string | null>(null);
 	const [reauth, setReauth] = useState<{ resume: ReauthResume; providers: string[] } | null>(null);
 
-	// Back from signing in again: open the same dialog, without acting.
 	useEffect(() => {
 		const resume = searchParams.get("resume");
 		if (resume !== "delete-account" && resume !== "export-data") return;
-		if (resume === "delete-account") setConfirmDelete(true);
-		else toast.info("You're signed in again. Download your data now.");
+		resumeAfterSignIn(resume, () => setConfirmDelete(true));
 		const next = new URLSearchParams(searchParams);
 		next.delete("resume");
 		setSearchParams(next, { replace: true });
@@ -229,7 +236,7 @@ export function AccountDataCard() {
 			<ConfirmDialog
 				open={confirmDelete}
 				title="Delete your account?"
-				description={`Your account, your journal entries and your files will be deleted on ${purgeDate}. Until then you can sign in and keep your account. Everything this app stored on this device is removed now. Download your data first if you want a copy.`}
+				description={`Your account, your journal entries and your files will be deleted on ${purgeDate}. Signing in again before then keeps your account. Everything this app stored on this device is removed now. Download your data first if you want a copy.`}
 				confirmLabel="Delete my account"
 				pendingLabel="Deleting…"
 				pending={deleting}
@@ -245,7 +252,12 @@ export function AccountDataCard() {
 					open
 					providers={reauth.providers}
 					resume={reauth.resume}
+					email={email}
 					onClose={() => setReauth(null)}
+					onSignedIn={() => {
+						setReauth(null);
+						resumeAfterSignIn(reauth.resume, () => setConfirmDelete(true));
+					}}
 				/>
 			)}
 		</Card>
