@@ -1,4 +1,7 @@
-import { ConfirmDialog } from "@connected-repo/ui-mui/components/ConfirmDialog";
+import { AppDialog } from "@connected-repo/ui-mui/components/AppDialog";
+import { Typography } from "@connected-repo/ui-mui/data-display/Typography";
+import { DialogActions, DialogContent } from "@connected-repo/ui-mui/feedback/Dialog";
+import { Button } from "@connected-repo/ui-mui/form/Button";
 import { TextField } from "@connected-repo/ui-mui/form/TextField";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
@@ -25,6 +28,8 @@ interface AccountDeletionDialogProps {
 /**
  * Keep an account that asked to be deleted, or delete it now, with the
  * reason recorded in the audit trail. Operators never start a deletion.
+ * A typed reason is not dropped by a stray tap outside or Back: the dialog
+ * asks first (`AppDialog` `isDirty`).
  */
 export function AccountDeletionDialog({ user, action, onClose }: AccountDeletionDialogProps) {
 	const [reason, setReason] = useState("");
@@ -55,17 +60,24 @@ export function AccountDeletionDialog({ user, action, onClose }: AccountDeletion
 					purgeAfterOf(user.deletionRequestedAt),
 				)
 			: "";
+	const confirmLabel = action === "cancel" ? "Keep account" : "Delete now";
 	return (
-		<ConfirmDialog
+		<AppDialog
 			open={user !== null}
+			onClose={close}
 			title={action === "cancel" ? "Keep this account?" : "Delete this account now?"}
-			description={
+			isDirty={reason.trim() !== ""}
+			pending={mutation.isPending}
+			fullWidth
+			maxWidth="xs"
+		>
+			<DialogContent>
 				<Stack spacing={2}>
-					<span>
+					<Typography color="text.secondary">
 						{action === "cancel"
 							? `Clears the deletion request of ${who}. They can sign in and use the app at once.`
 							: `Deletes ${who} and everything in it now instead of on ${purgeDate}. This can't be undone.`}
-					</span>
+					</Typography>
 					<TextField
 						label="Reason (kept in the audit trail)"
 						value={reason}
@@ -75,13 +87,28 @@ export function AccountDeletionDialog({ user, action, onClose }: AccountDeletion
 						multiline
 						minRows={2}
 					/>
+					{mutation.error && <Typography color="error">{describeError(mutation.error)}</Typography>}
 				</Stack>
-			}
-			confirmLabel={action === "cancel" ? "Keep account" : "Delete now"}
-			pending={mutation.isPending}
-			error={mutation.error ? describeError(mutation.error) : null}
-			onClose={close}
-			onConfirm={() => user && mutation.mutate({ userId: user.id, reason })}
-		/>
+			</DialogContent>
+			<DialogActions sx={{ px: 3, pb: 2 }}>
+				<Button
+					onClick={close}
+					color="inherit"
+					disabled={mutation.isPending}
+					sx={{ minHeight: 44 }}
+				>
+					Cancel
+				</Button>
+				<Button
+					onClick={() => user && mutation.mutate({ userId: user.id, reason })}
+					variant="contained"
+					color={action === "cancel" ? "primary" : "error"}
+					disabled={mutation.isPending}
+					sx={{ minHeight: 44 }}
+				>
+					{mutation.isPending ? `${confirmLabel}…` : confirmLabel}
+				</Button>
+			</DialogActions>
+		</AppDialog>
 	);
 }

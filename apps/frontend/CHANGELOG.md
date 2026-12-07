@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sign-out in one tab signs out every tab (BroadcastChannel `app-session`).
 - `index.html` paints a brandless background and a loading line before the app starts (system dark mode, reduced motion).
 - An upload that spends its last try is reported to Sentry with its step, HTTP status, part, type and size (never the file name).
+- The team, invite and journal-delete dialogs use ui-mui `AppDialog`: a close button, Back, and, with typed text, "Discard what you typed?" before the close button, a tap outside, Escape or Back drops it.
 
 ### Changed
 - The update snackbar (`components/pwa/update_prompt.pwa.tsx`) is replaced by `UpdateBanner`; tapping the version label takes a version it finds at once.

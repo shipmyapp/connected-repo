@@ -1,10 +1,9 @@
+import { AppDialog } from "@connected-repo/ui-mui/components/AppDialog";
 import { Typography } from "@connected-repo/ui-mui/data-display/Typography";
 import {
-	Dialog,
 	DialogActions,
 	DialogContent,
 	DialogContentText,
-	DialogTitle,
 } from "@connected-repo/ui-mui/feedback/Dialog";
 import { Button } from "@connected-repo/ui-mui/form/Button";
 import { TextField } from "@connected-repo/ui-mui/form/TextField";
@@ -15,7 +14,6 @@ import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Card, CardContent } from "@connected-repo/ui-mui/layout/Card";
 import { Divider } from "@connected-repo/ui-mui/layout/Divider";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
-import { useBackCloses } from "@connected-repo/ui-mui/utils/use_back_closes";
 import { openExternalUrl } from "@frontend/utils/safe_url.utils";
 import FilePresentIcon from "@mui/icons-material/FilePresent";
 import HideImageIcon from "@mui/icons-material/HideImage";
@@ -171,7 +169,6 @@ export function JournalEntryDetailView({
 		setConfirmationText("");
 		setDeleteError(null);
 	};
-	useBackCloses(deleteDialogOpen, handleDeleteCancel);
 
 	const formatDate = (date: string | number | Date) => {
 		return new Date(date).toLocaleDateString(undefined, {
@@ -404,8 +401,14 @@ export function JournalEntryDetailView({
 			</Card>
 
 			{/* Delete Confirmation Dialog */}
-			<Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} maxWidth="sm" fullWidth>
-				<DialogTitle>Delete Journal Entry?</DialogTitle>
+			<AppDialog
+				open={deleteDialogOpen}
+				onClose={handleDeleteCancel}
+				title="Delete Journal Entry?"
+				pending={isDeleting}
+				maxWidth="sm"
+				fullWidth
+			>
 				<DialogContent>
 					<DialogContentText sx={{ mb: 3 }}>
 						This action cannot be undone. To confirm deletion, please type{" "}
@@ -451,7 +454,7 @@ export function JournalEntryDetailView({
 						{isDeleting ? "Deleting..." : "Delete Entry"}
 					</Button>
 				</DialogActions>
-			</Dialog>
+			</AppDialog>
 		</Box>
 	);
 }

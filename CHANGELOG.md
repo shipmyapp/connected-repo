@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CI fails on a high or critical advisory in production dependencies (`yarn audit --groups dependencies --level high`); Dependabot opens npm security updates as one group.
 - Agent rules: code and architecture hygiene (skill `hygiene`), errors first (`docs/sentry-triage.md`), reported bugs fixed test first; `docs/runbooks/notifications.md`.
 - `docs/derived-apps-review-2026-12.md`: every change in MyPropInfo and Kosh considered, with what was copied and why the rest was not.
+- A dialog holding typed text asks "Discard what you typed?" (Keep editing / Discard) before the close button, a tap outside, Escape or Back drops it; dialogs rise above a phone keyboard while the page underneath stays still (ui-mui `AppDialog`, from Kosh).
 
 ### Changed
 - Advisories: `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`, and `vite-plugin-pwa` as a dev dependency, take production dependencies to no high or critical advisory. Biome refuses `@ts-ignore`.

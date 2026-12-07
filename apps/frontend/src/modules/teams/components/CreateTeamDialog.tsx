@@ -1,14 +1,7 @@
-import { useBackCloses } from "@connected-repo/ui-mui/utils/use_back_closes";
+import { AppDialog } from "@connected-repo/ui-mui/components/AppDialog";
 import { mirrorToLocalDb } from "@frontend/utils/mirror_to_local_db";
 import { orpc } from "@frontend/utils/orpc.tanstack.client";
-import {
-	Button,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
-	TextField,
-} from "@mui/material";
+import { Button, DialogActions, DialogContent, TextField } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type React from "react";
 import { useState } from "react";
@@ -20,9 +13,14 @@ interface CreateTeamDialogProps {
 }
 
 export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProps) {
-	useBackCloses(open, onClose);
 	const [name, setName] = useState("");
 	const queryClient = useQueryClient();
+
+	// Every way out forgets what was typed; the dialog asks first while it holds a name.
+	const close = () => {
+		setName("");
+		onClose();
+	};
 
 	const createTeamMutation = useMutation(
 		orpc.teams.createTeam.mutationOptions({
@@ -33,8 +31,7 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 				await mirrorToLocalDb({ table: "teamsApp", rows: [createdTeam] });
 				toast.success("Team created successfully!");
 				queryClient.invalidateQueries(orpc.teams.getMyTeams.queryOptions({}));
-				onClose();
-				setName("");
+				close();
 			},
 			onError: (error) => {
 				toast.error(`Failed to create team: ${error.message}`);
@@ -49,10 +46,17 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
+		<AppDialog
+			open={open}
+			onClose={close}
+			title="Create New Team"
+			isDirty={name.trim() !== ""}
+			pending={createTeamMutation.isPending}
+			fullWidth
+			maxWidth="xs"
+		>
 			<form onSubmit={handleSubmit}>
-				<DialogTitle>Create New Team</DialogTitle>
-				<DialogContent>
+				<DialogContent sx={{ pt: 0 }}>
 					<TextField
 						autoFocus
 						margin="dense"
@@ -68,7 +72,7 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 					/>
 				</DialogContent>
 				<DialogActions sx={{ px: 3, pb: 2 }}>
-					<Button onClick={onClose} color="inherit">
+					<Button onClick={close} color="inherit" disabled={createTeamMutation.isPending}>
 						Cancel
 					</Button>
 					<Button
@@ -80,6 +84,6 @@ export default function CreateTeamDialog({ open, onClose }: CreateTeamDialogProp
 					</Button>
 				</DialogActions>
 			</form>
-		</Dialog>
+		</AppDialog>
 	);
 }

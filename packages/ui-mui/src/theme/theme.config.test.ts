@@ -20,3 +20,15 @@ describe("the shared accessibility floor", () => {
 		});
 	});
 });
+
+describe("dialogs docked as drawers", () => {
+	it("rise by the keyboard inset an AppDialog sets on its paper", () => {
+		const theme = createAppTheme("light");
+		const paper = theme.components?.MuiDialog?.styleOverrides?.paper;
+		expect(typeof paper).toBe("function");
+		if (typeof paper !== "function") return;
+		const rules = paper({ theme, ownerState: { open: true } }) as Record<string, unknown>;
+		expect(rules.marginBottom).toBe("var(--keyboard-inset, 0px)");
+		expect(rules.maxHeight).toBe("calc(92dvh - var(--keyboard-inset, 0px))");
+	});
+});
