@@ -18,6 +18,7 @@ import {
 	useNewVersion,
 } from "@frontend/lib/app-update/app-update";
 import { queryClient } from "@frontend/utils/queryClient";
+import { followSignOutInOtherTabs } from "@frontend/utils/signout.utils";
 import { onUpdateRequired } from "@frontend/utils/update_required.channel";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
@@ -45,6 +46,9 @@ if (isTest) {
 		};
 	});
 }
+
+// Signing out in one tab signs out every tab of this browser.
+followSignOutInOtherTabs();
 
 // A page restored from the back/forward cache never re-runs its loaders, so
 // Back after signing out could show the signed-in page as it was. Reload it

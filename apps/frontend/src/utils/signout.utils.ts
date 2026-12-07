@@ -3,6 +3,33 @@ import { authClient } from "./auth.client";
 import { clearAuthCache } from "./auth.persistence";
 import { unbindPushAccount } from "./push.utils";
 
+/** Other tabs of this browser hear a sign-out here and follow it. */
+const SESSION_CHANNEL = "app-session";
+const SIGNED_OUT = "signed-out";
+
+const sessionChannel = (): BroadcastChannel | null =>
+	typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(SESSION_CHANNEL);
+
+/**
+ * When one tab signs out, every other tab of this browser leaves for the
+ * sign-in page; it would otherwise keep showing the account's data until its
+ * next call failed. Called once at start (main.tsx). From Kosh becceac.
+ */
+export function followSignOutInOtherTabs(): void {
+	const listener = sessionChannel();
+	if (!listener) return;
+	listener.onmessage = (event: MessageEvent) => {
+		if (event.data !== SIGNED_OUT || window.location.pathname.startsWith("/auth")) return;
+		window.location.replace("/auth/login");
+	};
+}
+
+const tellOtherTabs = () => {
+	const sender = sessionChannel();
+	sender?.postMessage(SIGNED_OUT);
+	sender?.close();
+};
+
 export const signout = async (mode?: "clear-cache") => {
 	if (mode === "clear-cache") {
 		clearAuthCache();
@@ -24,6 +51,7 @@ export const signout = async (mode?: "clear-cache") => {
 		await authClient.signOut({
 			fetchOptions: {
 				onSuccess: () => {
+					tellOtherTabs();
 					if (typeof window !== "undefined") {
 						// Replace, not push: Back after signing out must not reopen a signed-in page.
 						window.location.replace("/auth/login");
@@ -31,6 +59,7 @@ export const signout = async (mode?: "clear-cache") => {
 				},
 				onError: (ctx) => {
 					console.error("Logout error:", ctx.error);
+					tellOtherTabs();
 					if (typeof window !== "undefined") {
 						window.location.replace("/auth/login");
 					}
@@ -39,6 +68,7 @@ export const signout = async (mode?: "clear-cache") => {
 		});
 	} catch (logoutError) {
 		console.error("Failed to logout:", logoutError);
+		tellOtherTabs();
 		if (typeof window !== "undefined") {
 			window.location.replace("/auth/login");
 		}
