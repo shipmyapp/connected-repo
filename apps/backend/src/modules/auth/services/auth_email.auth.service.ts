@@ -9,7 +9,7 @@ import { recordAuthEmail } from "./auth_email_outbox.auth.service";
 export type AuthEmailKind = "verify" | "reset";
 
 /** The Novu workflow (`novu/workflows/auth_email.workflow.ts`). */
-export const AUTH_EMAIL_WORKFLOW_ID = "auth-email";
+const AUTH_EMAIL_WORKFLOW_ID = "auth-email";
 
 /**
  * Sends a sign-in email (Better Auth's `sendVerificationEmail` and

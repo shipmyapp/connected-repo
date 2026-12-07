@@ -13,7 +13,7 @@ type Budget = { limit: number; windowSeconds: number };
  * They fail open like every other limit: with Redis down, Better Auth's
  * limiter still bounds sign-in attempts per address.
  */
-export const AUTH_ATTEMPT_LIMITS = {
+const AUTH_ATTEMPT_LIMITS = {
 	// Password guessing on one account, and one network trying many.
 	"/sign-in/email": {
 		name: "sign-in",
