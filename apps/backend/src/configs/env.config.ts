@@ -39,6 +39,16 @@ if (nodeEnv === "test") {
 	dotenv.config({ path: `.env.${nodeEnv}.local`, override: true, quiet: true });
 }
 
+/**
+ * A required public URL whose error names what it got: these URLs are not
+ * secrets, and `got "app.example.com"` (no scheme) or `got undefined` (unset)
+ * says at once what is wrong where a bare "Invalid URL" does not.
+ */
+const publicUrl = (example: string) =>
+	z.url({
+		error: (issue) => `must be a full URL such as ${example}; got ${JSON.stringify(issue.input)}`,
+	});
+
 const optionalUrl = z.preprocess((val) => (val === "" ? undefined : val), z.url().optional());
 const optionalString = z.preprocess((val) => (val === "" ? undefined : val), z.string().optional());
 
@@ -88,7 +98,8 @@ const envSchema = z.object({
 	// Redis 7 (required, next to Postgres). Holds the rate-limit buckets only;
 	// never the source of truth, so it can be flushed without losing data.
 	// e.g. redis://localhost:6379, redis://:password@redis:6379/0, rediss://… for TLS.
-	REDIS_URL: z.url(),
+	// Never echoed in the error: the URL can carry the password.
+	REDIS_URL: z.url({ error: "must be a URL such as redis://redis:6379 (value not shown)" }),
 	PROD_COOKIE_DOMAIN: optionalString,
 	// Root domain of team hosts (`<slug>.<root>`), e.g. `example.com`; `localhost`
 	// in dev. Unset = tenant mode off, every host is the shared app. In
@@ -109,15 +120,15 @@ const envSchema = z.object({
 	// proxy, the socket address is the client (host-mode dev, tests).
 	// Deployed and dev-compose stacks (the app's nginx in front): 1.
 	TRUSTED_PROXY_COUNT: z.coerce.number().int().min(0).max(5).default(0),
-	VITE_API_URL: z.url(),
-	WEBAPP_URL: z.url(),
+	VITE_API_URL: publicUrl("https://api.example.com"),
+	WEBAPP_URL: publicUrl("https://app.example.com"),
 	// The application MCP's own host, e.g. https://mcp.example.com. Set: /mcp
 	// and its protected-resource document are served there only, that host
 	// serves nothing else, and the app host answers 404 for them. Unset (dev,
 	// tests, single-host deploys): they are served on the API origin
 	// (VITE_API_URL).
 	MCP_PUBLIC_URL: optionalUrl,
-	S3_ENDPOINT: z.url(),
+	S3_ENDPOINT: publicUrl("https://s3.example.com"),
 	S3_REGION: zString.min(1),
 	S3_ACCESS_KEY_ID: zString.min(1),
 	S3_SECRET_ACCESS_KEY: zString.min(1),

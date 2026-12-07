@@ -11,11 +11,14 @@ import { reminderNotificationJournalEntryHandler } from "@backend/modules/journa
 import { notificationDispatchHandler } from "@backend/modules/notifications/services/dispatch.notifications.service";
 import { userCreatedNotificationHandler } from "@backend/modules/users/notifications/user_created.notifications.user";
 import { userDeletedNotificationHandler } from "@backend/modules/users/notifications/user_deleted.notifications.user";
+import { SsrfBlockedError } from "@backend/modules/webhook_calls/handlers/ssrf_guard.utils";
 import { subscriptionAlertWebhookHandler } from "@backend/modules/webhook_calls/handlers/subscription_alert_webhook.handler";
 import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
 import { logger } from "@backend/utils/logger.utils";
+import axios from "axios";
 import type { Query } from "orchid-orm";
 import { createEventHandler, createTaskHandler } from "pg-tbus";
+import { reportTaskFailures } from "./task_failures";
 import { tbus } from "./tbus";
 
 /**
@@ -48,7 +51,9 @@ export const startEventBus = (): Promise<void> => {
 				createEventHandler({
 					task_name: "user.created",
 					eventDef: userCreatedEventDef,
-					handler: userCreatedNotificationHandler,
+					handler: reportTaskFailures("user.created", userCreatedNotificationHandler, {
+						tags: (input) => ({ user_id: input.userId }),
+					}),
 				}),
 			);
 
@@ -56,35 +61,50 @@ export const startEventBus = (): Promise<void> => {
 				createEventHandler({
 					task_name: "user.deleted",
 					eventDef: userDeletedEventDef,
-					handler: userDeletedNotificationHandler,
+					handler: reportTaskFailures("user.deleted", userDeletedNotificationHandler, {
+						tags: (input) => ({ user_id: input.userId }),
+					}),
 				}),
 			);
 
 			tbus.registerTask(
 				createTaskHandler({
 					taskDef: userReminderTaskDef,
-					handler: reminderNotificationJournalEntryHandler,
+					handler: reportTaskFailures("user_reminder", reminderNotificationJournalEntryHandler),
 				}),
 			);
 
 			tbus.registerTask(
 				createTaskHandler({
 					taskDef: subscriptionAlertWebhookTaskDef,
-					handler: subscriptionAlertWebhookHandler,
+					// The subscriber's endpoint failing is theirs, and is kept on the
+					// webhook call's row; only our own errors go to Sentry.
+					handler: reportTaskFailures(
+						"subscription_alert_webhook",
+						subscriptionAlertWebhookHandler,
+						{
+							expected: (error) => axios.isAxiosError(error) || error instanceof SsrfBlockedError,
+						},
+					),
 				}),
 			);
 
 			tbus.registerTask(
 				createTaskHandler({
 					taskDef: journalEntryCreatedFanoutTaskDef,
-					handler: journalEntryCreatedFanoutHandler,
+					handler: reportTaskFailures(
+						"journal_entry_created_fanout",
+						journalEntryCreatedFanoutHandler,
+					),
 				}),
 			);
 
 			tbus.registerTask(
 				createTaskHandler({
 					taskDef: notificationDispatchTaskDef,
-					handler: notificationDispatchHandler,
+					handler: reportTaskFailures("notification_dispatch", notificationDispatchHandler, {
+						tags: (input) => ({ workflow_id: input.workflowId }),
+					}),
 				}),
 			);
 

@@ -37,6 +37,24 @@ describe("the env schema reads a blank value as unset", () => {
 		expect(() => withValues({ DB_SSL: "sometimes" })).toThrow(/DB_SSL/);
 	});
 
+	it("says what a required URL got, except one that can hold a password", () => {
+		const messageFor = (overrides: Record<string, string>) => {
+			try {
+				withValues(overrides);
+			} catch (error) {
+				return String(error instanceof Error ? error.message : error);
+			}
+			return "";
+		};
+		expect(messageFor({ WEBAPP_URL: "app.example.com" })).toMatch(
+			/WEBAPP_URL[\s\S]*must be a full URL such as https:\/\/app\.example\.com; got \\"app\.example\.com\\"/,
+		);
+		expect(messageFor({ S3_ENDPOINT: "" })).toMatch(/S3_ENDPOINT[\s\S]*got undefined/);
+		const redis = messageFor({ REDIS_URL: "redis//:hunter2@redis:6379" });
+		expect(redis).toMatch(/REDIS_URL[\s\S]*value not shown/);
+		expect(redis).not.toContain("hunter2");
+	});
+
 	it("refuses a required variable left blank", () => {
 		expect(() => withValues({ BETTER_AUTH_SECRET: "" })).toThrow(/BETTER_AUTH_SECRET/);
 		expect(() => withValues({ REDIS_URL: "" })).toThrow(/REDIS_URL/);
