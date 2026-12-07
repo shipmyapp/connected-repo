@@ -42,7 +42,7 @@ describe("ReauthDialog with a password (ADR-047)", () => {
 		const onSignedIn = renderDialog(["credential", "google"]);
 		expect(screen.getByText("Continue with Google")).toBeDefined();
 		fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "a-long-password" } });
-		fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+		fireEvent.click(screen.getByRole("button", { name: "Sign in again" }));
 		await vi.waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce());
 		expect(signInEmail).toHaveBeenCalledWith({
 			email: "pat@example.com",
@@ -58,7 +58,7 @@ describe("ReauthDialog with a password (ADR-047)", () => {
 		});
 		const onSignedIn = renderDialog(["credential"]);
 		fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "wrong-one" } });
-		fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+		fireEvent.click(screen.getByRole("button", { name: "Sign in again" }));
 		expect((await screen.findByRole("alert")).textContent).toMatch(/don't match/);
 		expect(onSignedIn).not.toHaveBeenCalled();
 	});

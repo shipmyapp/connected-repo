@@ -16,7 +16,7 @@ type Mode = "signIn" | "signUp" | "forgot";
 type Notice = { tone: "success" | "error" | "info"; text: string; resendTo?: string };
 
 /**
- * Sign in, create a login, or ask for a new password, with an email address
+ * Sign in, create an account, or ask for a new password, with an email address
  * (ADR-020; from Kosh 0532177). `appOrigin` is where the emailed links land;
  * `callbackURL` is where a signed-in person goes (the dashboard, or an AI
  * app's waiting authorize request).
@@ -71,13 +71,13 @@ export const EmailPasswordForm = ({
 				redirectTo: `${appOrigin}/auth/reset-password`,
 			});
 			setBusy(false);
-			// The same words whether or not the address has a login.
+			// The same words whether or not the address has an account.
 			setNotice(
 				error?.status === 429
 					? { tone: "error", text: passwordErrorText(error, "") }
 					: {
 							tone: "info",
-							text: `If ${address} has a login, a link to set a new password is on its way. It works for one hour.`,
+							text: `If ${address} has an account, a link to set a new password is on its way. It works for one hour.`,
 						},
 			);
 			return;
@@ -97,7 +97,7 @@ export const EmailPasswordForm = ({
 				setBusy(false);
 				setNotice({
 					tone: "error",
-					text: passwordErrorText(error, "Couldn't create your login. Try again."),
+					text: passwordErrorText(error, "Couldn't create your account. Try again."),
 				});
 				return;
 			}
@@ -138,7 +138,7 @@ export const EmailPasswordForm = ({
 
 	const submitLabel = {
 		signIn: busy ? "Signing in…" : "Sign in",
-		signUp: busy ? "Creating your login…" : "Create login",
+		signUp: busy ? "Creating your account…" : "Create account",
 		forgot: busy ? "Sending…" : "Email me a link",
 	}[mode];
 
@@ -148,7 +148,7 @@ export const EmailPasswordForm = ({
 			onSubmit={submit}
 			aria-label={
 				mode === "signUp"
-					? "Create a login"
+					? "Create an account"
 					: mode === "forgot"
 						? "Set a new password"
 						: "Sign in with email"
@@ -219,7 +219,7 @@ export const EmailPasswordForm = ({
 				{mode === "signIn" ? (
 					<>
 						<Button size="small" onClick={() => switchTo("signUp")}>
-							Create a login
+							Create an account
 						</Button>
 						<Button size="small" onClick={() => switchTo("forgot")}>
 							Forgot password?

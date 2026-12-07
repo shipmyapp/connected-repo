@@ -54,7 +54,7 @@ test.describe("Authentication", () => {
 const API = process.env.VITE_API_URL ?? "http://localhost:3001";
 
 test.describe("Email and password", () => {
-	test("a new login signs in, and a reset ends every session", async ({ page, browser }) => {
+	test("a new account signs in, and a reset ends every session", async ({ page, browser }) => {
 		const email = `pw-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 		const password = "a-long-enough-password";
 		const newPassword = "another-long-password";
@@ -65,13 +65,13 @@ test.describe("Email and password", () => {
 			await target.getByRole("button", { name: "Sign in", exact: true }).click();
 		};
 
-		// Create the login: in at once.
+		// Create the account: in at once.
 		await page.goto("/auth/login");
-		await page.getByRole("button", { name: "Create a login" }).click();
+		await page.getByRole("button", { name: "Create an account" }).click();
 		await page.getByLabel(/^Your name/).fill("Pat Doe");
 		await page.getByLabel(/^Email/).fill(email);
 		await page.getByLabel(/^Password/).fill(password);
-		await page.getByRole("button", { name: "Create login", exact: true }).click();
+		await page.getByRole("button", { name: "Create account", exact: true }).click();
 		await page.waitForURL(/\/(dashboard|journal-entries\/new)/);
 
 		// Another browser: a wrong password is refused, the right one lets in.
@@ -89,7 +89,7 @@ test.describe("Email and password", () => {
 		await third.getByRole("button", { name: "Forgot password?" }).click();
 		await third.getByLabel(/^Email/).fill(email);
 		await third.getByRole("button", { name: "Email me a link" }).click();
-		await expect(third.getByRole("status")).toContainText(`If ${email} has a login`);
+		await expect(third.getByRole("status")).toContainText(`If ${email} has an account`);
 
 		const outbox = await third.request.get(
 			`${API}/api/test/auth-emails?to=${encodeURIComponent(email)}&kind=reset`,

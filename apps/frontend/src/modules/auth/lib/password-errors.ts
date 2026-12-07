@@ -16,13 +16,13 @@ export const passwordErrorText = (error: AuthClientError, fallback: string): str
 			return "That email and password don't match. Try again, or set a new password.";
 		case "USER_ALREADY_EXISTS":
 		case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
-			return "There's already a login for this email. Sign in instead, or set a new password if you signed up with Google or Apple.";
+			return "There's already an account for this email. Sign in instead, or set a new password if you signed up with Google or Apple.";
 		case "PASSWORD_TOO_SHORT":
 			return `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
 		case "PASSWORD_TOO_LONG":
 			return "That password is too long.";
 		case "INVALID_EMAIL":
-			return "That doesn't look like an email address.";
+			return "Enter an email like name@example.com.";
 		case "INVALID_TOKEN":
 			return "This link has expired or was already used. Ask for a new one from the sign-in page.";
 		default:

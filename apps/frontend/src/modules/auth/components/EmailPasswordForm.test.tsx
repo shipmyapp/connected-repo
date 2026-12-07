@@ -84,14 +84,14 @@ describe("EmailPasswordForm", () => {
 		expect(replace).not.toHaveBeenCalled();
 	});
 
-	it("a new login waits for its confirmation where one is asked", async () => {
+	it("a new account waits for its confirmation where one is asked", async () => {
 		client.signUpEmail.mockResolvedValueOnce({ data: { token: null }, error: null });
 		renderForm();
-		fireEvent.click(screen.getByRole("button", { name: "Create a login" }));
+		fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
 		fill(/^Your name/, "Pat Doe");
 		fill(/^Email/, "pat@example.com");
 		fill(/^Password/, "a-long-password");
-		fireEvent.click(screen.getByRole("button", { name: "Create login" }));
+		fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 		expect(await screen.findByRole("status")).toHaveProperty(
 			"textContent",
 			expect.stringContaining("Check pat@example.com for a link"),
@@ -112,7 +112,7 @@ describe("EmailPasswordForm", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Email me a link" }));
 		expect(await screen.findByRole("status")).toHaveProperty(
 			"textContent",
-			"If nobody@example.com has a login, a link to set a new password is on its way. It works for one hour.",
+			"If nobody@example.com has an account, a link to set a new password is on its way. It works for one hour.",
 		);
 		expect(client.requestPasswordReset).toHaveBeenCalledWith({
 			email: "nobody@example.com",

@@ -13,6 +13,7 @@ import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { useBackCloses } from "@connected-repo/ui-mui/utils/use_back_closes";
 import { env } from "@frontend/configs/env.config";
 import { captureSentryException } from "@frontend/instrumentation";
+import { authCopy } from "@frontend/modules/auth/auth.copy";
 import { passwordErrorText } from "@frontend/modules/auth/lib/password-errors";
 import { authClient } from "@frontend/utils/auth.client";
 import { type FormEvent, useState } from "react";
@@ -62,9 +63,7 @@ export function ReauthDialog({
 				level: "warning",
 				tags: { area: "auth", step: "reauth_social_start" },
 			});
-			setProblem(
-				`${provider === "google" ? "Google" : "Apple"} sign-in didn't start. Try again in a moment.`,
-			);
+			setProblem(provider === "google" ? authCopy.googleDidNotStart : authCopy.appleDidNotStart);
 			setBusy(false);
 		}
 	};
@@ -119,7 +118,7 @@ export function ReauthDialog({
 							fullWidth
 						/>
 						<Button type="submit" variant="contained" disabled={busy}>
-							{busy ? "Checking…" : "Confirm"}
+							{busy ? "Signing in…" : "Sign in again"}
 						</Button>
 					</Box>
 				)}

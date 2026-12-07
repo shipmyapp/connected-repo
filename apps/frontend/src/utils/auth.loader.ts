@@ -1,3 +1,4 @@
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import { isLegalConfigured } from "@frontend/components/LegalLinks";
 import { setSentryUser } from "@frontend/instrumentation";
 import {
@@ -167,25 +168,18 @@ export async function authLoader({ request }: LoaderFunctionArgs) {
 		try {
 			const detectedTimezone = detectUserTimezone();
 			if (detectedTimezone && detectedTimezone !== session.user.timezone) {
-				toast.info(`Timezone change detected. Updating timezone to match your current location.`, {
-					position: "top-center",
-					autoClose: 1000,
-				});
-
-				await authClient.updateUser({ timezone: detectedTimezone });
-
-				// Update the session user object with the new timezone
+				const { error: zoneError } = await authClient.updateUser({ timezone: detectedTimezone });
+				if (zoneError) throw zoneError;
 				session.user.timezone = detectedTimezone;
-
-				// Show toast notification
-				toast.success(`Your timezone has been updated to match your current location`, {
+				// One toast, past tense (docs/design/voice.md).
+				toast.success(`Time zone changed to ${detectedTimezone}`, {
 					position: "top-center",
 					autoClose: 3000,
 				});
 			}
 		} catch (timezoneError) {
 			console.error(timezoneError);
-			toast.error("Timezone detection/update failed.");
+			toast.error(describeError(timezoneError));
 		}
 
 		// Self-heal for stale better-auth cookieCache (`auth.config.ts`

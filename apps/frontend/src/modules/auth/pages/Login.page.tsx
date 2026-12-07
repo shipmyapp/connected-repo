@@ -15,6 +15,7 @@ import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { env, isTest } from "@frontend/configs/env.config";
 import { captureSentryException, captureSentryMessage } from "@frontend/instrumentation";
 import { getDeviceEnv } from "@frontend/lib/device/device-env";
+import { authCopy } from "@frontend/modules/auth/auth.copy";
 import { EmailPasswordForm } from "@frontend/modules/auth/components/EmailPasswordForm";
 import { oauthResumeQuery, rememberOAuth } from "@frontend/modules/auth/lib/pending-oauth";
 import { signInTarget } from "@frontend/modules/auth/lib/sign-in-target";
@@ -153,7 +154,7 @@ export const LoginPage = () => {
 				level: "warning",
 				tags: { area: "auth", step: "google_sign_in_start" },
 			});
-			setSignInError("Google sign-in isn't available right now. Try again in a minute.");
+			setSignInError(authCopy.googleDidNotStart);
 			setIsLoading(false);
 		}
 	};
@@ -165,9 +166,11 @@ export const LoginPage = () => {
 				display: "flex",
 				alignItems: "center",
 				justifyContent: "center",
-				background: isTenant
-					? brand.themeColor
-					: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+				// A team's own colour, else the theme's two brand colours.
+				background: (theme) =>
+					isTenant
+						? brand.themeColor
+						: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
 				px: { xs: 2, sm: 3 },
 				py: { xs: 3, sm: 4 },
 			}}
@@ -181,12 +184,8 @@ export const LoginPage = () => {
 							borderRadius: 3,
 							border: "1px solid",
 							borderColor: "divider",
-							boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+							boxShadow: 4,
 							bgcolor: "background.paper",
-							transition: "all 0.3s ease-in-out",
-							"&:hover": {
-								boxShadow: "0 12px 48px rgba(0,0,0,0.15)",
-							},
 						}}
 					>
 						<Stack spacing={4} alignItems="center">
@@ -273,15 +272,7 @@ export const LoginPage = () => {
 											borderRadius: 2,
 										}}
 									>
-										{error === "oauth_failed"
-											? "Authentication failed. Please try again."
-											: error === "state_mismatch"
-												? "Session expired. Please try signing in again."
-												: error === "callback_error"
-													? "OAuth callback error. Please try again."
-													: error === "verify_failed"
-														? "That confirmation link has expired or was already used. Sign in to get a new one."
-														: `An error occurred: ${decodeURIComponent(error)}`}
+										{authCopy.signInError(error)}
 									</Alert>
 								</Fade>
 							)}
@@ -316,12 +307,15 @@ export const LoginPage = () => {
 										border: "1px solid",
 										borderColor: "divider",
 										cursor: "pointer",
-										transition: "all 0.2s ease-in-out",
+										transition: (theme) =>
+											theme.transitions.create(["transform", "box-shadow"], {
+												duration: theme.transitions.duration.shorter,
+											}),
 										"&:hover": {
 											bgcolor: "action.selected",
 											borderColor: "primary.main",
 											transform: "translateY(-2px)",
-											boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
+											boxShadow: 1,
 										},
 										"&:active": {
 											transform: "translateY(0)",
@@ -361,18 +355,21 @@ export const LoginPage = () => {
 										color: "text.primary",
 										bgcolor: "background.paper",
 										minHeight: { xs: 56, sm: 52 },
-										transition: "all 0.25s ease-in-out",
-										boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+										transition: (theme) =>
+											theme.transitions.create(["transform", "box-shadow"], {
+												duration: theme.transitions.duration.short,
+											}),
+										boxShadow: 1,
 										"&:hover": {
 											borderWidth: 2,
 											borderColor: "primary.main",
 											bgcolor: "primary.light",
 											transform: "translateY(-2px)",
-											boxShadow: "0 4px 16px rgba(102, 126, 234, 0.2)",
+											boxShadow: 2,
 										},
 										"&:active": {
 											transform: "translateY(0)",
-											boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+											boxShadow: 1,
 										},
 										"&.Mui-disabled": {
 											borderColor: "action.disabledBackground",

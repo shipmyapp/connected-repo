@@ -7,7 +7,7 @@ describe("password sign-in errors in plain words", () => {
 			/^That email and password don't match/,
 		);
 		expect(passwordErrorText({ code: "USER_ALREADY_EXISTS" }, "x")).toMatch(
-			/^There's already a login for this email/,
+			/^There's already an account for this email/,
 		);
 		expect(passwordErrorText({ code: "PASSWORD_TOO_SHORT" }, "x")).toBe(
 			"Use at least 8 characters.",
