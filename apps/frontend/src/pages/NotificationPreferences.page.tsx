@@ -46,14 +46,13 @@ export default function NotificationPreferencesPage() {
 						Notifications
 					</Typography>
 					<Typography variant="body2" color="text.secondary">
-						What reaches you, and how. These choices are yours, in every team and on every device;
-						push also needs to be on for the device (on your profile).
+						Set once for your account, in every team and on every device.
 					</Typography>
 				</Box>
 
 				{!prefs.isOnline && (
 					<Alert severity="info" data-testid="notification-prefs-offline">
-						You're offline. Your choices can be seen and changed once you're back online.
+						You're offline. Change these once you're back online.
 					</Alert>
 				)}
 				{prefs.isError && (

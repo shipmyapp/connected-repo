@@ -39,7 +39,7 @@ export function DevicesPushList({ isOnline }: { isOnline: boolean }) {
 				</Box>
 			))}
 			<Typography variant="caption" color="text.secondary">
-				Push is turned on or off on each device itself.
+				Each device turns its own push on or off.
 			</Typography>
 		</Stack>
 	);

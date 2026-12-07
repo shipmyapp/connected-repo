@@ -23,7 +23,7 @@ export function NotificationChoicesRows() {
 	const emailNote = !prefs.isOnline
 		? "You're offline. Reconnect to change it."
 		: view && !view.canEmail
-			? "No confirmed email address on your account."
+			? "Your account has no confirmed email address."
 			: "To your sign-in address, for every kind you choose.";
 	return (
 		<>
@@ -38,7 +38,7 @@ export function NotificationChoicesRows() {
 				</Box>
 				<Switch
 					checked={emailSwitchOn(view)}
-					disabled={!view || !view.canEmail || !prefs.isOnline || prefs.isSaving}
+					disabled={!view?.canEmail || !prefs.isOnline || prefs.isSaving}
 					onChange={(event) => {
 						if (view) prefs.save(withAllEmail(view.preferences, event.target.checked));
 					}}
@@ -54,7 +54,7 @@ export function NotificationChoicesRows() {
 				sx={{ justifyContent: "space-between", minHeight: 48, px: 0, fontWeight: 500 }}
 				data-testid="notification-choices-link"
 			>
-				Choose what reaches you, and how
+				Choose what reaches you
 			</Button>
 		</>
 	);

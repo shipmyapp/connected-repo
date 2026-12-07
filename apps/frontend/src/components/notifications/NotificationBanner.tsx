@@ -53,7 +53,7 @@ export const NotificationBanner = () => {
 			toast.success("Notifications enabled");
 			setVisible(false);
 		} else if (result === "denied") {
-			toast.info("Enable notifications in your browser settings to receive push alerts.");
+			toast.info("Your browser blocks notifications here. Allow them in its site settings.");
 			setVisible(false);
 		}
 	};
@@ -64,7 +64,7 @@ export const NotificationBanner = () => {
 			await pwa.install();
 		} catch (error) {
 			console.error("[NotificationBanner] install failed", error);
-			toast.error("Couldn't open install prompt.");
+			toast.error("Couldn't open the install steps. Try again.");
 		}
 	};
 
@@ -88,14 +88,14 @@ export const NotificationBanner = () => {
 						size="small"
 						disabled={pending}
 					>
-						{needsInstallFirst ? "Install app" : pending ? "Requesting…" : "Enable notifications"}
+						{needsInstallFirst ? "Install app" : pending ? "Turning on…" : "Turn on notifications"}
 					</Button>
 				</Stack>
 			}
 		>
 			{needsInstallFirst
-				? `Add ${brand.appName} to your home screen to receive your journal reminders — iOS Safari doesn't deliver push from a browser tab.`
-				: "Get a nudge to log your journal — turn on notifications and pick a time from your Profile."}
+				? `Install ${brand.appName} to get your reminders on this iPhone.`
+				: "Get your reminders and teammates' entries as notifications on this device."}
 		</Alert>
 	);
 };

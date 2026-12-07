@@ -24,7 +24,7 @@ export const usePushToggle = () => {
 	const toggle = async (nextOn: boolean) => {
 		// Asking for permission while offline can leave the browser undecided with no register to follow.
 		if (nextOn && typeof navigator !== "undefined" && !navigator.onLine) {
-			toast.info("You're offline. Reconnect to change push settings.");
+			toast.info("You're offline. Turn push on once you're back online.");
 			return;
 		}
 		setPending(nextOn ? "on" : "off");
@@ -34,12 +34,14 @@ export const usePushToggle = () => {
 				setTurned(result === "granted");
 				if (result === "granted") toast.success("Push notifications enabled");
 				else if (result === "denied")
-					toast.info("Push is blocked by the browser. Enable it in site settings, then try again.");
-				else toast.info("Push is not supported in this browser.");
+					toast.info(
+						"Your browser blocks notifications here. Allow them in its site settings, then try again.",
+					);
+				else toast.info("This browser doesn't support notifications.");
 			} else {
 				await revokePushForUser({ stickyOptOut: true });
 				setTurned(false);
-				toast.success("Push notifications disabled on this device");
+				toast.success("Push turned off on this device");
 			}
 		} finally {
 			setPending(null);

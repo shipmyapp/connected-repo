@@ -60,7 +60,7 @@ export function GetNotified({ why }: { why: string }) {
 		if (way === "push") {
 			if (push.needsInstallFirst) {
 				void useAsksStore.getState().record("push", "pending_install");
-				await pwa.install().catch(() => toast.error("Couldn't open the install prompt."));
+				await pwa.install().catch(() => toast.error("Couldn't open the install steps. Try again."));
 				return;
 			}
 			await push.toggle(true);
@@ -69,7 +69,7 @@ export function GetNotified({ why }: { why: string }) {
 		}
 		if (!prefs.view) return;
 		prefs.save(withAllEmail(prefs.view.preferences, true));
-		toast.success("Email is on. Change it any time on your profile.");
+		toast.success("Email turned on");
 		setIsDismissed(true);
 	};
 	const notNow = () => {

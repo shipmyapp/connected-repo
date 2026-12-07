@@ -72,7 +72,7 @@ export const switchState = (
 ): SwitchState => {
 	const checked = isChannelOn(view.preferences, kind, channel);
 	if (channel === "email" && !view.canEmail) {
-		return { checked: false, disabled: true, note: "No confirmed email address on your account." };
+		return { checked: false, disabled: true, note: "Your account has no confirmed email address." };
 	}
 	const note =
 		channel === "push" && checked && !context.hasPushDevice

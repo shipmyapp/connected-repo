@@ -1,3 +1,4 @@
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import type {
 	NotificationPreferences,
 	NotificationPreferencesView,
@@ -32,7 +33,7 @@ export const useNotificationPreferences = () => {
 			},
 			onError: (error, _input, context) => {
 				if (context?.before) queryClient.setQueryData(queryKey, context.before);
-				toast.error(error.message || "Couldn't save your notification choices.");
+				toast.error(describeError(error));
 			},
 			onSuccess: (view) => queryClient.setQueryData(queryKey, view),
 		}),

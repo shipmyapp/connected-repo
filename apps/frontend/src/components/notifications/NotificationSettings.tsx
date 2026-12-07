@@ -4,12 +4,14 @@ import { Switch } from "@connected-repo/ui-mui/form/Switch";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Card } from "@connected-repo/ui-mui/layout/Card";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import { DevicesPushList } from "@frontend/components/notifications/DevicesPushList";
 import { NotificationChoicesRows } from "@frontend/components/notifications/NotificationChoicesRows";
 import { usePwaInstallCtx } from "@frontend/components/notifications/PwaInstallHost";
-import { usePushToggle } from "@frontend/hooks/use-push-toggle";
 import { useOnlineStatus } from "@frontend/hooks/useOnlineStatus";
 import { getDeviceEnv } from "@frontend/lib/device/device-env";
+import type { PushStanding } from "@frontend/lib/notifications/notification_prefs";
+import { usePushStanding } from "@frontend/lib/notifications/use-push-standing";
 import { orpc } from "@frontend/utils/orpc.tanstack.client";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
@@ -21,16 +23,20 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useState } from "react";
 import { toast } from "react-toastify";
 
-const permissionLabel = () => {
-	if (typeof Notification === "undefined") return "unsupported";
-	return Notification.permission;
+/** One line under the switch: how push stands on this device, as the person can act on it. */
+const STANDING_LINE: Record<PushStanding, string> = {
+	on: "Notifications reach this device.",
+	off: "Turn it on to get notifications here.",
+	blocked: "Your browser blocks notifications here. Allow them in its site settings.",
+	install_first: "On iPhone, push works in the installed app. Install it, then turn push on there.",
+	unsupported: "This browser doesn't support notifications.",
 };
 
 export const NotificationSettings = () => {
 	const queryClient = useQueryClient();
 	const pwa = usePwaInstallCtx();
 	const device = getDeviceEnv();
-	const push = usePushToggle();
+	const push = usePushStanding();
 	const needsInstallFirst = push.needsInstallFirst;
 	const pushOn = push.isOn;
 	const pushPending = push.pending !== null;
@@ -55,7 +61,7 @@ export const NotificationSettings = () => {
 				toast.success("Reminder times saved");
 			},
 			onError: (err) => {
-				toast.error(err.message || "Failed to save reminder times");
+				toast.error(describeError(err));
 			},
 		}),
 	);
@@ -105,20 +111,17 @@ export const NotificationSettings = () => {
 						Notifications
 					</Typography>
 					<Typography variant="body2" color="text.secondary">
-						Push is set on each device; what reaches you, and by email, is set once for your
-						account.
+						Push is set on each device. What reaches you is set once for your account.
 					</Typography>
 				</Box>
 
 				<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 1 }}>
 					<Box>
 						<Typography variant="body1" sx={{ fontWeight: 600 }}>
-							Push notifications on this device
+							Push on this device
 						</Typography>
 						<Typography variant="caption" color="text.secondary">
-							{needsInstallFirst
-								? "iOS Safari needs the app installed to home screen to receive push. Install below, then re-open Settings."
-								: `Browser permission: ${permissionLabel()}`}
+							{STANDING_LINE[push.standing]}
 						</Typography>
 					</Box>
 					{needsInstallFirst ? (
@@ -143,7 +146,7 @@ export const NotificationSettings = () => {
 					<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 1 }}>
 						<Box>
 							<Typography variant="body2" color="text.secondary">
-								Add the app to your home screen for a native-app feel with its own window and icon.
+								Install the app for its own window and icon.
 							</Typography>
 						</Box>
 						<Button
@@ -152,7 +155,7 @@ export const NotificationSettings = () => {
 							startIcon={<InstallMobileIcon />}
 							onClick={() => void pwa.install()}
 						>
-							Install
+							Install app
 						</Button>
 					</Stack>
 				)}
@@ -165,11 +168,10 @@ export const NotificationSettings = () => {
 
 				<Box>
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
-						Daily journal reminders
+						Daily reminders
 					</Typography>
 					<Typography variant="caption" color="text.secondary">
-						Times are in your local timezone (
-						{Intl.DateTimeFormat().resolvedOptions().timeZone ?? "local"}).
+						In your time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone ?? "local"}).
 					</Typography>
 				</Box>
 
