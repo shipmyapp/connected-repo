@@ -67,7 +67,7 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | `underLock` helper without the tracing. | Kosh 58124e8 | Five crons with about 20 lines each. A refactor with no behaviour change; not worth the churn now. |
 | Email + password sign-in in production. | Kosh 0532177 | ADR-020/047: OAuth-only is the safer template default. An opt-in would also need password re-auth for sensitive procedures and per-address limits. |
 | Account deletion cancelled by signing in. | Kosh fed1ff6 | ADR-046 keeps an explicit `cancelDeletion`, which is clearer and safer. |
-| Novu bridge sync, fingerprint sync, `npx novu sync`. | Kosh 27a82b3, b8d1ae1; MPI 66eb0ef4, f817332a | Superseded by ADR-044: plain-object workflows, newer wins at boot. |
+| Novu bridge sync, fingerprint sync, `npx novu sync`. | Kosh 27a82b3, b8d1ae1; MPI 66eb0ef4, f817332a | Ported (owner, 2026-12-07): ADR-059 supersedes ADR-044. `/api/novu`, `novu/sync_state.ts`, `novu:sync`. |
 | Phone / email OTP. | MPI 401f55ab; Kosh ed0c706 | ADR-020 removed phone-code sign-in on purpose. |
 | GA4 through the Google tag gateway; dead and rage clicks to GA4 and Sentry breadcrumbs; action events. | MPI d961870a, 8b67c38a, 235a29c5, 4e14e08e, 50ad4881, c68e0329, 5fce5ba1 | An analytics vendor is a per-product and legal choice (consent, privacy text). Take MPI's `lib/analytics` whole if a fork adopts GA4. |
 | Pino lines to Sentry Logs; business metrics. | MPI cc1efe8f | The template sends logs as breadcrumbs by choice (Sentry runbook); the metrics are MPI's counters. |
@@ -98,7 +98,7 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 
 | What | From | Why |
 |---|---|---|
-| Notification preferences per kind and channel (`users.notification_prefs`, channel choice in `queueNotification`, a settings page). | Kosh 8bd8be2 | Every app needs it, but it needs a decision first: per-step `skip` in Novu dashboard-format workflows (unverified) or Novu's own subscriber preferences. It also needs a migration, export and privacy text. |
+| Notification preferences per kind and channel (`users.notification_prefs`, channel choice in `queueNotification`, a settings page). | Kosh 8bd8be2 | Ported (owner, 2026-12-07) with the bridge: per-step `skip` from the channel switches `notify()` puts in the payload (ADR-059). |
 | Console view of installs per person. | MPI ef003283, 8eb2a7e1 | The data is in `devices`; a super-admin read and a Users column are needed. |
 | Link previews (static `og:`/`twitter:` tags, absolute `og:image` through `sub_filter`). | MPI 2334b822 | Low value. It needs a team-host-aware image. |
 | iOS standalone sign-in note. | MPI 26fa78c1 (part b) | The auth stream adds it to the sign-in page. |

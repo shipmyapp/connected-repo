@@ -33,7 +33,7 @@ The palette has light and dark sets with the same roles. A team host re-colours 
 
 **Dark mode** is not an inverted afterthought: check every screen in both. Tints use `alpha(theme.palette.<role>.main, n)` inside an `sx` callback, never a hand-mixed `rgba(...)`.
 
-**Outside the theme.** A few places cannot read it: `apps/frontend/index.html` (the boot splash and `theme-color`), the PWA manifest in `vite.config.ts`, `DEFAULT_APP_BRAND` in `packages/zod-schemas/src/tenant.utils.ts`, a canvas drawn in a worker, the email layout in `apps/backend/src/novu/layouts/`. They repeat a theme colour by hand; a palette change updates them in the same commit. A third party's logo (`GoogleIcon`) keeps its own colours.
+**Outside the theme.** A few places cannot read it: `apps/frontend/index.html` (the boot splash and `theme-color`), the PWA manifest in `vite.config.ts`, `DEFAULT_APP_BRAND` in `packages/zod-schemas/src/tenant.utils.ts`, a canvas drawn in a worker, the email layout in `apps/backend/src/novu/lib/layout.ts`. They repeat a theme colour by hand; a palette change updates them in the same commit. A third party's logo (`GoogleIcon`) keeps its own colours.
 
 ## 3. Type
 

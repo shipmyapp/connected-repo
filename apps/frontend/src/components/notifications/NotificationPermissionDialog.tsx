@@ -62,17 +62,15 @@ export const NotificationPermissionDialog = ({
 				const confirmation = `Daily reminder set for ${hhmm}.`;
 				if (!(await offerInstallAfterGrant("push", confirmation))) toast.success(confirmation);
 			} else if (result === "denied") {
-				toast.info(
-					`Reminder saved for ${hhmm} — enable notifications in your browser to receive push alerts.`,
-				);
+				toast.info(`Reminder set for ${hhmm}. Allow notifications in your browser to get it.`);
 			}
 			onClose("set");
 		} catch (error) {
 			if (error instanceof OfflineWriteError) {
-				toast.error("You're offline — reminders couldn't be saved. Try again when back online.");
+				toast.error("Couldn't save the reminder offline. Try again once you're online.");
 			} else {
 				console.error("[NotificationPermissionDialog] Set reminder failed", error);
-				toast.error("Couldn't save reminder time — please try again from Profile.");
+				toast.error("Couldn't save the reminder. Try again from your profile.");
 			}
 		} finally {
 			setSubmitting(false);
@@ -90,7 +88,7 @@ export const NotificationPermissionDialog = ({
 			onClose("dismissed");
 		} catch (error) {
 			console.error("[NotificationPermissionDialog] Install failed", error);
-			toast.error("Couldn't open install prompt.");
+			toast.error("Couldn't open the install steps. Try again.");
 		}
 	};
 
@@ -110,9 +108,8 @@ export const NotificationPermissionDialog = ({
 							Add {brand.appName} to your home screen
 						</Typography>
 						<Typography variant="body2" color="text.secondary">
-							Daily journal reminders need iOS to install the app first — Safari can't deliver push
-							alerts from a browser tab. Once installed, we'll ask for notification permission and
-							set your reminder time.
+							Reminders reach your iPhone through the installed app. Install it, then pick a time
+							there.
 						</Typography>
 					</Stack>
 				</DialogContent>
@@ -133,11 +130,10 @@ export const NotificationPermissionDialog = ({
 			<DialogContent>
 				<Stack spacing={2} sx={{ pt: 1 }}>
 					<Typography variant="h6" fontWeight={600}>
-						Get daily journal reminders?
+						Get a daily reminder to write?
 					</Typography>
 					<Typography variant="body2" color="text.secondary">
-						Pick a time and we'll nudge you to log an entry each day. You can change or remove
-						reminders anytime from Profile.
+						Pick a time. You can change it on your profile.
 					</Typography>
 					<TimePicker
 						label="Reminder time"

@@ -100,6 +100,10 @@ const routerObjectWithNavbar: ReactRouterWithNavbar[] = [
 						lazy: lazyRoute(() => import("@frontend/pages/Profile.page")),
 					},
 					{
+						path: "profile/notifications",
+						lazy: lazyRoute(() => import("@frontend/pages/NotificationPreferences.page")),
+					},
+					{
 						path: "settings/sync",
 						lazy: lazyRoute(() => import("@frontend/pages/SettingsSync.page")),
 					},

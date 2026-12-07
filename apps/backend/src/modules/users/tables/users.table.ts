@@ -6,6 +6,7 @@ import { tbus } from "@backend/events/tbus";
 import { TeamMemberTable } from "@backend/modules/teams/tables/team_members.table";
 import { TeamAppTable } from "@backend/modules/teams/tables/teams_app.table";
 import type { Asks } from "@connected-repo/zod-schemas/device.zod";
+import type { NotificationPreferences } from "@connected-repo/zod-schemas/notifications/notifications";
 
 export class UserTable extends BaseTable {
 	readonly table = "users";
@@ -38,6 +39,9 @@ export class UserTable extends BaseTable {
 			// account so every device agrees. Rules: @connected-repo/zod-schemas/devices/asks.rules.
 			// raw-sql: a database-side column default
 			asks: t.json<Asks>().default(t.sql`'{}'::jsonb`),
+			// Which channels each kind of notification goes out on, per person (not per team): null
+			// or an absent kind means the defaults. Rules: @connected-repo/zod-schemas/notifications.
+			notificationPrefs: t.json<NotificationPreferences>().nullable(),
 			activeTeamAppId: t
 				.ulid()
 				.foreignKey("teams_app", "id", {

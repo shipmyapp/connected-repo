@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - `OTLP_TRACES_URL` (optional): an OTLP/HTTP traces URL to send spans to instead of Sentry.
 - A team's manifest (`buildTenantManifest`) carries `handle_links`, `launch_handler`, `display_override`, categories, lang (`APP_MANIFEST_COMMON`) and `related_applications` naming its own address.
+- `devices.list` (`list.devices.service.ts`): the person's devices, last seen first, with whether the app is installed and push is on there, and which is this one; `deviceListItemZod`.
+- `notify()` (`modules/notifications/services/notify.notifications.service.ts`): the fan-out and the reminder pick each person's channels and queue one `notification_dispatch` with the switches, or nothing; `notifications.preferences` / `setPreferences`; `users.notification_prefs` (migration 0019, in the export). The journal entry and reminder workflows gain an email step and skip the channels that are off; entry links open the team's own host.
 - `configs/compat.config.ts`: `COMPAT_SHIMS` (dated, checked by `compat.contract.test.ts`, reported to Sentry at start when overdue) and `MINIMUM_APP_BUILD`; the user-app handler answers an `x-app-build` older than the minimum with 426 `UPDATE_REQUIRED` and allows the header in CORS (root ADR-056).
 - `events/task_failures.ts`: every failed pg-tbus task is logged and sent to Sentry (tag `handler: <task>`) before its retry; the webhook's expected HTTP and SSRF refusals are not reported.
 - Better Auth's logged errors go to Sentry (`handler: better-auth`).
@@ -16,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Tracing is our own OpenTelemetry `NodeSDK` (`otel.sdk.ts`, root ADR-058): http, pg, ioredis and oRPC instrumentations, `utils/trace_sampler.utils.ts`, OTLP export to Sentry's endpoint for `SENTRY_DSN` (or `OTLP_TRACES_URL`) through `utils/scrub_span_exporter.utils.ts`; `utils/sentry_span_processor.utils.ts` stamps `sentry.release` and keeps trace-lifecycle profiling; `utils/sentry_trace_propagator.utils.ts` reads and writes `sentry-trace` beside `traceparent`. `Sentry.init` keeps errors and profiles and sends no span. Spans flush at graceful shutdown (`closeTracing`). OpenTelemetry 3 / 0.302, `@sentry/node` and `@sentry/profiling-node` 11.23.
+- Novu on the bridge (root ADR-059): workflows in `src/novu/workflows` are `@novu/framework` code (same ids and wording) served at `/api/novu` (`request_handlers/novu.handler.ts`, HMAC-checked); at start `novu/sync_on_start.ts` syncs the bridge once when the code's fingerprint differs from `novu_sync_state` (migration 0018) or Novu lacks a workflow, retried after 8 s, 30 s and 2 min. `novu:sync` added; `novu:pull` writes `.novu-pull/<id>.json`; `novu:status`, `novu:check` and `ensureNovuWorkflows` removed; the build is `tsc && tsc-alias` again.
 - `WEBAPP_URL`, `VITE_API_URL`, `S3_ENDPOINT` and `REDIS_URL` errors say what a valid value looks like and, for the URLs, what was given.
 - Raw SQL carries `// raw-sql: <why>` (root ADR-057); the new-entry fan-out reads its recipients through Orchid.
 - Request-context stamps (`team_id`, `created_by_team_member_id`) are runtime defaults (`stampedOnInsert`), never `setOnCreate`.

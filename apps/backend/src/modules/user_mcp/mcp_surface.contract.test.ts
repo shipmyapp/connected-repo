@@ -40,6 +40,9 @@ const NOT_FOR_CONNECTED_APPS: Record<string, string> = {
 	"notifications.revokeDevice": "A device's push address.",
 	"notifications.inboxCredentials": "The app's in-app inbox.",
 	"notifications.testSendPush": "A development aid for a device.",
+	"notifications.preferences": "How the person is reached is theirs to set, in the app (ADR-059).",
+	"notifications.setPreferences":
+		"How the person is reached is theirs to set, in the app (ADR-059).",
 	"prompts.pullBundles": "The offline sync path (ADR-F03).",
 	"teams.pullBundles": "The offline sync path (ADR-F03).",
 	"teams.pullMembersDelta": "The offline sync path (ADR-F03).",

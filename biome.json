@@ -26,9 +26,7 @@
 			"!**/dist",
 			"!**/.turbo",
 			"!**/coverage",
-			"!apps/backend/openapi_pretty.json",
-			"!apps/backend/src/novu/workflows/**",
-			"!apps/backend/src/novu/layouts/**"
+			"!apps/backend/openapi_pretty.json"
 		],
 		"indentStyle": "tab",
 		"lineWidth": 100

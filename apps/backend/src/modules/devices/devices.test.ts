@@ -376,3 +376,53 @@ describe("notifications.registerDevice / revokeDevice, as adapters", () => {
 		).toEqual(["switched_off"]);
 	});
 });
+
+describe("devices.list", () => {
+	it("lists the person's devices, last seen first, with push and this device marked", async () => {
+		const ctx = await createUserAndLogin();
+		const here = newKey();
+		const now = Date.now();
+		const device = (deviceKey: string, lastSeenAt: number, fcmToken: string | null) =>
+			db.devices.create({
+				id: ulid(),
+				userId: ctx.user.id,
+				deviceKey,
+				platform: "android",
+				browser: "Chrome",
+				os: "Android",
+				fcmToken,
+				firstSeenAt: lastSeenAt,
+				lastSeenAt,
+			});
+		await device(here, now - DAY, null);
+		await device(newKey(), now, `fcm-${ulid()}`);
+		// A row copied from push_devices is listed only while push is on there.
+		await device(`legacy-${ulid()}`, now - 2 * DAY, null);
+
+		const client = createRouterClient(devicesRouter, {
+			context: { ...ctx, reqHeaders: headersFor(ctx.reqHeaders, here) },
+		});
+		const listed = await client.list();
+		expect(listed.map((d) => [d.isThisDevice, d.pushHere])).toEqual([
+			[false, true],
+			[true, false],
+		]);
+		expect(listed[0]).toMatchObject({ platform: "android", browser: "Chrome", os: "Android" });
+	});
+
+	it("lists nobody else's devices", async () => {
+		const other = await createUserAndLogin();
+		const now = Date.now();
+		await db.devices.create({
+			id: ulid(),
+			userId: other.user.id,
+			deviceKey: newKey(),
+			platform: "desktop",
+			firstSeenAt: now,
+			lastSeenAt: now,
+		});
+		const mine = await createUserAndLogin();
+		const client = createRouterClient(devicesRouter, { context: mine });
+		expect(await client.list()).toEqual([]);
+	});
+});

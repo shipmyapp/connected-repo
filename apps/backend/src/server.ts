@@ -16,7 +16,7 @@ import { startReconcileFcmTokensCron } from "@backend/cron_jobs/reconcile_fcm_to
 import { startReminderDispatchCron } from "@backend/cron_jobs/reminder_dispatch.cron";
 import { startSilentSyncDispatchCron } from "@backend/cron_jobs/silent_sync_dispatch.cron";
 import { startEventBus } from "@backend/events/events.utils";
-import { ensureNovuWorkflowsInBackground } from "@backend/novu/ensure_workflows";
+import { syncNovuWorkflowsInBackground } from "@backend/novu/sync_on_start";
 import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
 import { reportOverdueShims } from "@backend/utils/compat.utils";
 import { handleServerClose } from "@backend/utils/graceful_shutdown.utils";
@@ -83,9 +83,10 @@ try {
 	if (env.NOVU_SECRET_KEY) {
 		startReminderDispatchCron();
 		startReconcileFcmTokensCron();
-		// Bring Novu's workflows and layouts in line with src/novu (newer side
-		// wins; ensure_workflows.ts). Background: never blocks the listen.
-		if (!process.argv.includes("--smoke-test")) ensureNovuWorkflowsInBackground();
+		// Ask Novu to read the workflows from the bridge when their code changed
+		// since the last sync (novu/sync_on_start.ts, root ADR-059). Background:
+		// never blocks the listen; Novu calls the bridge back once it is up.
+		if (!process.argv.includes("--smoke-test")) syncNovuWorkflowsInBackground();
 	} else {
 		logger.info("Novu not configured; reminder/reconcile crons skipped");
 	}

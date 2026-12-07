@@ -15,6 +15,9 @@ node_modules
 # Testing
 coverage
 
+# What `yarn novu:pull` read from a Novu environment (apps/backend)
+.novu-pull/
+
 # Turbo
 .turbo
 

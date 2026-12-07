@@ -61,7 +61,7 @@ export interface DeviceRow {
 	lastSeenAt: number;
 }
 
-/** Every device of one account, or of several (the console's summary). */
+/** Every device of one account, or of several (the console's summary). Also read by `listDevices`. */
 export const devicesOf = async (userIds: string[]): Promise<DeviceRow[]> =>
 	db.devices.where({ userId: { in: userIds } }).select("userId", ...DEVICE_COLUMNS);
 

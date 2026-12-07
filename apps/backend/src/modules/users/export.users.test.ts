@@ -72,6 +72,7 @@ describe("account.exportData", () => {
 
 		expect(result.format).toBe("account-export/1");
 		expect(result.account.id).toBe(a.user.id);
+		expect(result.account).toHaveProperty("notificationPrefs");
 		expect(result.journalEntries.map((e) => e.id)).toEqual([mine.id]);
 		expect(result.journalEntries.map((e) => e.id)).not.toContain(theirs.id);
 		expect(result.files.map((f) => f.fileName)).toEqual(["mine.png"]);

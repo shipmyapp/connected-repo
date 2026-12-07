@@ -1,12 +1,14 @@
 import { deviceKeyOf } from "@backend/modules/devices/device_cookie.devices.middleware";
 import { deviceStateFor } from "@backend/modules/devices/services/device_state.devices.service";
 import { recordDeviceInstallTry } from "@backend/modules/devices/services/install_tries.devices.service";
+import { listDevices } from "@backend/modules/devices/services/list.devices.service";
 import { pushOffDevice } from "@backend/modules/devices/services/push.devices.service";
 import { reportDevice } from "@backend/modules/devices/services/report.devices.service";
 import { rpcProtectedProcedure } from "@backend/procedures/protected.procedure";
 import {
 	deviceHereZod,
 	deviceInstallTryInputZod,
+	deviceListItemZod,
 	devicePushOffInputZod,
 	deviceReportInputZod,
 } from "@connected-repo/zod-schemas/device.zod";
@@ -66,4 +68,12 @@ const here = rpcProtectedProcedure
 		deviceStateFor(user.id, deviceKeyOf(reqHeaders)),
 	);
 
-export const devicesRouter = { report, recordInstallTry, pushOff, here };
+/** The person's devices, for the profile: which have the app and push on, and which is this one. */
+const list = rpcProtectedProcedure
+	.route({ method: "GET", tags: ["Devices"] })
+	.output(z.array(deviceListItemZod))
+	.handler(async ({ context: { user, reqHeaders } }) =>
+		listDevices(user.id, deviceKeyOf(reqHeaders)),
+	);
+
+export const devicesRouter = { report, recordInstallTry, pushOff, here, list };

@@ -107,6 +107,10 @@ const envSchema = z.object({
 	TENANT_ROOT_DOMAIN: optionalString,
 	NOVU_SECRET_KEY: optionalString,
 	NOVU_API_URL: optionalUrl,
+	// Where Novu reaches the workflow bridge (root ADR-059). Blank:
+	// <VITE_API_URL origin>/api/novu. Set it when Novu cannot reach that URL
+	// (a tunnel in local development).
+	NOVU_BRIDGE_URL: optionalUrl,
 	// Backend-native Sentry env names. Frontend keeps its own VITE_SENTRY_* keys.
 	SENTRY_DSN: optionalUrl,
 	SENTRY_ENVIRONMENT: optionalString,
