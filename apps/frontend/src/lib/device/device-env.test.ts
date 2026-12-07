@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appPlatformOf, installFormFactorOf } from "./device-env";
+import { appPlatformOf, installFormFactorOf, keepsOwnSignInOf } from "./device-env";
 
 const IPHONE =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -65,5 +65,30 @@ describe("which device the install sheet shows the app on", () => {
 		expect(installFormFactorOf({ ua: WINDOWS, maxTouchPoints: 10, shortSide: 1080 })).toBe(
 			"COMPUTER",
 		);
+	});
+});
+
+describe("the installed app that keeps its own sign-in (from MyPropInfo 26fa78c1)", () => {
+	const MAC_SAFARI = IPAD_AS_MAC;
+	const MAC_CHROME =
+		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+	const on = (userAgent: string, platform: string, maxTouchPoints: number) => ({
+		userAgent,
+		platform,
+		maxTouchPoints,
+	});
+
+	it("is the Home Screen app on an iPhone or iPad, and Safari's Dock app on a Mac", () => {
+		expect(keepsOwnSignInOf(on(IPHONE_APP, "iPhone", 5), true)).toBe(true);
+		expect(keepsOwnSignInOf(on(IPAD_AS_MAC, "MacIntel", 5), true)).toBe(true);
+		expect(keepsOwnSignInOf(on(MAC_SAFARI, "MacIntel", 0), true)).toBe(true);
+	});
+
+	it("is not a browser tab, a Chrome app on a Mac, or an app elsewhere", () => {
+		expect(keepsOwnSignInOf(on(IPHONE, "iPhone", 5), false)).toBe(false);
+		expect(keepsOwnSignInOf(on(MAC_SAFARI, "MacIntel", 0), false)).toBe(false);
+		expect(keepsOwnSignInOf(on(MAC_CHROME, "MacIntel", 0), true)).toBe(false);
+		expect(keepsOwnSignInOf(on(ANDROID_PHONE, "Linux armv8l", 5), true)).toBe(false);
+		expect(keepsOwnSignInOf(on(WINDOWS, "Win32", 0), true)).toBe(false);
 	});
 });
