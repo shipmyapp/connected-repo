@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - `configs/compat.config.ts`: `COMPAT_SHIMS` (dated, checked by `compat.contract.test.ts`, reported to Sentry at start when overdue) and `MINIMUM_APP_BUILD`; the user-app handler answers an `x-app-build` older than the minimum with 426 `UPDATE_REQUIRED` and allows the header in CORS (root ADR-056).
+- `events/task_failures.ts`: every failed pg-tbus task is logged and sent to Sentry (tag `handler: <task>`) before its retry; the webhook's expected HTTP and SSRF refusals are not reported.
+- Better Auth's logged errors go to Sentry (`handler: better-auth`).
+- `test:contract` (`vitest.contract.config.ts`) and `modules/user_mcp/mcp_surface.contract.test.ts` + snapshot.
+
+### Changed
+- `WEBAPP_URL`, `VITE_API_URL`, `S3_ENDPOINT` and `REDIS_URL` errors say what a valid value looks like and, for the URLs, what was given.
+- Raw SQL carries `// raw-sql: <why>` (root ADR-057); the new-entry fan-out reads its recipients through Orchid.
+- Request-context stamps (`team_id`, `created_by_team_member_id`) are runtime defaults (`stampedOnInsert`), never `setOnCreate`.
+
+### Fixed
+- The OAuth server's machine endpoints (`/api/auth/oauth2/token`, `introspect`, `revoke`, `register`) get no device cookie and drop one that arrives; the token exchange and refresh were refused with 403 `MISSING_OR_NULL_ORIGIN`. Tests run Better Auth's Origin check.
+- A Client ID Metadata Document may name `private_key_jwt` with a `jwks_uri` on its own origin (ChatGPT).
+- `errorParser`: oRPC's `ValidationError` is found by class (bad input is a 400); a handler's refusal keeps its code and data; a missing column or table is a 500; duplicate and bad-reference replies keep only `fieldErrors`.
+- An insert with neither id nor team on `journal_entries` or `files` swapped the two values (pqb 0.73).
 
 ## [2.0.0] - 2026-11-16
 

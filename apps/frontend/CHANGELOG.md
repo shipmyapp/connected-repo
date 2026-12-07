@@ -10,9 +10,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Every user-app request sends `x-app-build` (`APP_BUILT_AT`, the build's time); a 426 seen in the DataWorker reaches the page over a BroadcastChannel and stops the worker's sync and uploads until the reload.
 - `UpdateBanner` (a strip in its own row at the top; `--app-top-inset` moves the app bars, offline banner, progress bar and full-height layouts down), `UpdateRequiredScreen`, and `RecoveryActions` (Try again, Reset app) on the route error screen and the top-level error boundary.
 - `public/reset.html` + `reset.js` at `/reset`: unregisters the service workers and empties Cache Storage, keeping IndexedDB, OPFS, localStorage and cookies; served by nginx with `no-store`, never precached or served by the service worker.
+- Sign-out in one tab signs out every tab (BroadcastChannel `app-session`).
+- `index.html` paints a brandless background and a loading line before the app starts (system dark mode, reduced motion).
+- An upload that spends its last try is reported to Sentry with its step, HTTP status, part, type and size (never the file name).
 
 ### Changed
 - The update snackbar (`components/pwa/update_prompt.pwa.tsx`) is replaced by `UpdateBanner`; tapping the version label takes a version it finds at once.
+- zod runs jitless (`src/zod-jitless.ts`, first in the app, the service worker and both workers), so the CSP sees no eval probe.
+- Sentry is out of the first bundle: no router wrapper and no static import on the sign-in page (first-load JS 2.27 MB → 1.81 MB).
+- The top progress bar also shows during first reads and saves, with a 250 ms linger.
+- A dropped network ("Load failed", "Failed to fetch") is logged as a warning, not an error.
+- The bundle analyzer is opt-in (`yarn build:analyze`); `vite-plugin-pwa` is a dev dependency.
+
+### Fixed
+- The web client sent a placeholder `Authorization: Bearer token`, so no device cookie was issued on app calls.
+- The index route warned that it rendered nothing; Back after "Keep my account" returned to the deletion page.
+
+### Security
+- Source maps are built hidden only when they go to Sentry and deleted after upload; the image strips `*.map` and `.dev/`.
+- nginx resolves the backend and the Sentry ingest per request.
 
 ## [2.0.0] - 2026-11-16
 

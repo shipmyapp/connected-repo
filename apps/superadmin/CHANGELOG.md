@@ -17,3 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Vite 8, react-router 8.
+- zod runs jitless (`src/zod-jitless.ts`); nginx resolves the backend per request.
+
+### Security
+
+- No source maps are built or served.

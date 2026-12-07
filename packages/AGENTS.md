@@ -43,6 +43,8 @@ Material-UI components + RHF wrappers + the web pieces shared by every Vite app 
 3. Create tsconfig.json extending base
 4. Add to root workspaces
 5. A package that compiles against peer dependencies lists each of them in `devDependencies` too (same range), or a pruned Docker build of one app cannot build it.
+6. A package with tests defines both `test` and `test:run` (`vitest run`): CI runs `yarn test:run`, and turbo skips a package without that script, so its tests would never run.
+7. A source file's extension matches its folder's `types` pattern in `exports` (`.tsx` where the map says `.tsx`), or a clone without `dist/` cannot resolve its types.
 
 ```json
 {

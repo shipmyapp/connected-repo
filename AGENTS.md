@@ -39,8 +39,8 @@ Where the app runs and Sentry is reachable from the session (the Sentry MCP or A
 ---
 
 ## Layer 2: Active Task
-- **Objective**: none. The template was brought up to date with the generic work of its derived apps (release 2.0.0).
-- **Status**: Completed.
+- **Objective**: carry forward the generic work of MyPropInfo and Kosh since 2.0.0. Every change considered, with its verdict, is in `docs/derived-apps-review-2026-12.md`.
+- **Status**: Ported (branch `claude/upbeat-maxwell-rj3efq`). Deferred items are listed in that file.
 
 ## Layer 3: Decision Records
 
