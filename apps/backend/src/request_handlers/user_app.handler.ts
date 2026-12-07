@@ -1,3 +1,4 @@
+import { MINIMUM_APP_BUILD } from "@backend/configs/compat.config";
 import { isDev, isProd, isStaging } from "@backend/configs/env.config";
 import { isAllowedCredentialedOrigin } from "@backend/modules/teams/services/branding.teams.service";
 import { userAppRouter } from "@backend/routers/user_app/user_app.router";
@@ -6,8 +7,14 @@ import { APP_BODY_LIMIT_BYTES } from "@backend/utils/body_limit.utils";
 import { TRACE_HEADERS_ALLOW, TRACE_HEADERS_EXPOSE } from "@backend/utils/cors.utils";
 import { handleBoundaryError } from "@backend/utils/errorParser";
 import { logger } from "@backend/utils/logger.utils";
+import {
+	APP_BUILD_HEADER,
+	isBuildTooOld,
+	UPDATE_REQUIRED,
+} from "@connected-repo/zod-schemas/devices/app_build.rules";
 import { trace } from "@opentelemetry/api";
 import { LoggingHandlerPlugin } from "@orpc/experimental-pino";
+import { ORPCError } from "@orpc/server";
 import { BodyLimitPlugin, RPCHandler } from "@orpc/server/node";
 import {
 	CORSPlugin,
@@ -32,6 +39,7 @@ export const reactAppHandler = new RPCHandler(userAppRouter, {
 				"authorization",
 				"x-csrf-token",
 				"x-team-id",
+				APP_BUILD_HEADER,
 				...TRACE_HEADERS_ALLOW,
 			],
 			exposeHeaders: [...TRACE_HEADERS_EXPOSE],
@@ -61,6 +69,21 @@ export const reactAppHandler = new RPCHandler(userAppRouter, {
 			request.signal?.addEventListener("abort", () => {
 				span?.addEvent("aborted", { reason: String(request.signal?.reason) });
 			});
+
+			// A web build older than the server serves is told to update (426,
+			// root ADR-056); the app takes the new version (frontend
+			// lib/app-update). Only this handler gates: a request naming no build
+			// (the mobile apps, OpenAPI, /mcp, a build from before the header) is
+			// never refused. No Clear-Site-Data: "storage" would also delete the
+			// device's unsynced offline writes (IndexedDB, OPFS). Thrown outside
+			// the try: an expected answer, not an error to report.
+			const build = request.headers[APP_BUILD_HEADER];
+			if (isBuildTooOld(Array.isArray(build) ? build[0] : build, MINIMUM_APP_BUILD)) {
+				throw new ORPCError(UPDATE_REQUIRED, {
+					status: 426,
+					message: "This version of the app is out of date. Update to continue.",
+				});
+			}
 
 			try {
 				return await next();

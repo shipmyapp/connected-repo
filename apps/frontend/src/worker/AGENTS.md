@@ -37,7 +37,13 @@ Stateful. Owns the per-user Dexie DB and the sync engine.
   *generation*, and PUT-s to the CDN via presigned URLs directly in the
   DataWorker realm (no Comlink hop for the raw bytes). Retries with
   backoff `[1, 2, 4, 8, 16]s`, max 5 attempts, `MAX_CONCURRENT = 3`.
-  Runs alongside every sync cycle.
+  Runs alongside every sync cycle. Broadcasts `uploadsInFlight` on
+  `SYNC_ENGINE_STATE_CHANNEL` (the page takes no new version mid-upload).
+- **A refused build** (426 `UPDATE_REQUIRED`, root ADR-056): the ORPC
+  client announces it on `utils/update_required.channel.ts` for the page to
+  take the new version; `processQueue`, `drainLocalChanges` and the upload
+  worker then do nothing until the reload, and a refused upload keeps its
+  tries.
 - **Active-team cache** (`sync/active_team.ts`): pushed in from the main
   thread; used by the ORPC client's `x-team-id` header hook. No `x-team-id` =
   backend rejects with "Active team id mismatch."

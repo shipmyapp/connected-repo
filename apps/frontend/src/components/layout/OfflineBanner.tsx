@@ -1,5 +1,6 @@
 import { Typography } from "@connected-repo/ui-mui/data-display/Typography";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
+import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { useOnlineStatus } from "@frontend/hooks/useOnlineStatus";
 import CloudOffIcon from "@mui/icons-material/CloudOff";
 import { useNavigate } from "react-router";
@@ -29,7 +30,7 @@ export const OfflineBanner = () => {
 				color: "warning.contrastText",
 				cursor: "pointer",
 				position: "sticky",
-				top: 0,
+				top: TOP_INSET,
 				zIndex: (t) => t.zIndex.appBar + 1,
 			}}
 		>

@@ -1,5 +1,5 @@
 import { TopProgressBar } from "@frontend/components/layout/TopProgressBar";
-import { PwaUpdatePrompt } from "@frontend/components/pwa/update_prompt.pwa";
+import { UpdateBanner } from "@frontend/components/pwa/UpdateBanner";
 import { useServiceWorkerNavigation } from "@frontend/hooks/use-service-worker-navigation";
 import { Outlet } from "react-router";
 
@@ -9,9 +9,10 @@ export const RootLayout = () => {
 	useServiceWorkerNavigation();
 	return (
 		<>
+			{/* First in the flow: its own row above every page, which it pushes down. */}
+			<UpdateBanner />
 			<TopProgressBar />
 			<Outlet />
-			<PwaUpdatePrompt />
 		</>
 	);
 };

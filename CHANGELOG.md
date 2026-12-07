@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Every device runs a build the server still serves (ADR-056): the app looks for a new version every 30 minutes, on return and on reconnecting, and takes it on its own at the first moment nothing is in hand (no open form, typed field, team switch, sync push or upload), with a strip at the top that pushes the page down.
+- Each user-app request names its build (`x-app-build`); a build older than `MINIMUM_APP_BUILD` (`apps/backend/src/configs/compat.config.ts`) is answered 426 `UPDATE_REQUIRED` and takes the new version, or shows "Update needed". Requests naming no build (mobile apps, OpenAPI, `/mcp`) are never refused.
+- Dated compatibility shims (`COMPAT_SHIMS`) for anything an installed build still reads: a contract test fails, and Sentry is told at start, after a shim's last day.
+- Error screens offer Try again (takes the new version first) and Reset app; `/reset` clears the saved app (service workers and Cache Storage only) from outside the app, keeping the sign-in and unsynced offline changes.
+
 ## [2.0.0] - 2026-11-16
 
 ### Upgrading from 1.x

@@ -6,6 +6,7 @@ import {
 } from "../../utils/active_team_wiped.channel";
 import { orpcFetch } from "../../utils/orpc.client";
 import { chunk } from "../../utils/promise.utils";
+import { isUpdateRequired } from "../../utils/update_required.channel";
 import { initDb, wipeAllUserDatabases } from "../db/db.lifecycle";
 import { subscribe } from "../db/db.manager";
 import { filesDb } from "../db/files.db";
@@ -285,6 +286,9 @@ class SyncOrchestrator implements SyncOrchestratorApi {
 		}
 		if (!this.initialisedForUserId) return; // pre-login
 		if (!self.navigator?.onLine) return;
+		// The server refused this build (426): every call would be refused
+		// until the page reloads into the new version (root ADR-056).
+		if (isUpdateRequired()) return;
 
 		const teamId = getActiveTeamId();
 		if (!teamId) return; // no active team → nothing to sync
@@ -349,6 +353,7 @@ class SyncOrchestrator implements SyncOrchestratorApi {
 		}
 		if (!this.initialisedForUserId) return;
 		if (!self.navigator?.onLine) return;
+		if (isUpdateRequired()) return; // as in processQueue
 		const teamId = getActiveTeamId();
 		if (!teamId) return;
 

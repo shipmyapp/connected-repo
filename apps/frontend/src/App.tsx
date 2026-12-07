@@ -11,6 +11,8 @@ import { AppErrorBoundary } from "@connected-repo/ui-mui/feedback/AppErrorBounda
 import { AppToastContainer } from "@connected-repo/ui-mui/feedback/AppToastContainer";
 import { ThemeContextProvider } from "@connected-repo/ui-mui/theme/ThemeContext";
 import { PwaInstallHost } from "@frontend/components/notifications/PwaInstallHost";
+import { RecoveryActions } from "@frontend/components/pwa/RecoveryActions";
+import { UpdateRequiredScreen } from "@frontend/components/pwa/UpdateRequiredScreen";
 import { captureTopLevelError } from "@frontend/instrumentation";
 import { router } from "@frontend/router";
 import { TenantGate } from "@frontend/tenant/pages/TenantGate.page";
@@ -41,8 +43,10 @@ function BrandedApp() {
 			}
 		>
 			<Suspense fallback={<LoadingSpinner text="Loading..." />}>
+				<UpdateRequiredScreen />
 				<AppErrorBoundary
 					onError={(error, info) => void captureTopLevelError(error, info.componentStack)}
+					fallbackActions={<RecoveryActions tryLabel="Reload" />}
 				>
 					<TenantGate>
 						<PwaInstallHost>

@@ -7,7 +7,7 @@
 **Key Architectures**:
 - **Event-Driven**: `pg-tbus` for async tasks (notifications, usage tracking) and events.
 - **Delta Sync**: Client-pull `pullBundles` procedures over the generic two-cursor `syncDeltaService`. There is NO SSE and no ORM-hook push channel.
-- **Backward Compatibility**: N-1 frontend support; additive-only migrations; two-step deletions.
+- **Backward Compatibility**: N-1 frontend support; additive-only migrations; two-step deletions; installed web builds are served until `MINIMUM_APP_BUILD` says otherwise (see "Installed builds" below, root ADR-056).
 - **Dual Team Model**: `teams_app` (Session/UI) vs `teams_api` (Key/External).
 - **Active team gate**: `rpcProtectedActiveTeamProcedure` wants `x-team-id` to name the user's active team. `context.user` is Better Auth's cookie copy of the row (five minutes old at most); when the header and the copy disagree the gate reads `users.activeTeamAppId` once and the row decides (`teams.setActiveTeam` writes it behind Better Auth's back).
 - **Redis**: `configs/redis.config.ts` (`getRedis()`, one ioredis connection opened on first use, on RESP2 (`protocol: 2`; ioredis 6 defaults to RESP3), `closeRedis()` on shutdown) and `utils/redis.utils.ts` (`getRedisStatus`, `redisReady`). Holds only the rate-limit buckets (`modules/system/services/rate_limit.service.ts`) and the ended-session marks (`modules/auth/services/revoked_sessions.auth.service.ts`); both fail open when it is down. Tests use Redis database 1; tests that need a live Redis skip locally and fail in CI when it is missing.
@@ -75,6 +75,11 @@ export const create = rpcProtectedProcedure
     return db.table.create({ ...input, authorUserId: context.user.id });
   });
 ```
+
+### Installed builds (root ADR-056)
+- **Rule**: an output an old build reads is renamed or removed only through a dated `COMPAT_SHIMS` entry (`configs/compat.config.ts`: what, why, where, last day in UTC, the first build that no longer needs it); removing the shim raises `MINIMUM_APP_BUILD` to that build in the same commit. `compat.contract.test.ts` fails the day after the last day; `utils/compat.utils.ts` logs it and tells Sentry at start.
+- **Offline twist**: a synced table's pull-bundle select schema is an output too (an old build mirrors its rows into Dexie), and the inputs an old build's offline queue pushes arrive days later: a new input field is optional, and absent means unchanged (never "set to empty"), so a queued write from an old build does not wipe it. Never rename or make required an input field a shipped build sends.
+- Only `request_handlers/user_app.handler.ts` refuses: `x-app-build` older than `MINIMUM_APP_BUILD` → 426 `UPDATE_REQUIRED` (`@connected-repo/zod-schemas/devices/app_build.rules`), before the procedure runs. No header = never refused (mobile apps, OpenAPI, `/mcp`, web builds from before the header), so never count on the minimum for those. No `Clear-Site-Data` (`"storage"` would delete the device's unsynced writes). `MINIMUM_APP_BUILD` is a time never in the future; a web build stamps the time it was built.
 
 ### Event Bus (pg-tbus)
 - **Emit**: `tbus.emit(eventDef, payload)`.

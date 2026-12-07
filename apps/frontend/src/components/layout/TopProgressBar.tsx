@@ -1,5 +1,6 @@
 import { LinearProgress } from "@connected-repo/ui-mui/feedback/LinearProgress";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
+import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { useEffect, useState } from "react";
 import { useNavigation } from "react-router";
 
@@ -28,7 +29,7 @@ export const TopProgressBar = () => {
 			aria-label="Loading page"
 			sx={{
 				position: "fixed",
-				top: 0,
+				top: TOP_INSET,
 				left: 0,
 				right: 0,
 				// Sit above the app bar but below modals/tooltips so route

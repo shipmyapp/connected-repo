@@ -50,6 +50,12 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		base: "/",
+		define: {
+			// The build's own time: every user-app request names it (`x-app-build`,
+			// utils/app_version.ts), and the server answers a build older than
+			// its MINIMUM_APP_BUILD with 426 (root ADR-056). Workers get it too.
+			__APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+		},
 		worker: {
 			format: "es",
 		},
@@ -102,7 +108,9 @@ export default defineConfig(({ mode }) => {
 					globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
 					// The install dialog's chunk is fetched only where it is offered, never by an
 					// installed app; the install pictures only when shown.
-					globIgnores: ["**/pwa-install*.js", "screenshots/**"],
+					// /reset (reset.html, reset.js) always comes from the server: it is the
+					// way out when the cached app is what is broken (root ADR-056).
+					globIgnores: ["**/pwa-install*.js", "screenshots/**", "reset.html", "reset.js"],
 				},
 				workbox: {
 					cleanupOutdatedCaches: true,

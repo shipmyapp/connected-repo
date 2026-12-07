@@ -1,12 +1,12 @@
 /**
  * Imperative "check for a new service worker" trigger.
  *
- * `useRegisterSW` polls the SW automatically on interval, but when the user
- * taps the version label we want to force a check now and give them feedback.
- * Returns a coarse status the caller can toast:
+ * `lib/app-update` checks on its own (every 30 minutes, on return, on
+ * reconnecting), but when the user taps the version label we want to force a
+ * check now and give them feedback. Returns a coarse status the caller can toast:
  *   - "checking-failed": no SW support / no registration / update() threw.
  *   - "already-updating": a new worker is already installing or waiting;
- *     the update prompt will land on its own.
+ *     the caller takes it (`reloadToLatest`).
  *   - "up-to-date": update() ran and no new worker showed up.
  *
  * `updatefound` doesn't fire when the fetched SW byte-matches the current

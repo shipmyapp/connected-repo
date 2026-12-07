@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `lib/app-update`: update checks every 30 minutes, on return and on reconnecting; a downloaded version goes in on its own when nothing is in hand (`isMidTask`: dialogs and drawers, typed fields, the team-switch gate, DataWorker cycles and uploads), at most once per two minutes; stale chunks (`vite:preloadError`) and a 426 `UPDATE_REQUIRED` take the new version (root ADR-056).
+- Every user-app request sends `x-app-build` (`APP_BUILT_AT`, the build's time); a 426 seen in the DataWorker reaches the page over a BroadcastChannel and stops the worker's sync and uploads until the reload.
+- `UpdateBanner` (a strip in its own row at the top; `--app-top-inset` moves the app bars, offline banner, progress bar and full-height layouts down), `UpdateRequiredScreen`, and `RecoveryActions` (Try again, Reset app) on the route error screen and the top-level error boundary.
+- `public/reset.html` + `reset.js` at `/reset`: unregisters the service workers and empties Cache Storage, keeping IndexedDB, OPFS, localStorage and cookies; served by nginx with `no-store`, never precached or served by the service worker.
+
+### Changed
+- The update snackbar (`components/pwa/update_prompt.pwa.tsx`) is replaced by `UpdateBanner`; tapping the version label takes a version it finds at once.
+
 ## [2.0.0] - 2026-11-16
 
 ### Added

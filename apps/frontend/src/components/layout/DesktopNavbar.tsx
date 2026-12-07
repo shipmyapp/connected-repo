@@ -3,6 +3,7 @@ import { Button } from "@connected-repo/ui-mui/form/Button";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { AppBar } from "@connected-repo/ui-mui/navigation/AppBar";
 import { Toolbar } from "@connected-repo/ui-mui/navigation/Toolbar";
+import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { navItems } from "@frontend/configs/nav.config";
 import { useWorkspace } from "@frontend/contexts/WorkspaceContext";
 import { useLocation, useNavigate } from "react-router";
@@ -23,6 +24,7 @@ export const DesktopNavbar = () => {
 			position="sticky"
 			elevation={0}
 			sx={{
+				top: TOP_INSET,
 				bgcolor: "background.paper",
 				borderBottom: "1px solid",
 				borderColor: "divider",

@@ -88,6 +88,13 @@ echo "$headers" | grep -qi "^content-security-policy-report-only: default-src" |
 echo "$headers" | grep -qi "^x-frame-options: DENY" || fail "frontend X-Frame-Options"
 curl -fsS http://localhost:8081/robots.txt | grep -q "Disallow: /api/" || fail "frontend robots.txt"
 
+# Reset app (root ADR-056): served by nginx, never cached, with the security headers.
+reset="$(curl -fsSi http://localhost:8081/reset)"
+echo "$reset" | grep -qi "^cache-control: no-cache, no-store" || fail "frontend /reset must not be cached"
+echo "$reset" | grep -qi "^x-frame-options: DENY" || fail "frontend /reset security headers"
+echo "$reset" | grep -q 'src="/reset.js"' || fail "frontend /reset serves reset.html"
+curl -fsS http://localhost:8081/reset.js | grep -q "caches.delete" || fail "frontend /reset.js"
+
 [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8082/api/user-app/x)" = "404" ] \
 	|| fail "superadmin must not proxy the user app's API"
 curl -fsS http://localhost:8082/api/super-admin/x | grep -q '"xff"' || fail "superadmin router proxy"

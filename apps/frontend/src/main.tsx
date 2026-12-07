@@ -12,22 +12,36 @@ import "@frontend/zod-jitless";
 import "@frontend/utils/install-prompt";
 import App from "@frontend/App.tsx";
 import { isTest } from "@frontend/configs/env.config";
+import {
+	listenForStaleChunks,
+	requireUpdate,
+	useNewVersion,
+} from "@frontend/lib/app-update/app-update";
 import { queryClient } from "@frontend/utils/queryClient";
+import { onUpdateRequired } from "@frontend/utils/update_required.channel";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { initInstrumentation } from "./instrumentation";
 
+// Before any route's code is fetched: a chunk a deploy removed takes the new
+// version; a 426 from the server, here or in a worker, does too (root ADR-056).
+listenForStaleChunks();
+onUpdateRequired(requireUpdate);
+
 // Test-only escape hatch: expose the worker proxies on `window` so
 // Playwright specs can drive Dexie invariants (e.g. the
 // `filesDb.bulkUpsertFromServer` merge policy) and the MediaWorker's
-// thumbnails without a real CDN upload. Never bundled outside test
-// builds — `isTest` is dead-code-eliminated at build time.
+// thumbnails without a real CDN upload, and set the new-version state.
+// Never bundled outside test builds — `isTest` is dead-code-eliminated at
+// build time.
 if (isTest) {
 	void import("./worker/worker.proxy").then((m) => {
 		(window as unknown as { __testHooks?: unknown }).__testHooks = {
 			getDataProxy: m.getDataProxy,
 			getMediaProxy: m.getMediaProxy,
+			// Shows the update strip without a real deploy (e2e/app-update.spec.ts).
+			newVersion: useNewVersion,
 		};
 	});
 }

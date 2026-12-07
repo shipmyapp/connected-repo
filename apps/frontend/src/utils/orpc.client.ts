@@ -1,4 +1,8 @@
 import { resolveApiOrigin } from "@connected-repo/ui-mui/utils/api_origin";
+import {
+	APP_BUILD_HEADER,
+	UPDATE_REQUIRED,
+} from "@connected-repo/zod-schemas/devices/app_build.rules";
 import { env } from "@frontend/configs/env.config";
 import { createORPCClient, onError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
@@ -14,8 +18,10 @@ import {
 	type RpcCallContext,
 	teamIdForCall,
 } from "./active_team_header.client";
+import { APP_BUILT_AT } from "./app_version";
 import { signout } from "./signout.utils";
 import { switchGate } from "./switch_gate";
+import { announceUpdateRequired } from "./update_required.channel";
 
 // When VITE_API_URL is empty (Dokploy same-origin reverse-proxy deploy), we
 // must resolve against the current origin ourselves. Passing a relative path
@@ -51,7 +57,11 @@ const link = new RPCLink<RpcCallContext>({
 		// The web app is signed in by its session cookie only. Never send an
 		// Authorization header here: Better Auth's bearer plugin then treats the
 		// call as a bearer call, and the device cookie is never issued to it.
-		const headers: Record<string, string> = {};
+		const headers: Record<string, string> = {
+			// Which build asks: a build older than the server serves is answered
+			// 426 UPDATE_REQUIRED (root ADR-056; handled in onError below).
+			[APP_BUILD_HEADER]: APP_BUILT_AT,
+		};
 		if (teamId) headers["x-team-id"] = teamId;
 		return headers;
 	},
@@ -135,6 +145,15 @@ const link = new RPCLink<RpcCallContext>({
 				console.debug(
 					"[oRPC] Request aborted or stream closed (expected during navigation/offline tests)",
 				);
+				return;
+			}
+
+			// The server no longer serves this build (root ADR-056). The page takes
+			// the new version; a worker (no DOM) tells the page and stops syncing
+			// (update_required.channel.ts), so nothing here retries it.
+			if (err.status === 426 || err.code === UPDATE_REQUIRED) {
+				console.info("[oRPC] This build is out of date; taking the new version.");
+				announceUpdateRequired();
 				return;
 			}
 

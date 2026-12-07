@@ -1,5 +1,6 @@
 import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { useThemeMode } from "@connected-repo/ui-mui/theme/ThemeContext";
+import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import type { SessionInfo } from "@frontend/contexts/UserContext";
 import { userContext, useSessionInfo } from "@frontend/contexts/UserContext";
 import { useWorkspace, WorkspaceProvider } from "@frontend/contexts/WorkspaceContext";
@@ -63,7 +64,7 @@ export const AppLayout = () => {
 					sx={{
 						display: "flex",
 						flexDirection: "column",
-						minHeight: "100vh",
+						minHeight: `calc(100vh - ${TOP_INSET})`,
 						bgcolor: "background.default",
 					}}
 				>
