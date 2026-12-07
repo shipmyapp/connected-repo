@@ -11,6 +11,7 @@ import {
 	REFRESH_TOKEN_SECONDS,
 	userMcpAudiences,
 } from "@backend/modules/user_mcp/oauth.user_mcp.config";
+import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
 import { CLIENT_IP_HEADER, describeClientDevice } from "@backend/utils/client-info.utils";
 import { logger } from "@backend/utils/logger.utils";
 import { oauthProvider } from "@better-auth/oauth-provider";
@@ -348,6 +349,13 @@ export const auth = betterAuth({
 					break;
 				case "error":
 					logger.error(payload, message);
+					// Better Auth answers its own failures and only logs them, so they
+					// never became Sentry issues; an error it logs is one now. From
+					// MyPropInfo's Sentry sweep (3f4b66de).
+					captureBackendException(firstErr ?? new Error(`better-auth: ${message}`), {
+						captureAll: true,
+						tags: { handler: "better-auth" },
+					});
 					break;
 				default:
 					logger.info(payload, message);

@@ -25,6 +25,17 @@
 - **Strict TS**: NO `any`, NO `as unknown`, NO `ts-ignore`.
 - **No dead code**: `yarn knip` is clean; the pre-push hook and CI enforce it.
 
+
+## Always: code and architecture hygiene
+Every change leaves the code at least as modular as it found it. Run the `hygiene` skill (`.claude/skills/hygiene/SKILL.md`) before calling work done. From Kosh.
+- **One job per file.** A service does one thing; split a file when it takes on a second job or passes ~400 lines. Routers are thin: validate, call one service.
+- **Layers stay apart.** Contracts and pure rules in `packages/zod-schemas`; outside services behind a client the tests can fake; database access in services; storage on the client in the DataWorker.
+- **Extend, don't fork.** A second provider, source or kind plugs into the existing interface; never copy a module and rename it.
+- **Context files stay true.** A change that alters a folder's structure, a contract or a rule an agent must follow updates the nearest `AGENTS.md` in the same commit. No restating code, no changelogs.
+
+## Always: errors first (a deployed fork)
+Where the app runs and Sentry is reachable from the session (the Sentry MCP or API), sweep it at the start of every working session and before every push: every unresolved issue in the frontend and backend projects since the last sweep, and the error and warning logs grouped by message (a logged error never becomes an issue, and a library's misconfiguration often only warns). Settle each new item in that session: fixed with a test, written into `docs/sentry-triage.md` with why it waits, or called noise with the reason; that file carries the date of the last sweep. An issue is resolved in Sentry only once its fix is deployed. Say in the session's answer what the sweep found, even when nothing new. From MyPropInfo (3f4b66de), where an issue sat unseen for days.
+
 ---
 
 ## Layer 2: Active Task
