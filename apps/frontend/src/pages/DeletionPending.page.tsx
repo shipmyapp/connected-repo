@@ -9,7 +9,6 @@ import { useOnlineStatus } from "@frontend/hooks/useOnlineStatus";
 import { patchAuthCacheUser } from "@frontend/utils/auth.persistence";
 import { orpcFetch } from "@frontend/utils/orpc.client";
 import type { sessionOnlyLoader } from "@frontend/utils/session_only.loader";
-import { requestFreshSession } from "@frontend/utils/session_refresh.client";
 import { signout } from "@frontend/utils/signout.utils";
 import { useEffect, useState } from "react";
 import { useLoaderData, useNavigate } from "react-router";
@@ -37,8 +36,10 @@ export default function DeletionPendingPage() {
 		try {
 			await orpcFetch.account.cancelDeletion(undefined, { context: { noTeam: true } });
 			patchAuthCacheUser({ deletionRequestedAt: null });
-			// The session's cookie copy still says "pending" for a few minutes.
-			requestFreshSession();
+			// The session's cookie copy still says "pending" for a few minutes:
+			// authLoader reads past it once and says the deletion was cancelled
+			// (utils/deletion_cancelled.ts). A one-shot request in memory would
+			// not survive the reload below.
 			// Replace: Back must not return to the cancelled deletion page (ADR-F14).
 			window.location.replace("/dashboard");
 		} catch (error) {
