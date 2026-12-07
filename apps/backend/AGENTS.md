@@ -63,6 +63,7 @@ src/
 - **Enum values**: a value added to a Postgres enum (`ALTER TYPE … ADD VALUE`) can be used only after its transaction commits: add it in its own migration and use it in the next.
 - **Irreversible migrations**: a migration that cannot be undone says so in its comment and makes `down` a no-op (or the inverse of the constraint only).
 - **Descriptive IDs**: `userId`, `teamId` (PascalCase class, snake_case columns).
+- **Insert stamps**: a column filled from the request context on insert is a runtime default (`stampedOnInsert` in `db/base_table.ts`, or `.default(fn)`), never `setOnCreate`. pqb 0.73 swaps a hook-set column's value with a runtime-default column's (the ULID id) when the caller gives neither; `db/tenant_scope.test.ts` guards it, and is the test to rerun after a pqb upgrade.
 - **Sync**: Expose a `pullBundles` procedure per synced table backed by `syncDeltaService`; clients pull deltas (no ORM-hook push).
 
 ### oRPC Endpoints
@@ -120,6 +121,9 @@ export const create = rpcProtectedProcedure
 
 ### Testing
 - **Vitest**: Test all CRUD operations. Use `createUserAndLogin` (`src/test/utils/user-auth.utils.ts`) for an auth context; it signs in through the test-only email door.
+- **Test files run side by side**, each inside an open transaction. Never write a row that every file reaches (a singleton or settings row), and give fixtures with unique natural keys a per-file value; otherwise files wait on each other's locks until a hook times out. Clear an in-memory cache instead of bumping a shared version row.
+- **No background database work from inside a request** (`setTimeout`, an un-awaited promise): AsyncLocalStorage carries the request's transaction and request context into it. Send a pg-tbus task instead.
+- **A reported bug is fixed test first**: write the test that fails the way the report says, see it fail, then fix.
 - `createUserAndLogin()` returns a verified account (as Google/Apple sign-ins are); pass `{ verified: false }` for an unproved address. `src/test/utils/team.utils.ts` builds shared teams and members (`createSharedTeam`, `addMember`, `onTeam`).
 
 ## Quick Reference

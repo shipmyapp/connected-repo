@@ -36,6 +36,21 @@ function parseMicrosecondsToEpochStr(input: unknown): string {
 	return (msEpoch * 1000n + BigInt(microsecondsStr)).toString();
 }
 
+/**
+ * Fills a column from the request context on insert as a runtime default,
+ * never `setOnCreate` (see `ulidWithDefault`). Set on the column's data rather
+ * than with `.default()`, because `.readOnly().default()` types the column as
+ * an optional create input that is also forbidden; this way it stays plain
+ * `readOnly` while it behaves exactly as `.default(fn)`, evaluated per row.
+ */
+const stampedOnInsert = <Column extends { data: { default?: unknown } }>(
+	column: Column,
+	value: () => unknown,
+): Column => {
+	column.data.default = value;
+	return column;
+};
+
 export const BaseTable = createBaseTable({
 	autoForeignKeys: false,
 	nowSQL: `clock_timestamp()`,
@@ -64,13 +79,13 @@ export const BaseTable = createBaseTable({
 		themeSettingEnum: () => t.enum("theme_setting_enum", THEME_SETTING_ENUM),
 		timestampNumber: () => t.timestamp().asNumber(),
 		ulid: () => t.string(26),
-		// Client-side ULID default. WARNING: with `createMany` on a table that
-		// ALSO has a `setOnCreate` column (e.g. `teamId`), orchid-orm 1.73 does
-		// NOT re-evaluate this runtime default per row — every row gets the same
-		// id and the insert fails with a duplicate-pkey error. So for BULK
-		// inserts always pass an explicit `id` per row (as `push_creates` does
-		// with client-minted ULIDs). Single `create` and `createMany` on tables
-		// without a `setOnCreate` column (e.g. `prompts` seed) are unaffected.
+		// Client-side ULID default. Never pair a runtime default (this, any
+		// `.default(fn)`) with a `setOnCreate` column on one table: pqb 0.73 lists
+		// hook-set columns before runtime-default columns in an INSERT but writes
+		// their values after, so when the caller gives neither the two swap (the
+		// id lands in team_id, the team id in id: a foreign-key or duplicate-pkey
+		// error). Stamp from the request context with a runtime default instead
+		// (`stampedOnInsert`); `tenant_scope.test.ts` guards it.
 		ulidWithDefault: () => t.string(26).default(() => ulid()),
 		webhookStatusEnum: () => t.enum("webhook_status_enum", WEBHOOK_STATUS_ENUM),
 
@@ -99,7 +114,7 @@ export const BaseTable = createBaseTable({
 		 * context on every insert, making tenant-leak bugs impossible at the
 		 * ORM layer. Use `omit` to drop fields per-table where needed.
 		 *
-		 * `editedByTeamMemberId` is intentionally NOT readOnly/setOnCreate —
+		 * `editedByTeamMemberId` is intentionally NOT readOnly or stamped —
 		 * routes must spread the current actor onto every .update() payload.
 		 * Hook-driven cascading writes need to re-stamp it; readOnly would
 		 * reject the legitimate refresh.
@@ -120,32 +135,33 @@ export const BaseTable = createBaseTable({
 		}) => {
 			const allFields = {
 				id: t.string(26).primaryKey(),
-				teamId: t
-					.string(26)
-					.foreignKey("teams_app", "id", {
-						onUpdate: "RESTRICT",
-						onDelete: "CASCADE",
-					})
-					.readOnly()
-					.setOnCreate(() => {
+				teamId: stampedOnInsert(
+					t
+						.string(26)
+						.foreignKey("teams_app", "id", {
+							onUpdate: "RESTRICT",
+							onDelete: "CASCADE",
+						})
+						.readOnly(),
+					() => {
 						const ctx = getRequestContext();
 						if (!ctx) throw new Error("No request context — cannot set teamId");
 						return ctx.tenantTeamId;
-					}),
+					},
+				),
 				clientCreatedAt: t.timestamp().asNumber(),
 				clientEditedAt: t.timestamp().nullable().asNumber(),
-				createdByTeamMemberId: t
-					.string(26)
-					.readOnly()
-					.foreignKey("team_members", "id", {
+				createdByTeamMemberId: stampedOnInsert(
+					t.string(26).readOnly().foreignKey("team_members", "id", {
 						onUpdate: "RESTRICT",
 						onDelete: "SET NULL",
-					})
-					.setOnCreate(() => {
+					}),
+					() => {
 						const ctx = getRequestContext();
 						if (!ctx) throw new Error("No request context — cannot set createdByTeamMemberId");
 						return ctx.teamMemberId;
-					}),
+					},
+				),
 				editedByTeamMemberId: t.string(26).nullable().foreignKey("team_members", "id", {
 					onUpdate: "RESTRICT",
 					onDelete: "SET NULL",

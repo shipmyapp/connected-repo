@@ -6,7 +6,7 @@ import type { TeamMemberRole } from "@connected-repo/zod-schemas/enums.zod";
  * `rpcProtectedActiveTeamProcedure` for user requests, and by background
  * workers using the `"system"` sentinel for `teamMemberId`/`teamMemberRole`.
  *
- * Read by base-table `setOnCreate` hooks (see `db/base_table.ts`'s
+ * Read by the base table's insert stamps (see `db/base_table.ts`'s
  * `idAndAuditTimestamps`) to auto-stamp `teamId` + `createdByTeamMemberId` on
  * every insert — making it impossible to write a row without tenant identity.
  *

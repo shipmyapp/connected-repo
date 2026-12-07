@@ -72,7 +72,7 @@ export const rpcProtectedProcedure = rpcSessionProcedure.use(({ context, next })
  * Requires a valid session + the client to have explicitly selected an active
  * team via the `x-team-id` header. Looks up the matching team_members row and
  * runs the rest of the handler inside an AsyncLocalStorage scope carrying the
- * tenant identity — base-table `setOnCreate` hooks read this to auto-stamp
+ * tenant identity — the base table's insert stamps read this to auto-stamp
  * `teamId` and `createdByTeamMemberId` on every insert.
  * `x-team-id` is checked against the user row when Better Auth's cached
  * cookie copy disagrees (see the comment in the gate).

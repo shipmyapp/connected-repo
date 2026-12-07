@@ -36,4 +36,35 @@ describe("tenant scopes fail closed", () => {
 		expect(rows.every((r) => r.teamId === teamId)).toBe(true);
 		await expect(db.teamMembers.unscope("default").take()).resolves.toBeDefined();
 	});
+
+	it("stamps the team on a row created without an id, one or many (pqb column order)", async () => {
+		if (!defaultContext) throw new Error("test context missing");
+		const teamId = defaultContext.user.activeTeamAppId as string;
+		const authorUserId = defaultContext.user.id;
+		const own = await db.teamMembers
+			.unscope("default")
+			.where({ teamId, userId: authorUserId })
+			.take();
+		const [one, many] = await requestContext.run(
+			{
+				tenantTeamId: teamId,
+				userId: authorUserId,
+				teamMemberId: own.id,
+				teamMemberRole: own.role,
+			},
+			async () => [
+				await db.journalEntries.create({ content: "one", authorUserId }),
+				await db.journalEntries.createMany([
+					{ content: "a", authorUserId },
+					{ content: "b", authorUserId },
+				]),
+			],
+		);
+		// A hook-set column and a runtime-default column swapped values when the
+		// caller gave neither: the id landed in team_id and the team id in id.
+		expect(one.teamId).toBe(teamId);
+		expect(one.id).not.toBe(teamId);
+		expect(many.map((row) => row.teamId)).toEqual([teamId, teamId]);
+		expect(new Set(many.map((row) => row.id)).size).toBe(2);
+	});
 });

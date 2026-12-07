@@ -30,7 +30,9 @@ export class FileTable extends BaseTable {
 					onUpdate: "RESTRICT",
 				})
 				.nullable()
-				.setOnCreate(() => getRequestContext()?.tenantTeamId ?? null),
+				// A runtime default, never `setOnCreate`: next to the runtime-default
+				// id, pqb would swap the two values (see `ulidWithDefault`).
+				.default(() => getRequestContext()?.tenantTeamId ?? null),
 			deletedAt: t.timestampNumber().nullable(),
 
 			...t.timestamps(),
