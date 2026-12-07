@@ -1,5 +1,6 @@
 import { env, isDev } from "@backend/configs/env.config";
 import { applyDeviceCookie } from "@backend/modules/devices/device_cookie.devices.middleware";
+import { isOAuthServerCall } from "@backend/modules/user_mcp/oauth.user_mcp.config";
 import { prepareAuthorizeClient } from "@backend/modules/user_mcp/services/client_metadata_document.user_mcp.service";
 import { betterAuthHandler } from "@backend/request_handlers/better_auth.handler";
 import {
@@ -129,6 +130,11 @@ export async function mainRequestDispatcher(req: NodeHttpRequest, res: NodeHttpR
 			if (method === "GET" && requestUrl.startsWith("/api/auth/oauth2/authorize?")) {
 				await prepareAuthorizeClient(requestUrl, nodeRequestHeaders(req));
 			}
+			// The token, introspection and revocation endpoints are called by an
+			// app's server with its client credentials; a cookie is never theirs to
+			// read, and one that arrives would make Better Auth demand a trusted
+			// Origin header, which no OAuth client sends.
+			if (isOAuthServerCall(requestUrl)) delete req.headers.cookie;
 			return await betterAuthHandler.handle(req, res);
 		}
 

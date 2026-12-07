@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { isProd, isStaging } from "@backend/configs/env.config";
+import { isOAuthServerCall } from "@backend/modules/user_mcp/oauth.user_mcp.config";
 import type { NodeHttpRequest, NodeHttpResponse } from "@orpc/standard-server-node";
 
 /**
@@ -121,7 +122,12 @@ export function applyDeviceCookie(
 	now = Date.now(),
 ): string | null {
 	const url = req.url ?? "";
-	if (req.method === "OPTIONS" || !DEVICE_PATHS.some((path) => url.startsWith(path))) return null;
+	if (
+		req.method === "OPTIONS" ||
+		isOAuthServerCall(url) ||
+		!DEVICE_PATHS.some((path) => url.startsWith(path))
+	)
+		return null;
 	const cookieHeader = headerValue(req.headers.cookie);
 	const current = deviceCookieIn(cookieHeader);
 	if (current) {

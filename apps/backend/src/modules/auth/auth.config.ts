@@ -112,6 +112,10 @@ export const auth = betterAuth({
 		updateAccountOnSignIn: true,
 	},
 	advanced: {
+		// Better Auth skips its Origin check under NODE_ENV=test unless told
+		// otherwise; the tests run it as production does, so a request production
+		// would refuse fails here first.
+		disableOriginCheck: false,
 		// A stack that shares its parent domain with another (staging next to
 		// production) names its cookies apart. Never change on a live stack:
 		// everyone is signed out.

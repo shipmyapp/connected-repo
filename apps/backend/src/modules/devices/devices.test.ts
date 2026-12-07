@@ -108,6 +108,22 @@ describe("the device cookie", () => {
 	it("is not given to bearer calls, nor outside sign-in and the app's procedures", () => {
 		const bearer = exchange("/api/user-app/x", { authorization: "Bearer abc" });
 		expect(applyDeviceCookie(bearer.req, bearer.res)).toBeNull();
+		// An AI app's server exchanging a code is no browser: no device, and the
+		// request stays cookieless, or Better Auth would demand an Origin header.
+		for (const path of [
+			"/api/auth/oauth2/token",
+			"/api/auth/oauth2/introspect?x=1",
+			"/api/auth/oauth2/revoke",
+			"/api/auth/oauth2/register",
+		]) {
+			const machine = exchange(path);
+			expect(applyDeviceCookie(machine.req, machine.res)).toBeNull();
+			expect(machine.req.headers.cookie).toBeUndefined();
+			machine.res.writeHead(200);
+			expect(setCookies(machine.res)).toEqual([]);
+		}
+		const browser = exchange("/api/auth/oauth2/consent");
+		expect(applyDeviceCookie(browser.req, browser.res)).not.toBeNull();
 		const media = exchange("/media/token");
 		expect(applyDeviceCookie(media.req, media.res)).toBeNull();
 		media.res.writeHead(200);

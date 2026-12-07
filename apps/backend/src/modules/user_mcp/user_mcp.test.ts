@@ -93,7 +93,8 @@ const pkce = () => {
 };
 
 /** Runs authorize → consent → token for the default user; returns the tokens. */
-const connectApp = async (options: { scopes?: string; grant?: string } = {}) => {
+/** Registration, authorize and consent, up to the code an app exchanges: what the browser side does. */
+const authorizationCode = async (options: { scopes?: string; grant?: string } = {}) => {
 	const ctx = requireContext();
 	const cookie = ctx.reqHeaders.get("cookie") ?? "";
 	const { body: client } = await registerClient();
@@ -130,13 +131,18 @@ const connectApp = async (options: { scopes?: string; grant?: string } = {}) => 
 	const callback = new URL(url);
 	expect(callback.origin + callback.pathname).toBe(REDIRECT);
 	expect(callback.searchParams.get("state")).toBe("s1");
+	return { client, verifier, code: callback.searchParams.get("code") ?? "" };
+};
 
+/** Runs authorize → consent → token for the default user; returns the tokens. */
+const connectApp = async (options: { scopes?: string; grant?: string } = {}) => {
+	const { client, verifier, code } = await authorizationCode(options);
 	const token = await authFetch("/oauth2/token", {
 		method: "POST",
 		headers: { "content-type": "application/x-www-form-urlencoded" },
 		body: new URLSearchParams({
 			grant_type: "authorization_code",
-			code: callback.searchParams.get("code") ?? "",
+			code,
 			redirect_uri: REDIRECT,
 			client_id: client.client_id,
 			code_verifier: verifier,
@@ -317,6 +323,51 @@ describe("Connected apps: sign-in", () => {
 		expect((await exchange("https://evil.example/mcp", false)).status).toBe(400);
 		expect((await exchange(userMcpResourceUrl(), true)).status).toBeGreaterThanOrEqual(400);
 		expect((await exchange(userMcpResourceUrl(), false)).status).toBe(200);
+	});
+
+	it("exchanges the code as an app's server does: no cookie, no Origin, no device cookie back", async () => {
+		const { client, verifier, code } = await authorizationCode();
+		// Through the whole dispatcher, where the device cookie is issued: not auth.handler alone.
+		const app = await startApp();
+		const appBase = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
+		try {
+			const exchange = await fetch(new URL("/api/auth/oauth2/token", appBase), {
+				method: "POST",
+				headers: { "content-type": "application/x-www-form-urlencoded" },
+				body: new URLSearchParams({
+					grant_type: "authorization_code",
+					code,
+					redirect_uri: REDIRECT,
+					client_id: client.client_id,
+					code_verifier: verifier,
+					resource: userMcpResourceUrl(),
+				}),
+			});
+			expect(exchange.status, await exchange.clone().text()).toBe(200);
+			const { refresh_token } = (await exchange.json()) as { refresh_token: string };
+			expect(exchange.headers.getSetCookie().join(";")).not.toContain("app_device");
+
+			// A refresh the same way; a cookie that does arrive changes nothing.
+			const refreshed = await fetch(new URL("/api/auth/oauth2/token", appBase), {
+				method: "POST",
+				headers: {
+					"content-type": "application/x-www-form-urlencoded",
+					cookie: "app_device=aaaaaaaaaaaaaaaaaaaaaa.1",
+				},
+				body: new URLSearchParams({
+					grant_type: "refresh_token",
+					refresh_token,
+					client_id: client.client_id,
+					resource: userMcpResourceUrl(),
+				}),
+			});
+			expect(refreshed.status, await refreshed.clone().text()).toBe(200);
+			const { access_token } = (await refreshed.json()) as { access_token: string };
+			const mcp = await mcpClient(access_token);
+			expect((await call(mcp, "whoami")).isError).toBe(false);
+		} finally {
+			await stopApp(app);
+		}
 	});
 
 	it("rotates refresh tokens and refuses a reused one", async () => {

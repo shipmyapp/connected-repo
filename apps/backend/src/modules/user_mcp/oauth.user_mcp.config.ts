@@ -51,6 +51,24 @@ export const userMcpResourceUrl = (): string => `${userMcpOrigin()}${USER_MCP_PA
  */
 export const userMcpAudiences = (): string[] => [userMcpResourceUrl(), `${userMcpResourceUrl()}/`];
 
+/**
+ * The OAuth server's machine endpoints: an app's own server calls them with its
+ * client id and PKCE or a secret, never with cookies and never with an Origin
+ * header. A cookie in such a request makes Better Auth treat it as a browser
+ * call and demand a trusted Origin (403 MISSING_OR_NULL_ORIGIN), which ends
+ * the sign-in in "Authentication failed" and every refresh within the hour.
+ * So no device cookie is issued on them, and a cookie that arrives is dropped.
+ */
+const OAUTH_SERVER_PATHS: readonly string[] = [
+	"/api/auth/oauth2/token",
+	"/api/auth/oauth2/introspect",
+	"/api/auth/oauth2/revoke",
+	"/api/auth/oauth2/register",
+];
+
+export const isOAuthServerCall = (url: string | undefined): boolean =>
+	OAUTH_SERVER_PATHS.includes((url ?? "").split("?")[0] ?? "");
+
 /** Better Auth's base URL, the OAuth issuer. */
 export const oauthIssuerUrl = (): string => `${env.VITE_API_URL.replace(/\/+$/, "")}/api/auth`;
 
