@@ -18,6 +18,7 @@ import { startSilentSyncDispatchCron } from "@backend/cron_jobs/silent_sync_disp
 import { startEventBus } from "@backend/events/events.utils";
 import { ensureNovuWorkflowsInBackground } from "@backend/novu/ensure_workflows";
 import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
+import { reportOverdueShims } from "@backend/utils/compat.utils";
 import { handleServerClose } from "@backend/utils/graceful_shutdown.utils";
 import { logger } from "@backend/utils/logger.utils";
 import { redisReady } from "@backend/utils/redis.utils";
@@ -60,6 +61,8 @@ try {
 			process.send("ready"); // Notify PM2/Coolify
 		}
 		logger.info({ url: env.VITE_API_URL, host, port: env.PORT, secure: false }, "Server running");
+		// A compatibility shim kept past its last day (root ADR-056).
+		if (!isTest) reportOverdueShims();
 
 		if (process.argv.includes("--smoke-test")) {
 			logger.info("Smoke test passed, exiting...");
