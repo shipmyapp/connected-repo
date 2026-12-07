@@ -8,7 +8,7 @@ import { z } from "zod";
  * agree again. Only this exact value is accepted by `account.acceptLegal`, so
  * a stale tab cannot record an old version.
  */
-export const LEGAL_VERSION = "2026-12-01";
+export const LEGAL_VERSION = "2026-12-07";
 
 export const acceptLegalInputZod = z.object({ version: z.literal(LEGAL_VERSION) });
 export type AcceptLegalInput = z.infer<typeof acceptLegalInputZod>;

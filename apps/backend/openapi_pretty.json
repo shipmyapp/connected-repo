@@ -2113,7 +2113,7 @@
                 "type": "object",
                 "properties": {
                   "version": {
-                    "const": "2026-12-01"
+                    "const": "2026-12-07"
                   }
                 },
                 "required": [
