@@ -1,0 +1,214 @@
+{
+	"journalEntries.getAll": {
+		"input": [],
+		"output": [
+			"[].author",
+			"[].author.id",
+			"[].author.image",
+			"[].author.name",
+			"[].authorUserId",
+			"[].content",
+			"[].createdAt",
+			"[].deletedAt",
+			"[].id",
+			"[].prompt",
+			"[].promptId",
+			"[].teamId",
+			"[].updatedAt"
+		]
+	},
+	"journalEntries.getById": {
+		"input": [
+			"id"
+		],
+		"output": [
+			"authorUserId",
+			"content",
+			"createdAt",
+			"deletedAt",
+			"files",
+			"files[].cdnUrl",
+			"files[].createdAt",
+			"files[].createdByUserId",
+			"files[].deletedAt",
+			"files[].fileName",
+			"files[].id",
+			"files[].isMainFileLost",
+			"files[].mimeType",
+			"files[].tableId",
+			"files[].tableName",
+			"files[].teamId",
+			"files[].thumbnailCdnUrl",
+			"files[].type",
+			"files[].updatedAt",
+			"id",
+			"prompt",
+			"promptId",
+			"teamId",
+			"updatedAt"
+		]
+	},
+	"journalEntries.create": {
+		"input": [
+			"content",
+			"deletedAt",
+			"files",
+			"files[].cdnUrl",
+			"files[].deletedAt",
+			"files[].fileName",
+			"files[].id",
+			"files[].isMainFileLost",
+			"files[].mimeType",
+			"files[].tableId",
+			"files[].tableName",
+			"files[].thumbnailCdnUrl",
+			"files[].type",
+			"id",
+			"prompt",
+			"promptId"
+		],
+		"output": [
+			"authorUserId",
+			"content",
+			"createdAt",
+			"deletedAt",
+			"files",
+			"files[].cdnUrl",
+			"files[].createdAt",
+			"files[].createdByUserId",
+			"files[].deletedAt",
+			"files[].fileName",
+			"files[].id",
+			"files[].isMainFileLost",
+			"files[].mimeType",
+			"files[].tableId",
+			"files[].tableName",
+			"files[].teamId",
+			"files[].thumbnailCdnUrl",
+			"files[].type",
+			"files[].updatedAt",
+			"id",
+			"prompt",
+			"promptId",
+			"teamId",
+			"updatedAt"
+		]
+	},
+	"me.profile": {
+		"input": [],
+		"output": [
+			"activeTeamAppId",
+			"createdAt",
+			"deletionRequestedAt",
+			"email",
+			"emailVerified",
+			"id",
+			"image",
+			"journalReminderTimes",
+			"legalAcceptedAt",
+			"legalAcceptedVersion",
+			"name",
+			"phoneNumber",
+			"phoneNumberVerified",
+			"teams",
+			"teams[].appName",
+			"teams[].appShortName",
+			"teams[].backgroundColor",
+			"teams[].createdAt",
+			"teams[].createdByUserId",
+			"teams[].deletedAt",
+			"teams[].id",
+			"teams[].logoUrl",
+			"teams[].name",
+			"teams[].personalTeamForUserId",
+			"teams[].primaryColor",
+			"teams[].pwaIconUrl",
+			"teams[].secondaryColor",
+			"teams[].slug",
+			"teams[].tagline",
+			"teams[].updatedAt",
+			"themeSetting",
+			"timezone",
+			"updatedAt"
+		]
+	},
+	"prompts.getAllActive": {
+		"input": [],
+		"output": [
+			"[].category",
+			"[].createdAt",
+			"[].deletedAt",
+			"[].id",
+			"[].tags",
+			"[].text",
+			"[].updatedAt"
+		]
+	},
+	"prompts.getById": {
+		"input": [
+			"id"
+		],
+		"output": [
+			"category",
+			"createdAt",
+			"deletedAt",
+			"id",
+			"tags",
+			"text",
+			"updatedAt"
+		]
+	},
+	"prompts.getByCategory": {
+		"input": [
+			"category"
+		],
+		"output": [
+			"[].category",
+			"[].createdAt",
+			"[].deletedAt",
+			"[].id",
+			"[].tags",
+			"[].text",
+			"[].updatedAt"
+		]
+	},
+	"teams.getMyTeams": {
+		"input": [],
+		"output": [
+			"[].appName",
+			"[].appShortName",
+			"[].backgroundColor",
+			"[].createdAt",
+			"[].createdByUserId",
+			"[].deletedAt",
+			"[].id",
+			"[].joinedAt",
+			"[].logoUrl",
+			"[].name",
+			"[].personalTeamForUserId",
+			"[].primaryColor",
+			"[].pwaIconUrl",
+			"[].secondaryColor",
+			"[].slug",
+			"[].tagline",
+			"[].updatedAt",
+			"[].userRole"
+		]
+	},
+	"teams.getTeamMembers": {
+		"input": [],
+		"output": [
+			"[].addedAt",
+			"[].createdAt",
+			"[].deletedAt",
+			"[].email",
+			"[].id",
+			"[].joinedAt",
+			"[].phoneNumber",
+			"[].role",
+			"[].teamId",
+			"[].updatedAt",
+			"[].userId"
+		]
+	}
+}

@@ -74,6 +74,7 @@
 		"test:coverage": "cross-env NODE_ENV=test IS_E2E_TEST=false vitest run --coverage",
 		"test:db:setup": "cross-env NODE_ENV=test yarn db drop && cross-env NODE_ENV=test yarn db create && cross-env NODE_ENV=test yarn db up && cross-env NODE_ENV=test yarn db seed",
 		"test:run": "cross-env NODE_ENV=test IS_E2E_TEST=false vitest run",
+		"test:contract": "cross-env NODE_ENV=test IS_E2E_TEST=false vitest run --config vitest.contract.config.ts",
 		"test:server:start": "cross-env NODE_ENV=test IS_E2E_TEST=true yarn run start",
 		"test:ui": "cross-env NODE_ENV=test vitest --ui"
 	},
