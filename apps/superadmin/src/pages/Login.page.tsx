@@ -11,11 +11,15 @@ import { useSearchParams } from "react-router";
 
 export default function LoginPage() {
 	const [loading, setLoading] = useState(false);
+	// Google sign-in could not start (the backend refused it, or the network
+	// failed): said on the page, since the button alone would just come back.
+	const [startFailed, setStartFailed] = useState(false);
 	const [searchParams] = useSearchParams();
 	const error = searchParams.get("error");
 
 	const signIn = async () => {
 		setLoading(true);
+		setStartFailed(false);
 		try {
 			const data = await authClient.signIn.social(
 				{
@@ -26,12 +30,16 @@ export default function LoginPage() {
 				},
 				{ throw: true },
 			);
-			if (data?.url) window.location.href = data.url;
-			else setLoading(false);
+			if (data?.url) {
+				window.location.href = data.url;
+				return;
+			}
+			setStartFailed(true);
 		} catch (err) {
 			console.error("OAuth initiation failed:", err);
-			setLoading(false);
+			setStartFailed(true);
 		}
+		setLoading(false);
 	};
 
 	return (
@@ -63,10 +71,16 @@ export default function LoginPage() {
 						</Typography>
 						<Typography color="text.secondary">Teams, users and feature flags.</Typography>
 					</Box>
-					{error && (
-						<Alert severity="error" sx={{ width: "100%" }}>
-							Sign-in failed. Please try again.
+					{startFailed ? (
+						<Alert severity="error" role="alert" sx={{ width: "100%" }}>
+							Google sign-in didn't start. Try again in a moment.
 						</Alert>
+					) : (
+						error && (
+							<Alert severity="error" sx={{ width: "100%" }}>
+								Sign-in failed. Please try again.
+							</Alert>
+						)
 					)}
 					<Button
 						variant="outlined"

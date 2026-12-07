@@ -32,5 +32,5 @@
 | [ADR-A05] | Every change is on record | Accepted | Each super-admin mutation is written as `withOperatorAudit(context, { action, targetKind, targetId, reason?, before, apply })` on the backend; the Audit page lists the trail. A new console action without it is not finished. |
 
 ## 4. Commands
-- `yarn workspace @connected-repo/superadmin dev | build | check-types | lint`
+- `yarn workspace @connected-repo/superadmin dev | build | check-types | lint | test:run` (vitest, jsdom; `vitest.config.ts` stands apart from `vite.config.ts`)
 - Production image: `apps/superadmin/Dockerfile` (shared install stages, root ADR-051); its nginx proxies only `/api/auth/` and `/api/super-admin/` and answers 404 for the rest of `/api/`. A console call to another backend path needs a location there too.

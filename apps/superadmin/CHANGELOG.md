@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The superadmin console: Google sign-in through the app's Better Auth, an allowlist gate (`/denied`), Teams with members, Users with "Sign out everywhere", Feature flags and the Audit trail; served on http://localhost:5175 in development.
 - Private app subdomain card on the team page.
+- Unit tests: vitest with jsdom (`test:run`), starting with the sign-in page.
+
+### Fixed
+
+- Sign-in says so when Google sign-in could not start, instead of only giving the button back (from MyPropInfo 1ece99fe).
 
 ### Changed
 - The Users, Teams, team members and Audit tables use ui-mui `table/DataTable` (MUI X Data Grid) in place of Material React Table: search, filter, CSV download, and rows that grow to fit their chips and buttons.

@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Malformed input was a 500 reported to Sentry; refusals such as `REAUTH_REQUIRED` and `LEAVE_TEAMS_FIRST` lost their code and data, so the sign-in-again flow never opened. Error replies no longer name tables or constraints.
 - An insert without an id on a team-stamped table put a fresh id in `team_id` (pqb 0.73); stamps are runtime defaults now.
 - Toasts were silent to screen readers while a dialog was open.
+- Console sign-in: when Google sign-in could not start (the backend refused it, or the network failed), the button only came back; the page now says so. The console has unit tests (`yarn workspace @connected-repo/superadmin test:run`). From MyPropInfo 1ece99fe.
 
 ### Security
 - No source maps or bundle report are served: maps are built hidden only for Sentry and deleted after upload, and the images strip any left.
