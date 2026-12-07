@@ -6,7 +6,7 @@ import { ulid } from "ulid";
 import { describe, expect, it, vi } from "vitest";
 
 describe("sign-in doors", () => {
-	it("offers email + password only under NODE_ENV=test", async () => {
+	it("offers email + password in production too (owner, 2026-12-07)", async () => {
 		expect(auth.options.emailAndPassword?.enabled).toBe(true);
 		vi.resetModules();
 		vi.doMock("@backend/configs/env.config", async (importOriginal) => ({
@@ -15,7 +15,8 @@ describe("sign-in doors", () => {
 			isProd: true,
 		}));
 		const prod = await import("./auth.config.js");
-		expect(prod.auth.options.emailAndPassword?.enabled).toBe(false);
+		expect(prod.auth.options.emailAndPassword?.enabled).toBe(true);
+		expect(prod.auth.options.emailAndPassword?.requireEmailVerification).toBe(true);
 		vi.doUnmock("@backend/configs/env.config");
 		vi.resetModules();
 	});

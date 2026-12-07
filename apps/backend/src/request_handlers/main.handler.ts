@@ -14,6 +14,7 @@ import {
 	superAdminRpcHandler,
 } from "@backend/request_handlers/super_admin_rpc.handler";
 import { tenantHandler } from "@backend/request_handlers/tenant.handler";
+import { testAuthOutboxHandler } from "@backend/request_handlers/test_auth_outbox.handler";
 import { reactAppHandler } from "@backend/request_handlers/user_app.handler";
 import { handleUserMcpRequest, userMcpRouteFor } from "@backend/request_handlers/user_mcp.handler";
 import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
@@ -146,6 +147,11 @@ export async function mainRequestDispatcher(req: NodeHttpRequest, res: NodeHttpR
 				prefix: SUPER_ADMIN_RPC_PREFIX,
 			});
 			if (superAdminRpcResult.matched) return;
+		}
+
+		// 3b1. NODE_ENV=test only: the sign-in emails the browser tests follow.
+		if (testAuthOutboxHandler.matches(req)) {
+			return testAuthOutboxHandler.handle(req, res);
 		}
 
 		// 3b2. Per-team PWA manifest (/api/tenant/manifest.webmanifest).

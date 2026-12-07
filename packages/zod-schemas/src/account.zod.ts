@@ -6,6 +6,9 @@ import { zTimeEpoch } from "./zod_utils.js";
 export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 /** A sensitive act needs a session opened at most this long ago. */
 export const RECENT_SIGN_IN_MINUTES = 10;
+/** A password's length bounds, the same in Better Auth and the app's forms. */
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
 /** Rows per collection in one export; more is cut and named in `truncated`. */
 export const ACCOUNT_EXPORT_ROW_CAP = 5_000;
 

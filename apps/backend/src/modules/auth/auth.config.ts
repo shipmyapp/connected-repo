@@ -16,6 +16,7 @@ import { captureBackendException } from "@backend/utils/backend-error-tracking.u
 import { CLIENT_IP_HEADER, describeClientDevice } from "@backend/utils/client-info.utils";
 import { logger } from "@backend/utils/logger.utils";
 import { oauthProvider } from "@better-auth/oauth-provider";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@connected-repo/zod-schemas/account.zod";
 import { themeSettingZod } from "@connected-repo/zod-schemas/enums.zod";
 import { uniqueTimeArrayZod, zString, zTimezone } from "@connected-repo/zod-schemas/zod_utils";
 import { betterAuth } from "better-auth";
@@ -25,6 +26,8 @@ import { apple, type GoogleOptions } from "better-auth/social-providers";
 import { generateAppleClientSecret } from "./lib/apple.lib";
 import { googleProviderForAudience } from "./lib/native_google.lib";
 import { orchidAdapter } from "./orchid-adapter/factory.orchid_adapter";
+import { chargeAuthAttempt } from "./services/attempt_limits.auth.service";
+import { sendAuthEmail } from "./services/auth_email.auth.service";
 import {
 	markSessionRevoked,
 	SESSION_COOKIE_CACHE_SECONDS,
@@ -92,6 +95,17 @@ async function getAppleClientSecret(): Promise<string | undefined> {
 // - Password management (change, set, reset)
 // - Email verification
 
+/**
+ * Where the public can reach the app, a password account signs in only once
+ * its address is confirmed from the inbox (ADR-020, owner 2026-12-07).
+ * Development and tests skip that, so a developer and the browser tests sign
+ * up without an email provider.
+ */
+const REQUIRE_EMAIL_VERIFICATION = isProd || isStaging;
+
+/** Confirmation and reset links work for one hour. */
+const AUTH_LINK_SECONDS = 60 * 60;
+
 // The web Google client. Native apps sign in with an id token issued to
 // their own client id; `hooks.before` swaps in a provider built for that id
 // for the one request (native_google.lib.ts).
@@ -154,9 +168,10 @@ export const auth = betterAuth({
 				// the same address when the provider says the address is verified,
 				// then marks that user verified. If the existing user is NOT
 				// verified, someone created it without proving the address (a
-				// password sign-up, possible before email + password became
-				// test-only). Their password and sessions must not survive into the
-				// real owner's account: drop them before the link is written.
+				// password sign-up whose confirmation link was never followed).
+				// Their password and sessions must not survive into the real
+				// owner's account: drop them before the link is written. The owner
+				// sets their own password with "Forgot password?".
 				before: async (account, endpoint) => {
 					if (account.providerId === "credential") return;
 					const owner = await db.users.findOptional(account.userId).select("emailVerified");
@@ -213,11 +228,37 @@ export const auth = betterAuth({
 			},
 		},
 	},
-	// Sign-in is Google, Apple and the bearer plugin. Email + password exists
-	// only for the backend test harness and the e2e login (NODE_ENV=test).
-	// Open anywhere else it lets anyone register an address they do not own.
+	// Email and password beside Google and Apple (ADR-020, owner 2026-12-07).
+	// A password proves nothing about who owns the address, so in production
+	// and staging the account signs in only once the address is confirmed,
+	// and a Google/Apple link onto an unconfirmed account drops its password
+	// first (account.create.before above). Better Auth keeps the password as a
+	// salted scrypt hash in `accounts.password`, never the password itself.
+	// Limits per address and per client address: hooks.before below.
 	emailAndPassword: {
-		enabled: isTest,
+		enabled: true,
+		minPasswordLength: PASSWORD_MIN_LENGTH,
+		maxPasswordLength: PASSWORD_MAX_LENGTH,
+		requireEmailVerification: REQUIRE_EMAIL_VERIFICATION,
+		autoSignIn: !REQUIRE_EMAIL_VERIFICATION,
+		// A reset ends every session of the account: whoever knew the old
+		// password is signed out everywhere.
+		revokeSessionsOnPasswordReset: true,
+		resetPasswordTokenExpiresIn: AUTH_LINK_SECONDS,
+		sendResetPassword: async ({ user, url }) => {
+			await sendAuthEmail({ kind: "reset", user, url });
+		},
+	},
+	emailVerification: {
+		sendOnSignUp: REQUIRE_EMAIL_VERIFICATION,
+		// The right password on an unconfirmed address sends a new link
+		// (bounded by the sign-in limit per address).
+		sendOnSignIn: REQUIRE_EMAIL_VERIFICATION,
+		autoSignInAfterVerification: true,
+		expiresIn: AUTH_LINK_SECONDS,
+		sendVerificationEmail: async ({ user, url }) => {
+			await sendAuthEmail({ kind: "verify", user, url });
+		},
 	},
 	// Mobile clients send the signed token from the `set-auth-token` response
 	// header. A raw sessions.token (stored in plain text) is not accepted.
@@ -259,6 +300,27 @@ export const auth = betterAuth({
 	],
 	hooks: {
 		before: createAuthMiddleware(async (ctx) => {
+			// The password door's limits, per address and per client address,
+			// before Better Auth hashes anything or sends an email. HTTP
+			// requests only: the server's own `auth.api` calls are not attempts.
+			const retryAfterSeconds = ctx.request
+				? await chargeAuthAttempt({
+						path: ctx.path,
+						email: ctx.body?.email,
+						ip: ctx.headers?.get(CLIENT_IP_HEADER) ?? null,
+					})
+				: null;
+			if (retryAfterSeconds !== null) {
+				throw new APIError(
+					"TOO_MANY_REQUESTS",
+					{
+						code: "TOO_MANY_ATTEMPTS",
+						message: `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
+					},
+					{ "Retry-After": String(retryAfterSeconds) },
+				);
+			}
+
 			// Apps register through oauth_registration.handler.ts, which calls the
 			// provider from the server (no request) with its own limits. Reached
 			// over HTTP without a session, the provider's endpoint takes public
