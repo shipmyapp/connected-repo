@@ -19,11 +19,12 @@ import {
 	principalFromBearer,
 } from "@backend/modules/user_mcp/services/principal.user_mcp.service";
 import { createUserMcpServer } from "@backend/modules/user_mcp/user_mcp.server";
+import { DEFAULT_BODY_LIMIT_BYTES } from "@backend/utils/body_limit.utils";
 import { getClientIpAddress } from "@backend/utils/client-info.utils";
 import { logger } from "@backend/utils/logger.utils";
 import { nodeRequestHeaders } from "@backend/utils/node_headers.utils";
 import { oauthProviderAuthServerMetadata } from "@better-auth/oauth-provider";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import type { NodeHttpRequest, NodeHttpResponse } from "@orpc/standard-server-node";
 
 /**
@@ -221,17 +222,18 @@ async function serveMcp(req: NodeHttpRequest, res: NodeHttpResponse): Promise<vo
 
 	// Body size: main.handler.ts refuses a declared Content-Length
 	// over DEFAULT_BODY_LIMIT_BYTES (1 MiB) for /mcp before this handler runs.
-	// The SDK's transport reads the body itself with no cap, so a body without
-	// a declared length (chunked) is refused here.
+	// The SDK's transport reads the body itself (capped at the same limit
+	// below), so a body without a declared length (chunked) is refused here.
 	if (req.method === "POST" && !req.headers["content-length"]) {
 		reply(res, 411, { error: "length_required" });
 		return;
 	}
 
 	const server = createUserMcpServer(principal, headers);
-	const transport = new StreamableHTTPServerTransport({
+	const transport = new NodeStreamableHTTPServerTransport({
 		sessionIdGenerator: undefined,
 		enableJsonResponse: true,
+		maxRequestBodySize: DEFAULT_BODY_LIMIT_BYTES,
 	});
 	res.on("close", () => {
 		void transport.close();

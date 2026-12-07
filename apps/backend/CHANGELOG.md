@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Raw SQL carries `// raw-sql: <why>` (root ADR-057); the new-entry fan-out reads its recipients through Orchid.
 - Request-context stamps (`team_id`, `created_by_team_member_id`) are runtime defaults (`stampedOnInsert`), never `setOnCreate`.
 - `MCP_PUBLIC_URL` is required for a production or staging boot (an https origin, no path); `VITE_API_URL` blank means `WEBAPP_URL`.
+- MCP SDK v2: `@modelcontextprotocol/sdk` 1.32.2 is replaced by `@modelcontextprotocol/server` 2.4.0 and `@modelcontextprotocol/node` 2.1.2 (`NodeStreamableHTTPServerTransport`, still stateless with JSON responses), and `@modelcontextprotocol/client` 2.4.0 in the tests. `defineTool` hands the SDK a `z.object` of the tool's shape plus `request`; tools are written as before. The transport reads at most `DEFAULT_BODY_LIMIT_BYTES`. On the wire: input schemas say JSON Schema 2020-12, `execution.taskSupport` is gone, validation messages lose their "MCP error -32602:" prefix, and an ungranted (unlisted) tool is a JSON-RPC -32602 "not found" error, not a tool error.
 
 ### Fixed
 - The OAuth server's machine endpoints (`/api/auth/oauth2/token`, `introspect`, `revoke`, `register`) get no device cookie and drop one that arrives; the token exchange and refresh were refused with 403 `MISSING_OR_NULL_ORIGIN`. Tests run Better Auth's Origin check.

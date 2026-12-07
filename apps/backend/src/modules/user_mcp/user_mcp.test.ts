@@ -11,8 +11,7 @@ import { handleUserMcpRequest, userMcpRouteFor } from "@backend/request_handlers
 import { userAppRouter } from "@backend/routers/user_app/user_app.router";
 import { defaultContext } from "@backend/test/setup";
 import { clearRateLimit } from "@backend/test/utils/rate_limit.utils";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createRouterClient } from "@orpc/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -444,9 +443,35 @@ describe("Connected apps: the application MCP", () => {
 			]),
 		);
 		expect(names).not.toContain("create_journal_entry");
-		// Calling it anyway is refused, and nothing is saved.
-		const refused = await call(client, "create_journal_entry", { content: "Sneaky." });
+		// Calling it anyway is refused as an unknown tool (a protocol error since SDK v2, per the
+		// MCP spec), and nothing is saved.
+		await expect(call(client, "create_journal_entry", { content: "Sneaky." })).rejects.toThrow(
+			"Tool create_journal_entry not found",
+		);
+	});
+
+	it("describes every tool the same way: `request` in its input, hints from its kind, bad arguments a tool error", async () => {
+		const tokens = await connectApp();
+		const client = await mcpClient(tokens.access_token);
+		const { tools } = await client.listTools();
+		for (const tool of tools) {
+			expect(tool.inputSchema.type, tool.name).toBe("object");
+			expect(tool.inputSchema.properties?.request, tool.name).toMatchObject({
+				type: "string",
+				maxLength: 500,
+			});
+			const writes = tool.name === "create_journal_entry";
+			expect(tool.annotations, tool.name).toEqual({
+				title: tool.title,
+				readOnlyHint: !writes,
+				destructiveHint: false,
+				idempotentHint: !writes,
+				openWorldHint: false,
+			});
+		}
+		const refused = await call(client, "list_journal_entries", { limit: "many" });
 		expect(refused.isError).toBe(true);
+		expect(refused.text).toContain("limit");
 	});
 
 	it("names the person and their open team", async () => {

@@ -6,7 +6,8 @@
 		"@better-auth/core": "1.7.29",
 		"@better-auth/oauth-provider": "1.7.29",
 		"@connected-repo/zod-schemas": "*",
-		"@modelcontextprotocol/sdk": "1.32.2",
+		"@modelcontextprotocol/node": "2.1.2",
+		"@modelcontextprotocol/server": "2.4.0",
 		"@novu/api": "^3.21.0",
 		"@novu/framework": "^2.14.0",
 		"@opentelemetry/api": "^1.10.0",
@@ -46,6 +47,7 @@
 	"description": "Starter Monorepo using Turbo of Nodejs + OrchidORM + oRPC + Reactjs with Sentry tracing",
 	"devDependencies": {
 		"@connected-repo/typescript-config": "*",
+		"@modelcontextprotocol/client": "2.4.0",
 		"@orpc/contract": "1.17.3",
 		"@types/node": "^26.6.11",
 		"@types/pg": "^8.23.1",

@@ -6,7 +6,7 @@ People connect their own AI apps (Claude, ChatGPT, Claude Code, Cursor, VS Codeâ
 
 | Host | Path | What |
 |---|---|---|
-| MCP origin | `POST /mcp` | The MCP server (Streamable HTTP, stateless, JSON responses). Bearer token only, CORS `*`. |
+| MCP origin | `POST /mcp` | The MCP server (Streamable HTTP, stateless, JSON responses; MCP SDK v2, `@modelcontextprotocol/server` and `@modelcontextprotocol/node`). Bearer token only, CORS `*`. |
 | MCP origin | `GET /.well-known/oauth-protected-resource/mcp` | Where to sign in (RFC 9728): names `<VITE_API_URL>/api/auth` as the authorization server. |
 | both | `GET /.well-known/oauth-authorization-server/api/auth` | The OAuth server's metadata (RFC 8414) + `client_id_metadata_document_supported`. |
 | App origin | `POST /api/auth/oauth2/register` | Open registration (RFC 7591), public or confidential, PKCE forced, redirect URIs `https:` or loopback `http:` with a port (no fragment, no userinfo), 10/min per IP and 500/day in total, at most `MAX_OAUTH_CLIENTS` apps (`oauth_registration.handler.ts`). |
@@ -41,12 +41,12 @@ The person signs in with Google, Apple or an email and password (the authorize r
 
 ## What an app can do
 
-Tools (`modules/user_mcp/tools/*`): `whoami`, `list_teams`, `list_team_members`, `list_journal_entries`, `get_journal_entry`, `list_prompts` (scope `read`); `create_journal_entry` (scope `write`, preview first, then the same call with `entryId` + `confirmation`). Team-scoped tools take `teamId`; without it they use the team open in the app, and they never change it.
+Tools (`modules/user_mcp/tools/*`): `whoami`, `list_teams`, `list_team_members`, `list_journal_entries`, `get_journal_entry`, `list_prompts` (scope `read`); `create_journal_entry` (scope `write`, preview first, then the same call with `entryId` + `confirmation`). Team-scoped tools take `teamId`; without it they use the team open in the app, and they never change it. A tool the connection was not granted is not listed; calling it anyway is a JSON-RPC "not found" error. A tool that refuses (bad arguments, a team the person is not in) answers with a tool error the AI app can read.
 
 ### Adding a tool
 
 1. Make sure a user-app procedure does the work; add it to `connectedAppRouter` in `services/app_client.user_mcp.service.ts` (never call `db` for a write from a tool).
-2. `defineTool(server, ctx, { name, title, description, scope, kind, input, run })` in a `tools/*.tools.user_mcp.ts` file, registered in `user_mcp.server.ts`. Team-scoped: `teamForCall(ctx.principal, args.teamId)` then `ctx.app(team.teamId)`.
+2. `defineTool(server, ctx, { name, title, description, scope, kind, input, run })` in a `tools/*.tools.user_mcp.ts` file, registered in `user_mcp.server.ts`. `input` is a plain zod shape; `defineTool` adds `request` and hands the SDK a `z.object` (SDK v2 takes a Standard Schema, not a shape). Team-scoped: `teamForCall(ctx.principal, args.teamId)` then `ctx.app(team.teamId)`.
 3. A write: preview + `confirmationFor`/`isConfirmationValid` (see `create_journal_entry`), return `action` so it is recorded.
 4. A test in `user_mcp.test.ts` through a real MCP client.
 

@@ -1,7 +1,6 @@
 import { db } from "@backend/db/db";
 import { logger } from "@backend/utils/logger.utils";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { CallToolResult, ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
+import type { CallToolResult, McpServer, ToolAnnotations } from "@modelcontextprotocol/server";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 import type { ConnectedAppScope } from "../oauth.user_mcp.config";
@@ -134,8 +133,10 @@ export function defineTool<Shape extends z.ZodRawShape>(
 ): void {
 	if (!ctx.principal.scopes.includes(spec.scope)) return;
 	const schema = z.object(spec.input);
-	// Widened to the plain shape so the SDK's callback type resolves; `schema` keeps the exact one.
-	const inputSchema: z.ZodRawShape = { ...spec.input, request: requestZod };
+	// SDK v2 takes a Standard Schema (it reads the JSON Schema from it), not a raw
+	// shape. Widened to a plain object so the SDK's callback type resolves;
+	// `schema` keeps the exact one.
+	const inputSchema: z.ZodObject = z.object({ ...spec.input, request: requestZod });
 	server.registerTool(
 		spec.name,
 		{

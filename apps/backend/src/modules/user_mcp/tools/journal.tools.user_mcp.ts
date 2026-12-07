@@ -1,5 +1,5 @@
 import { db } from "@backend/db/db";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { ulid } from "ulid";
 import { z } from "zod";
 import { confirmationFor, isConfirmationValid } from "../services/confirmation.user_mcp.service";
