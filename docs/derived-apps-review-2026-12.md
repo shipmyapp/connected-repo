@@ -133,6 +133,32 @@ These were checked and need nothing:
 
 - **The device cookie lost `Secure`.** 9fb4c20d's Basic/Secure → Open/Locked rename replaced the device cookie's `Secure` attribute with `"Locked"` (`apps/backend/src/modules/devices/device_cookie.devices.middleware.ts:70`). Since 2026-11-20, `mpi_device` has gone out without `Secure` in production. The template still sends `Secure`.
 
+## Second pass (2026-12-07)
+
+A second reviewer walked both histories again from the fork point (template f8354b89: MPI's first commit 66b05198 has the same tree, 466 commits to cff58c75; Kosh, 122 commits to dd5c943), reading every commit's files and the diff of anything not plainly product-specific, and diffed the shared infrastructure files directly. It looked for the small fixes a first pass skims over: one-line bug fixes, timeouts, headers, cookies, cache rules, races, CI and Docker steps, pins, error paths. Items in another stream's area (tracing, auth, notifications, PWA UX, guidelines) are listed for that stream, not changed here.
+
+| What | From | Verdict and why |
+|---|---|---|
+| The console's sign-in page logged a refused or failed start of Google sign-in and only gave the button back, so a tap did nothing visible. | MPI 1ece99fe | **Copied.** It now says "Google sign-in didn't start. Try again in a moment." The console gets vitest with jsdom (`apps/superadmin/vitest.config.ts`, `test:run`) and `Login.page.test.tsx`, which fails without the fix. |
+| The sign-again dialog (`ReauthDialog`) calls `signIn.social` with no error handling, so a refused provider leaves the person waiting with nothing said. MPI's "Add email with Google" got a toast for the same case. | MPI 1ece99fe | **For stream auth** (`apps/frontend/src/components/account/ReauthDialog.tsx`). The user app's own sign-in page already says so. |
+| Admin health checks that the bus table exists before querying it: a failing statement aborted the caller's transaction. | MPI ea9861d7 | **Already here.** No template code queries `tbus.*` tables directly. |
+| Graceful shutdown stops every cron. | Kosh ad3244a | **Already here.** `graceful_shutdown.utils.ts` stops all five crons that `server.ts` starts. |
+| A Bearer header that does not verify no longer falls back to the cookie while also skipping CSRF. | Kosh ab26b48 | **Already here.** `isBearerOnlyRequest` skips CSRF only with no cookie (ADR-028), on Better Auth 1.7.25. The adapter's dates (`factory.orchid_adapter.ts`) were already ported. |
+| CI audit reads only the high and critical bits of yarn's exit mask. | Kosh ab26b48 | **Already here** (`ci.yml`). |
+| A size of 1 in `sx` is 100% in MUI, not 1px, which made hidden labels full size. | Kosh 5949ec4 | **Already here.** No `width: 1` or `height: 1` in the template's apps or ui-mui. |
+| A "behind" banner announced politely, not as an alert. | Kosh 972af1c | **Not copied.** Kosh's own `kosh/Banner`; the template has no such banner. |
+| e2e sign-in waits for the session cookie, not `networkidle`. | MPI 35b0a2f6 | **Already here** (`e2e/globalSetup.ts`). |
+| `__pycache__` ignored after a `.pyc` was committed. | MPI 7f4b50d0 | **Not copied.** The template has no Python. |
+| Error screens take the new version before reloading; missing counts read as 0. | MPI 54c30e0d | **Already here** for the error screens (`RecoveryActions`, ADR-056). The count formatters are MPI's. |
+| The install sheet releases focus before it opens and closes (the "Blocked aria-hidden" warning). | MPI efd9bbfb, 55ed6ae7 | **Already here** (`utils/install-prompt.ts` blurs the focused element). The rest of those commits is tracing and install UX. |
+| Launch diagnostics (`logInfo("launch")`, following a new version). | MPI 9306bd7d | **Already here** (`lib/app-update/app-update.ts`). |
+| Manifest `handle_links` and `launch_handler`. | MPI 0d928863 | **Already here** (`vite.config.ts`). The share target stays product-only. |
+| Console oRPC client with the CSRF link plugin. | MPI 525421da | **Already here** (`apps/superadmin/src/utils/orpc.client.ts`). |
+| Dependabot, blocking lint and knip in CI, audit gate (in the #29 merge). | MPI 2a6376f1 | **Already here.** The rest of that merge is product, formatting or rows above. |
+| Image env check and smoke test run with `NODE_ENV=production`; runners pinned to ubuntu-24.04. | Kosh 02d937f, 755af89 | **Already here** (backend `Dockerfile`, `ci.yml`). |
+| CSP reports through an nginx `/csp-report` location. | MPI 73ae71cb | **Not copied.** The template sends reports straight to Sentry (`CSP_REPORT_DIRECTIVE`), with no proxy hop. |
+| Kosh's shared ui-mui edits outside its kit (`tokens.ts`, re-exports). | Kosh 4c9ab72, bb7567f, c617e6e, 5949ec4 | **Not copied.** Brand tokens. |
+
 ## Not verified here
 
 - The nginx images were not built (no Docker daemon). The entrypoint snippets were run against sample `resolv.conf` and `hosts` files; CI's `check-images.sh` builds and runs them.
