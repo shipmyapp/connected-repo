@@ -33,9 +33,26 @@ the Free Software Foundation, either version 3 of the License, or
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="OneQ" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- First paint, before any script: the theme's background (light or dark
+         as the system is) and a thin sliding line, so a slow first load is not
+         a white page. No mark or name: a team's host is branded by the app
+         once it runs. React replaces #root's contents when it mounts.
+         From MyPropInfo baece55e (made brandless). -->
+    <style>
+      body { margin: 0; }
+      .boot-splash { position: fixed; inset: 0; overflow: hidden; background: #fff; }
+      @media (prefers-color-scheme: dark) { .boot-splash { background: #121212; } }
+      .boot-splash::before {
+        content: ""; position: absolute; top: 0; left: 0; height: 3px; width: 35%;
+        background: #1976d2; opacity: 0.8;
+        animation: boot-slide 1.2s ease-in-out infinite;
+      }
+      @keyframes boot-slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+      @media (prefers-reduced-motion: reduce) { .boot-splash::before { animation: none; width: 100%; opacity: 0.4; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot-splash" role="progressbar" aria-label="Loading"></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
