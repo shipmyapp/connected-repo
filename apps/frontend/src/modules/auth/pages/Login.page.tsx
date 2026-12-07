@@ -6,6 +6,7 @@ import { Fade } from "@connected-repo/ui-mui/feedback/Fade";
 import { Button } from "@connected-repo/ui-mui/form/Button";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Container } from "@connected-repo/ui-mui/layout/Container";
+import { Divider } from "@connected-repo/ui-mui/layout/Divider";
 import { Paper } from "@connected-repo/ui-mui/layout/Paper";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { AppVersionLabel } from "@frontend/components/AppVersionLabel";
@@ -13,11 +14,10 @@ import { LegalLinks } from "@frontend/components/LegalLinks";
 import { TOP_INSET } from "@frontend/components/layout/top-inset";
 import { env, isTest } from "@frontend/configs/env.config";
 import { captureSentryException, captureSentryMessage } from "@frontend/instrumentation";
-import {
-	authorizeUrl,
-	oauthResumeQuery,
-	rememberOAuth,
-} from "@frontend/modules/auth/lib/pending-oauth";
+import { getDeviceEnv } from "@frontend/lib/device/device-env";
+import { EmailPasswordForm } from "@frontend/modules/auth/components/EmailPasswordForm";
+import { oauthResumeQuery, rememberOAuth } from "@frontend/modules/auth/lib/pending-oauth";
+import { signInTarget } from "@frontend/modules/auth/lib/sign-in-target";
 import { useTenant } from "@frontend/tenant/TenantContext";
 import { authBaseUrl, authClient } from "@frontend/utils/auth.client";
 import { getLastLogin } from "@frontend/utils/auth.persistence";
@@ -32,7 +32,12 @@ export const LoginPage = () => {
 	const [showContent] = useState(true);
 	const [searchParams] = useSearchParams();
 	const error = searchParams.get("error");
+	const passwordWasReset = searchParams.get("reset") === "done";
 	const lastLogin = getLastLogin();
+	// The installed app on an Apple device keeps its own sign-in, apart from
+	// Safari (from MyPropInfo 26fa78c1): say so, or the person thinks they
+	// were signed out.
+	const [keepsOwnSignIn] = useState(() => getDeviceEnv().keepsOwnSignIn);
 
 	// An AI app asking to connect sends a signed-out person here with its
 	// authorize request in the address (ADR-045): remember it for this tab,
@@ -46,6 +51,13 @@ export const LoginPage = () => {
 		void runLocalErasureCheck();
 	}, []);
 	const { brand, isTenant } = useTenant();
+	const { appOrigin, callbackURL } = signInTarget({
+		isTenant,
+		origin: window.location.origin,
+		userAppUrl: env.VITE_USER_APP_URL,
+		apiBase: authBaseUrl,
+		oauthResume: oauthResumeQuery(searchParams),
+	});
 
 	// Track OAuth errors in Sentry when they occur
 	useEffect(() => {
@@ -73,19 +85,6 @@ export const LoginPage = () => {
 		setSignInError(null);
 		setIsLoading(true);
 		let data: { url?: string } | undefined;
-		// Same-origin deploys leave VITE_USER_APP_URL empty; fall back to the
-		// visible origin so OAuth callbacks land on the frontend domain.
-		// A team host signs in to ITSELF: the OAuth callback lands on the shared
-		// app host (backend VITE_API_URL), and better-auth then redirects here
-		// (trustedOrigins admits the host of a live team). The `.<root>` cookie is
-		// readable on both.
-		const appOrigin = isTenant
-			? window.location.origin
-			: env.VITE_USER_APP_URL || window.location.origin;
-		const oauthResume = oauthResumeQuery(searchParams);
-		const callbackURL = oauthResume
-			? authorizeUrl(authBaseUrl ?? window.location.origin, oauthResume)
-			: `${appOrigin}/dashboard`;
 
 		try {
 			if (isTest) {
@@ -242,6 +241,27 @@ export const LoginPage = () => {
 								</Typography>
 							</Box>
 
+							{keepsOwnSignIn && (
+								<Alert
+									severity="info"
+									data-testid="app-sign-in-note"
+									sx={{ width: "100%", maxWidth: 400, borderRadius: 2 }}
+								>
+									You're in the app now. It keeps its own sign-in, apart from Safari, so sign in
+									here once and it stays signed in.
+								</Alert>
+							)}
+
+							{passwordWasReset && (
+								<Alert
+									severity="success"
+									role="status"
+									sx={{ width: "100%", maxWidth: 400, borderRadius: 2 }}
+								>
+									Your password is changed, and every device was signed out. Sign in with it below.
+								</Alert>
+							)}
+
 							{/* Error Alert */}
 							{error && (
 								<Fade in>
@@ -259,7 +279,9 @@ export const LoginPage = () => {
 												? "Session expired. Please try signing in again."
 												: error === "callback_error"
 													? "OAuth callback error. Please try again."
-													: `An error occurred: ${decodeURIComponent(error)}`}
+													: error === "verify_failed"
+														? "That confirmation link has expired or was already used. Sign in to get a new one."
+														: `An error occurred: ${decodeURIComponent(error)}`}
 									</Alert>
 								</Fade>
 							)}
@@ -376,6 +398,16 @@ export const LoginPage = () => {
 										{signInError}
 									</Alert>
 								)}
+							</Box>
+
+							{/* Email and password beside Google (ADR-020). */}
+							<Box sx={{ width: "115%" }}>
+								<Divider sx={{ mb: 2 }}>
+									<Typography variant="caption" color="text.secondary">
+										or with email
+									</Typography>
+								</Divider>
+								<EmailPasswordForm appOrigin={appOrigin} callbackURL={callbackURL} />
 							</Box>
 
 							{/* Feature Highlights */}
