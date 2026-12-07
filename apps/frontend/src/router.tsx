@@ -49,6 +49,9 @@ const routerObjectWithNavbar: ReactRouterWithNavbar[] = [
 			{
 				index: true,
 				loader: () => redirect("/dashboard"),
+				// Never drawn (the loader redirects); without it React Router warns
+				// that the matched leaf route has no element.
+				Component: () => null,
 			},
 			{
 				path: "auth/*",

@@ -39,7 +39,8 @@ export default function DeletionPendingPage() {
 			patchAuthCacheUser({ deletionRequestedAt: null });
 			// The session's cookie copy still says "pending" for a few minutes.
 			requestFreshSession();
-			window.location.assign("/dashboard");
+			// Replace: Back must not return to the cancelled deletion page (ADR-F14).
+			window.location.replace("/dashboard");
 		} catch (error) {
 			toast.error(describeError(error));
 			setKeeping(false);
