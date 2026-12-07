@@ -1,4 +1,5 @@
 import type { AppPlatform } from "@connected-repo/zod-schemas/device.zod";
+import { permissionPathFor } from "@frontend/lib/permissions/permission-path";
 
 /**
  * The one detector: what kind of device this is, which browser, whether
@@ -127,7 +128,8 @@ export const getDeviceEnv = (): DeviceEnv => {
 		isAndroid: /Android/.test(signals.userAgent),
 		isStandalone: standalone,
 		canReceivePush: canReceivePush(ios, standalone),
-		needsInstallForPush: ios && !standalone,
+		needsInstallForPush:
+			permissionPathFor("push", { isIOS: ios, isStandalone: standalone }) === "INSTALL_FIRST",
 		signature: {
 			screen: screenSignature(),
 			timeZone,

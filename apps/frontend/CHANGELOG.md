@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sign-out in one tab signs out every tab (BroadcastChannel `app-session`).
 - `index.html` paints a brandless background and a loading line before the app starts (system dark mode, reduced motion).
 - An upload that spends its last try is reported to Sentry with its step, HTTP status, part, type and size (never the file name).
+- The team, invite and journal-delete dialogs use ui-mui `AppDialog`: a close button, Back, and, with typed text, "Discard what you typed?" before the close button, a tap outside, Escape or Back drops it.
+- Pull to refresh in the installed app (`AppPullToRefresh`, ADR-F18): a forced DataWorker sync and the screen's queries, never a reload; only at the top of the page and never from a dialog, a drawer or a sideways swipe.
+- A focused field scrolls above a phone keyboard (`useFocusedFieldVisible`); the shell stays still.
+- The install offer also holds back on the consent, deletion-pending and Terms pages and while a dialog or drawer is open (`install-quiet.ts`).
+- Right after notifications are allowed in a browser where the app installs, one toast confirms it with Install (`offerInstallAfterGrant`), in place of the plain confirmation; it counts as the visit's install offer.
 
 ### Changed
 - The journal table view uses ui-mui `table/DataTable` (MUI X Data Grid) in place of Material React Table.

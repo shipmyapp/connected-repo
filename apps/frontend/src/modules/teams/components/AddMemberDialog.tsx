@@ -1,12 +1,10 @@
+import { AppDialog } from "@connected-repo/ui-mui/components/AppDialog";
 import { Button } from "@connected-repo/ui-mui/form/Button";
-import { useBackCloses } from "@connected-repo/ui-mui/utils/use_back_closes";
 import type { TeamInviteRole } from "@connected-repo/zod-schemas/team_app.zod";
 import { orpc } from "@frontend/utils/orpc.tanstack.client";
 import {
-	Dialog,
 	DialogActions,
 	DialogContent,
-	DialogTitle,
 	FormControl,
 	InputLabel,
 	MenuItem,
@@ -27,17 +25,22 @@ interface AddMemberDialogProps {
 // `teamId` is derived from the `x-team-id` header on the backend, not sent
 // in the body — see teamAppMemberAddInputZod.
 export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogProps) {
-	useBackCloses(open, onClose);
 	const [email, setEmail] = useState("");
 	const [role, setRole] = useState<TeamInviteRole>("Member");
+
+	// Every way out forgets what was typed; the dialog asks first while it holds an address.
+	const close = () => {
+		setEmail("");
+		setRole("Member");
+		onClose();
+	};
 
 	const mutation = useMutation(
 		orpc.teams.addTeamMember.mutationOptions({
 			onSuccess: () => {
 				toast.success("Invitation sent successfully");
-				setEmail("");
 				onSuccess();
-				onClose();
+				close();
 			},
 		}),
 	);
@@ -49,8 +52,15 @@ export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogPro
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-			<DialogTitle sx={{ fontWeight: 700 }}>Invite Team Member</DialogTitle>
+		<AppDialog
+			open={open}
+			onClose={close}
+			title="Invite Team Member"
+			isDirty={email.trim() !== ""}
+			pending={mutation.isPending}
+			fullWidth
+			maxWidth="xs"
+		>
 			<form onSubmit={handleSubmit}>
 				<DialogContent sx={{ display: "flex", flexDirection: "column", gap: 3, pt: 1 }}>
 					<TextField
@@ -76,7 +86,7 @@ export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogPro
 					</FormControl>
 				</DialogContent>
 				<DialogActions sx={{ p: 3, pt: 0 }}>
-					<Button onClick={onClose} color="inherit">
+					<Button onClick={close} color="inherit" disabled={mutation.isPending}>
 						Cancel
 					</Button>
 					<Button type="submit" variant="contained" disabled={!email || mutation.isPending}>
@@ -84,6 +94,6 @@ export function AddMemberDialog({ open, onClose, onSuccess }: AddMemberDialogPro
 					</Button>
 				</DialogActions>
 			</form>
-		</Dialog>
+		</AppDialog>
 	);
 }

@@ -70,6 +70,10 @@ export function resolveTenantSlug(
 /** Path of the per-team Web App Manifest (backend `tenant.handler.ts`). */
 export const TENANT_MANIFEST_PATH = "/api/tenant/manifest.webmanifest";
 
+/** The address a team's host links its manifest at; its `related_applications` names the same. */
+export const tenantManifestHref = (slug: string): string =>
+	`${TENANT_MANIFEST_PATH}?slug=${encodeURIComponent(slug)}`;
+
 /**
  * The template's own identity: what every unset branding field falls back
  * to, on the backend (tenant manifest) and the frontend (document, theme,

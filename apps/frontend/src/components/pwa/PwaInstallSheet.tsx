@@ -17,6 +17,7 @@ import { InstallBlockerSheet } from "./InstallBlockerSheet";
 import { InstallScreens } from "./InstallScreens";
 import { INSTALL_COPY } from "./install.copy";
 import { onInstallDialog, openInstallDialog, prepareInstallDialog } from "./install-dialog";
+import { isBusy, isQuietPath } from "./install-quiet";
 import {
 	markInstallOfferShown,
 	mayAskInstallBlocker,
@@ -27,20 +28,6 @@ import {
 const OFFER_DELAY_MS = 1200;
 /** How soon the offer looks again when it was held back. */
 const OFFER_RETRY_MS = 3000;
-/** Never offered before sign-in. Add a project's own public paths here. */
-const QUIET_PATHS = ["/auth"];
-
-const isQuietPath = () => QUIET_PATHS.some((path) => window.location.pathname.startsWith(path));
-
-/** Someone is typing: a sheet now would take the field's focus. */
-const isTyping = () => {
-	const active = document.activeElement;
-	return (
-		active instanceof HTMLElement &&
-		(active.isContentEditable || active.matches("input, textarea, select"))
-	);
-};
-
 /** An app installed from another Android browser is asked each time it opens: "Not now" holds for this visit only. */
 const MOVE_DISMISS_KEY = "pwa.move-to-chrome-dismissed";
 const isMoveDismissed = (): boolean => {
@@ -103,7 +90,7 @@ export const PwaInstallSheet = () => {
 		// moves the address after mount, and the sheet must not open over a
 		// field there (it would hide #root while the field kept focus).
 		const offer = () => {
-			if (isQuietPath() || isTyping()) {
+			if (isQuietPath(window.location.pathname) || isBusy(document)) {
 				timer = window.setTimeout(offer, OFFER_RETRY_MS);
 				return;
 			}

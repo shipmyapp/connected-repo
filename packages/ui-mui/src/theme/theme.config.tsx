@@ -53,9 +53,12 @@ const sharedComponentOverrides: ThemeOptions["components"] = {
 			}),
 			paper: ({ theme }) => ({
 				margin: 0,
+				// A phone's keyboard slides over the page: `AppDialog` sets `--keyboard-inset` on its
+				// paper, which rises above the keyboard while the page underneath stays put.
+				marginBottom: "var(--keyboard-inset, 0px)",
 				width: "100%",
 				maxWidth: "100%",
-				maxHeight: "92dvh",
+				maxHeight: "calc(92dvh - var(--keyboard-inset, 0px))",
 				borderRadius: "20px 20px 0 0",
 				paddingBottom: "env(safe-area-inset-bottom)",
 				// A grab handle, so a phone's sheet reads as one.
@@ -70,8 +73,8 @@ const sharedComponentOverrides: ThemeOptions["components"] = {
 					backgroundColor: theme.palette.divider,
 				},
 				[theme.breakpoints.up("md")]: {
-					height: "100dvh",
-					maxHeight: "100dvh",
+					height: "calc(100dvh - var(--keyboard-inset, 0px))",
+					maxHeight: "calc(100dvh - var(--keyboard-inset, 0px))",
 					borderRadius: "20px 0 0 20px",
 					paddingBottom: 0,
 					"&::before": { display: "none" },

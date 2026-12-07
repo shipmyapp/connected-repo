@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Users: a "Deletion" column ("Scheduled · <date>") with Keep and Delete now for an account that asked, each with a reason in the audit trail.
 
+- Keep and Delete now ask "Discard what you typed?" before a stray close drops a typed reason (ui-mui `AppDialog`).
+
 - The superadmin console: Google sign-in through the app's Better Auth, an allowlist gate (`/denied`), Teams with members, Users with "Sign out everywhere", Feature flags and the Audit trail; served on http://localhost:5175 in development.
 - Private app subdomain card on the team page.
 - Unit tests: vitest with jsdom (`test:run`), starting with the sign-in page.

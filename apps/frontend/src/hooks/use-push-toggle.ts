@@ -1,5 +1,6 @@
 import { getDeviceEnv } from "@frontend/lib/device/device-env";
 import { useDeviceHere } from "@frontend/lib/device/use-device-here";
+import { offerInstallAfterGrant } from "@frontend/lib/permissions/install-after";
 import {
 	isPushEnabledOnThisDevice,
 	promptAndRegisterPush,
@@ -32,8 +33,9 @@ export const usePushToggle = () => {
 			if (nextOn) {
 				const result = await promptAndRegisterPush();
 				setTurned(result === "granted");
-				if (result === "granted") toast.success("Push notifications enabled");
-				else if (result === "denied")
+				if (result === "granted") {
+					if (!(await offerInstallAfterGrant("push"))) toast.success("Push notifications enabled");
+				} else if (result === "denied")
 					toast.info("Push is blocked by the browser. Enable it in site settings, then try again.");
 				else toast.info("Push is not supported in this browser.");
 			} else {

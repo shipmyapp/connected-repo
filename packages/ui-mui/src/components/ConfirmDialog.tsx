@@ -21,6 +21,14 @@ export interface ConfirmDialogProps {
 	error?: string | null;
 	onClose: () => void;
 	onConfirm: () => void;
+	/** The button that keeps things as they are: "Cancel", or what reads better ("Keep editing"). */
+	cancelLabel?: string;
+	/**
+	 * Whether the question holds its own Back entry (the default). A question an
+	 * overlay asks about itself (`AppDialog`'s discard question) leaves Back to
+	 * that overlay, so closing both takes out exactly one entry.
+	 */
+	closesOnBack?: boolean;
 }
 
 /**
@@ -38,9 +46,11 @@ export function ConfirmDialog({
 	error = null,
 	onClose,
 	onConfirm,
+	cancelLabel = "Cancel",
+	closesOnBack = true,
 }: ConfirmDialogProps) {
 	// Back closes the question, except while the act runs.
-	useBackCloses(open, () => {
+	useBackCloses(open && closesOnBack, () => {
 		if (!pending) onClose();
 	});
 	return (
@@ -58,7 +68,7 @@ export function ConfirmDialog({
 			</DialogContent>
 			<DialogActions sx={{ px: 3, pb: 2 }}>
 				<Button onClick={onClose} color="inherit" disabled={pending} sx={{ minHeight: 44 }}>
-					Cancel
+					{cancelLabel}
 				</Button>
 				<Button
 					onClick={onConfirm}

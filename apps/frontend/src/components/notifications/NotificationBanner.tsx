@@ -5,6 +5,7 @@ import { usePwaInstallCtx } from "@frontend/components/notifications/PwaInstallH
 import { env } from "@frontend/configs/env.config";
 import { mayAskNow, useAsksStore } from "@frontend/lib/asks/asks.store";
 import { getDeviceEnv } from "@frontend/lib/device/device-env";
+import { offerInstallAfterGrant } from "@frontend/lib/permissions/install-after";
 import { useTenant } from "@frontend/tenant/TenantContext";
 import { promptAndRegisterPush } from "@frontend/utils/push.utils";
 import { useEffect, useState } from "react";
@@ -50,7 +51,7 @@ export const NotificationBanner = () => {
 		const result = await promptAndRegisterPush();
 		setPending(false);
 		if (result === "granted") {
-			toast.success("Notifications enabled");
+			if (!(await offerInstallAfterGrant("push"))) toast.success("Notifications enabled");
 			setVisible(false);
 		} else if (result === "denied") {
 			toast.info("Enable notifications in your browser settings to receive push alerts.");

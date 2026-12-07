@@ -46,6 +46,12 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | An upload that spends its last try reaches Sentry with its step, HTTP status, part, type and size, never the file name. | MPI 358c2473 | `worker/sync/upload_failure.report.ts`, `file_upload.worker.ts`, `worker.proxy.ts`. |
 | Notifications runbook: Novu keys, email SPF/DKIM/DMARC, FCM, checklist, rotation. | MPI 3b0d54c7 | `docs/runbooks/notifications.md`. |
 | The index route renders nothing (React Router warning); Back after "Keep my account" no longer returns to the deletion page. | MPI 7b461e31, 1a594298 | `router.tsx`, `DeletionPending.page.tsx`. |
+| Dialogs ask "Discard what you typed?" (Keep editing / Discard) before the close button, the backdrop, Escape or Back drops what was typed; dialogs rise above a phone keyboard (`--keyboard-inset`). | Kosh becceac | ui-mui `components/AppDialog.tsx`, `utils/use_keyboard_inset.ts`, theme; wired into CreateTeamDialog, AddMemberDialog, the journal delete dialog and the console's AccountDeletionDialog; `e2e/back.spec.ts` (ui-mui ADR-U11). |
+| The focused field scrolls above a phone keyboard; the shell never moves. | Kosh becceac (from MPI) | `hooks/use-focused-field-visible.ts` in RootLayout. Not tried on an iPhone. |
+| Pull to refresh in the installed app, adapted: a forced DataWorker cycle (`requestSyncNow`) and the screen's queries, never a reload; never from a dialog, drawer, sideways swipe or a box scrolled down. | Kosh becceac (from MPI) | ui-mui `components/PullToRefresh.tsx` + `utils/pull_gesture.ts`; `components/layout/AppPullToRefresh.tsx`; `e2e/pull-to-refresh.spec.ts` (ADR-F18, ADR-U12). |
+| The app is offered right after notifications are allowed in a browser (one toast with Install); which comes first is one rule (`permission-path.ts`). | MPI 26fa78c1 (part a); Kosh 1f80dfb | `lib/permissions/`; one line each in NotificationBanner, NotificationPermissionDialog and use-push-toggle. |
+| The install offer waits while a dialog is open, and on the pages outside the app's shell. | Kosh 1f80dfb (`isBusy`); MPI and Kosh quiet paths | `components/pwa/install-quiet.ts`: `/oauth`, `/account/deletion-pending`, `/legal` (devices.here is refused on the deletion page, which read as "due"). |
+| A team's own manifest says what the shared app's says: `handle_links`, `launch_handler`, `display_override`, categories, lang, and `related_applications` naming its own address. An app installed from a team's host opened links in a tab or a second window. | MPI 0d928863 (link handling) | `@connected-repo/zod-schemas/app_manifest` used by `vite.config.ts` and `buildTenantManifest`; `tenantManifestHref`. |
 
 ## Not copied
 
@@ -93,11 +99,9 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | What | From | Why |
 |---|---|---|
 | Notification preferences per kind and channel (`users.notification_prefs`, channel choice in `queueNotification`, a settings page). | Kosh 8bd8be2 | Every app needs it, but it needs a decision first: per-step `skip` in Novu dashboard-format workflows (unverified) or Novu's own subscriber preferences. It also needs a migration, export and privacy text. |
-| Pull to refresh, keyboard inset and focused-field scroll. | Kosh becceac | The template avoids keyboard-driven layout changes (`AppLayout` dismissed the iOS keyboard), so this needs iOS Safari testing. Pull to refresh would have to force a DataWorker sync. |
-| Dialog `isDirty` discard confirm. | Kosh becceac | Wire it into the shared drawer wrapper together with an e2e of Back. |
 | Console view of installs per person. | MPI ef003283, 8eb2a7e1 | The data is in `devices`; a super-admin read and a Users column are needed. |
 | Link previews (static `og:`/`twitter:` tags, absolute `og:image` through `sub_filter`). | MPI 2334b822 | Low value. It needs a team-host-aware image. |
-| iOS standalone sign-in note, Install offer after a granted permission. | MPI 26fa78c1 | Low value, small UX polish. |
+| iOS standalone sign-in note. | MPI 26fa78c1 (part b) | The auth stream adds it to the sign-in page. |
 | Concurrent rate-limit test. | Kosh bf64c62 | ADR-016's Lua script is atomic, so this only documents it. Optional. |
 | Plan format ("Ships", "Done when", status table, owner asks). | Kosh 4b68e3d | Optional improvement to the `plan-manager` skill. |
 | Demo seed and screenshot script; `docs/research` convention; dated owner decisions. | MPI aef0edb7, e18eada1, AGENTS conventions | Low-value conventions. A fork can add them when it has content. |

@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Agent rules: code and architecture hygiene (skill `hygiene`), errors first (`docs/sentry-triage.md`), reported bugs fixed test first; `docs/runbooks/notifications.md`.
 - `docs/derived-apps-review-2026-12.md`: every change in MyPropInfo and Kosh considered, with what was copied and why the rest was not.
 - Console, Users: where each person has the app installed, where they tried and stopped, and when they last opened it installed, with a filter to find whom to call and help, and each person's devices (from MyPropInfo).
+- An app installed from a team's own host opens links in the window already open (`handle_links`, `launch_handler`), as the shared app does; both manifests read `@connected-repo/zod-schemas/app_manifest`.
+- A dialog holding typed text asks "Discard what you typed?" (Keep editing / Discard) before the close button, a tap outside, Escape or Back drops it; dialogs rise above a phone keyboard while the page underneath stays still (ui-mui `AppDialog`, from Kosh).
+- Pull to refresh in the installed app: a forced sync through the DataWorker and the screen's queries, never a reload; a focused field scrolls above a phone keyboard (from Kosh).
+- After notifications are allowed in a browser, one toast offers to install the app (from MyPropInfo and Kosh).
 
 ### Changed
 - Tables (console lists, the journal table view) run on MUI X Data Grid behind ui-mui's `table/DataTable` and its `DataColumn<T>` type; `material-react-table`, which has no MUI 9 release, is gone. Rows grow with their content, and the console tables have a search box, column and filter buttons, and CSV download.

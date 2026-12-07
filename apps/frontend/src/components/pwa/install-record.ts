@@ -20,7 +20,7 @@ import { orpcFetch } from "@frontend/utils/orpc.client";
  */
 
 /** Metadata of a try, kept for callers; the server records only the step. */
-type InstallTryMeta = { guide?: string; via?: "offer" | "tap" };
+type InstallTryMeta = { guide?: string; via?: "offer" | "tap" | "after" };
 
 const tell = (input: { step: InstallStep } | { step: "answered"; reason: InstallBlocker }) =>
 	void orpcFetch.devices
