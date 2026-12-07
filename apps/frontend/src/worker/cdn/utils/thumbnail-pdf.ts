@@ -12,8 +12,8 @@ export async function generatePdfThumbnail(file: File): Promise<File> {
 
 		const arrayBuffer = await file.arrayBuffer();
 
-		// Simpler implementation: mock ownerDocument to avoid "createElement" error in worker
-		// while using the default library factories.
+		// A worker has no document: pdf.js only needs createElement("canvas") from it, so hand it
+		// an OffscreenCanvas. pdf.js types know DOM canvases only, hence the casts here and below.
 		const loadingTask = pdfjsLib.getDocument({
 			data: arrayBuffer,
 			isOffscreenCanvasSupported: true,
@@ -23,7 +23,7 @@ export async function generatePdfThumbnail(file: File): Promise<File> {
 					if (name === "canvas") return new OffscreenCanvas(1, 1);
 					return null;
 				},
-			} as any,
+			} as unknown as Document,
 		});
 
 		const pdf: PDFDocumentProxy = await loadingTask.promise;
@@ -36,8 +36,8 @@ export async function generatePdfThumbnail(file: File): Promise<File> {
 		if (!context) throw new Error("Could not get OffscreenCanvas context");
 
 		await firstPage.render({
-			canvasContext: context as any,
-			canvas: canvas as any,
+			canvasContext: context as unknown as CanvasRenderingContext2D,
+			canvas: canvas as unknown as HTMLCanvasElement,
 			viewport,
 		}).promise;
 
