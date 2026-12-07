@@ -62,7 +62,7 @@ export function captureBackendException(error: unknown, options: CaptureOptions 
 	});
 }
 
-/** Sends what is still buffered (errors, spans, profiles) and stops the SDK. Called once, at shutdown. */
+/** Sends what Sentry still holds (errors, the last profile chunk) and stops it. Called once, at shutdown. */
 export async function closeBackendErrorTracking(timeoutMs = 2000) {
 	if (!env.SENTRY_DSN || !Sentry.isInitialized()) return;
 	await Sentry.close(timeoutMs);

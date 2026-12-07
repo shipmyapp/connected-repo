@@ -9,6 +9,7 @@ import { stopSilentSyncDispatchCron } from "@backend/cron_jobs/silent_sync_dispa
 import { db } from "@backend/db/db";
 import { getTbusStartPromise } from "@backend/events/events.utils";
 import { tbus } from "@backend/events/tbus";
+import { closeTracing } from "@backend/otel.sdk";
 import {
 	captureBackendException,
 	closeBackendErrorTracking,
@@ -132,8 +133,11 @@ export const handleServerClose = (server: Server) => {
 				logger.error({ err: error }, "Error closing Redis connection");
 			});
 
-			// Send what Sentry still holds (errors and the last spans) and
-			// stop it, otherwise the last batch is lost on every deploy.
+			// Send the last spans (OTLP) and what Sentry still holds (errors,
+			// the last profile chunk), otherwise they are lost on every deploy.
+			await closeTracing().catch((error) => {
+				logger.error({ err: error }, "Error flushing traces");
+			});
 			await closeBackendErrorTracking();
 
 			const shutdownDuration = Date.now() - shutdownStartTime;

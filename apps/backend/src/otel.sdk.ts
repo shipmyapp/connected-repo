@@ -1,30 +1,43 @@
-// Initialize Sentry before the HTTP server (or any instrumented module) loads:
-// its runtime hooks instrument `pg` and the other libraries as they are required.
-import { subscribe } from "node:diagnostics_channel";
+// OpenTelemetry and Sentry, started before the HTTP server (or any instrumented
+// module) loads: the instrumentations patch `http`, `pg` and `ioredis` as they
+// are required.
+//
+// OpenTelemetry owns tracing (ADR-058): our NodeSDK makes the spans, samples
+// them and sends them over OTLP to Sentry's OTLP endpoint (from SENTRY_DSN),
+// or to OTLP_TRACES_URL. Sentry 11 handles errors and profiles: it makes and
+// sends no span of its own (`tracesSampleRate` stays unset), ties errors to
+// the active OpenTelemetry span (`openTelemetryIntegration`), and profiles
+// while a sampled span runs (`sentrySpanProcessor` fires its span hooks).
 import { readFileSync } from "node:fs";
 import { IncomingMessage } from "node:http";
 import path from "node:path";
 import { env, isProd } from "@backend/configs/env.config";
+import { scrubbingExporter } from "@backend/utils/scrub_span_exporter.utils";
+import { sentrySpanProcessor } from "@backend/utils/sentry_span_processor.utils";
+import { sentryTracePropagator } from "@backend/utils/sentry_trace_propagator.utils";
 import { normalizeUrl, normalizeUrlPath } from "@backend/utils/sentry_url_template";
+import { isUntracedPath, traceSampler } from "@backend/utils/trace_sampler.utils";
+import {
+	CompositePropagator,
+	W3CBaggagePropagator,
+	W3CTraceContextPropagator,
+} from "@opentelemetry/core";
+import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
+import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
+import { IORedisInstrumentation } from "@opentelemetry/instrumentation-ioredis";
+import { PgInstrumentation } from "@opentelemetry/instrumentation-pg";
+import { resourceFromAttributes } from "@opentelemetry/resources";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
 import { ORPCInstrumentation } from "@orpc/otel";
 import * as Sentry from "@sentry/node";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
 
 /**
- * Requests that arrive constantly and say nothing on their own: health
- * checks (Docker/Dokploy probe every few seconds) and the Sentry tunnel.
- * Never traced, so they do not eat the span quota.
- */
-const UNTRACED_PATHS = [/^\/health\b/, /^\/?$/, /^\/\?/, /^\/api\/sentry-tunnel\b/];
-
-const isUntracedPath = (urlPath: string): boolean =>
-	UNTRACED_PATHS.some((pattern) => pattern.test(urlPath));
-
-/**
- * Headers whose values may reach Sentry. Everything else (cookies,
- * `Authorization`, `x-api-key`, `x-tbus-*`, the device header, forwarding
- * and client-IP headers) is sent as a name only. An allow list, so a new
- * credential header is never sent by mistake.
+ * Headers whose values may reach Sentry on an error. Everything else
+ * (cookies, `Authorization`, `x-api-key`, `x-tbus-*`, the device header,
+ * forwarding and client-IP headers) is sent as a name only. An allow list,
+ * so a new credential header is never sent by mistake.
  */
 const HARMLESS_REQUEST_HEADERS = ["accept", "content-type", "content-length", "user-agent"];
 const HARMLESS_RESPONSE_HEADERS = ["content-type", "content-length"];
@@ -50,98 +63,6 @@ const BACKEND_DATA_COLLECTION = {
 	queues: false,
 	stackFrameVariables: false,
 } satisfies Sentry.NodeOptions["dataCollection"];
-
-/** A span describing a database or Redis call (its attributes at start). */
-const isDatabaseWork = (attributes: Record<string, unknown> | undefined): boolean => {
-	if (!attributes) return false;
-	const op = attributes["sentry.op"];
-	return (
-		attributes["db.system.name"] !== undefined ||
-		attributes["db.operation.name"] !== undefined ||
-		(typeof op === "string" && (op === "db" || op.startsWith("db.") || op.startsWith("cache.")))
-	);
-};
-
-/** Span attributes that hold bound SQL parameter values (old and current names). */
-const isSqlParameterAttribute = (key: string): boolean =>
-	key === "db.statement.parameters" ||
-	key === "db.sql.parameters" ||
-	key === "values" ||
-	key.startsWith("db.query.parameter");
-
-/** Span attributes that hold a full URL, a path, or a query string. */
-const FULL_URL_ATTRIBUTES = ["url.full", "http.url"];
-const PATH_ATTRIBUTES = ["url.path", "http.target", "http.route", "sentry.segment.name"];
-const QUERY_ATTRIBUTES = ["url.query", "http.query", "url.fragment", "http.fragment"];
-/** Span attributes that hold the client's (or the proxy's) IP address. */
-const ADDRESS_ATTRIBUTES = [
-	"client.address",
-	"http.client_ip",
-	"network.peer.address",
-	"net.peer.ip",
-	"user.ip_address",
-];
-
-type StreamedSpan = Parameters<NonNullable<Sentry.NodeOptions["beforeSendSpan"]>>[0];
-
-/**
- * The last edit of every span before it leaves the process: no bound SQL
- * value (the second lock behind `databaseQueryData: false`), no client IP,
- * and URL-shaped names and attributes collapsed to `:id` without their query
- * string.
- */
-const scrubSpan = (span: StreamedSpan): StreamedSpan => {
-	span.name = normalizeUrlPath(span.name).replace(/\?.*$/, "");
-	const attributes = span.attributes;
-	if (!attributes) return span;
-	// A Redis command's arguments are data (rate-limit keys name users, cached
-	// values): keep the command only.
-	const queryText = attributes["db.query.text"];
-	if (attributes["db.system.name"] === "redis" && typeof queryText === "string") {
-		attributes["db.query.text"] = queryText.trim().split(/\s+/)[0] ?? "";
-	}
-	for (const key of Object.keys(attributes)) {
-		if (
-			isSqlParameterAttribute(key) ||
-			QUERY_ATTRIBUTES.includes(key) ||
-			ADDRESS_ATTRIBUTES.includes(key)
-		) {
-			delete attributes[key];
-			continue;
-		}
-		const value = attributes[key];
-		if (typeof value !== "string") continue;
-		if (FULL_URL_ATTRIBUTES.includes(key)) attributes[key] = normalizeUrl(value);
-		else if (PATH_ATTRIBUTES.includes(key)) {
-			attributes[key] = normalizeUrlPath(value).replace(/\?.*$/, "");
-		}
-	}
-	return span;
-};
-
-const W3C_TRACEPARENT = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/;
-
-/**
- * W3C trace context in as well as out: Sentry continues an incoming trace
- * from `sentry-trace` only, so a request that carries just `traceparent`
- * (a service instrumented with OpenTelemetry) gets the equivalent
- * `sentry-trace` before Sentry reads the headers, and keeps the caller's
- * trace and sampling decision.
- */
-const acceptW3cTraceparent = (message: unknown): void => {
-	if (!(message instanceof Object) || !("request" in message)) return;
-	const request = message.request;
-	if (!(request instanceof IncomingMessage) || request.headers["sentry-trace"]) return;
-	const traceparent = request.headers.traceparent;
-	const match = typeof traceparent === "string" ? W3C_TRACEPARENT.exec(traceparent.trim()) : null;
-	if (!match) return;
-	const sampled = (Number.parseInt(match[3] ?? "0", 16) & 1) === 1 ? "1" : "0";
-	request.headers["sentry-trace"] = `${match[1]}-${match[2]}-${sampled}`;
-};
-
-// Runs before Sentry's own handling of the request (it reads the headers
-// when the server emits the request, after this channel's subscribers).
-subscribe("http.server.request.start", acceptW3cTraceparent);
 
 const readTrimmed = (file: string): string | undefined => {
 	try {
@@ -175,52 +96,40 @@ const sentryRelease = (): string | undefined => {
 };
 
 const release = sentryRelease();
+const environment = env.SENTRY_ENVIRONMENT || env.NODE_ENV;
+const profileSessionSampleRate = env.SENTRY_PROFILES_SAMPLE_RATE ?? 0;
 
 Sentry.init({
 	dsn: env.SENTRY_DSN,
 	// `enabled: false` makes every Sentry.* call a no-op, so the SDK is safe to
 	// keep wired up everywhere even when no DSN is configured (CI, local dev).
 	enabled: Boolean(env.SENTRY_DSN),
-	environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV,
+	environment,
 	release,
 	sampleRate: 1.0,
-	// Sentry owns the spans. This also turns spans made through
-	// `@opentelemetry/api` (oRPC's procedure spans, `recordErrorOtel`) into
-	// Sentry spans in the same trace; there is no other trace destination.
-	// Kept on for portability: the app makes its own spans through
-	// `@opentelemetry/api`, never `Sentry.startSpan`, so another tracing
-	// backend replaces this file and nothing else.
-	enableOpenTelemetrySetup: true,
+	// Sentry makes no spans; ours go over OTLP. No `tracesSampleRate` or
+	// `tracesSampler` here, but Sentry reads SENTRY_TRACES_SAMPLE_RATE (our
+	// sampler's rate) from the environment itself and would then add its own
+	// HTTP, Postgres and Redis span integrations and send their spans beside
+	// ours: the defaults are taken without them. Its channel injection only
+	// feeds those integrations, so it is off too.
+	defaultIntegrations: Sentry.getDefaultIntegrationsWithoutPerformance(),
+	enableRuntimeChannelInjection: false,
 	dataCollection: BACKEND_DATA_COLLECTION,
 	integrations: [
-		nodeProfilingIntegration(),
-		Sentry.httpIntegration({
-			// Decided before the span exists: an untraced path never starts one.
-			ignoreIncomingRequests: (urlPath) => isUntracedPath(urlPath),
-			// Bodies are never read for Sentry (dataCollection says so too).
-			maxRequestBodySize: "none",
-		}),
+		// Errors carry the trace and span id of the active OpenTelemetry span.
+		Sentry.openTelemetryIntegration(),
+		// Request data and an isolation scope per request for errors; the spans
+		// and trace propagation are OpenTelemetry's. Bodies are never read.
+		Sentry.httpIntegration({ spans: false, tracePropagation: false, maxRequestBodySize: "none" }),
+		...(profileSessionSampleRate > 0 ? [nodeProfilingIntegration()] : []),
 		// Pino → Sentry as breadcrumbs (not events or Logs) is wired in
 		// utils/logger.utils.ts. No logging integration is added here, so
 		// nothing reaches Sentry Logs.
 	],
-	// Also emit W3C `traceparent` on outbound HTTP so non-Sentry consumers
-	// (Datadog, Honeycomb, Jaeger, etc.) can stitch our traces. Sentry always
-	// emits `sentry-trace` + `baggage`; this adds `traceparent` alongside.
-	propagateTraceparent: true,
-	// Continuous profiling while a traced request runs. Off unless set.
-	profileSessionSampleRate: env.SENTRY_PROFILES_SAMPLE_RATE ?? 0,
+	// Profiling while a sampled span runs, per process at this rate. Off unless set.
+	profileSessionSampleRate,
 	profileLifecycle: "trace",
-	// Runs for the spans that start a trace. Database and Redis work that no
-	// request started (the pg-tbus poller, crons, the Redis health ping) would
-	// otherwise be a root span each time; Postgres spans also need a parent.
-	tracesSampler: ({ name, attributes, inheritOrSampleWith }) => {
-		if (isDatabaseWork(attributes)) return 0;
-		const urlPath = String(attributes?.["url.path"] ?? attributes?.["http.target"] ?? name ?? "");
-		if (isUntracedPath(urlPath)) return 0;
-		return inheritOrSampleWith(env.SENTRY_TRACES_SAMPLE_RATE ?? (isProd ? 0.1 : 1.0));
-	},
-	beforeSendSpan: scrubSpan,
 	// Collapse ULID/UUID/6+digit path segments to `:id` so events group by
 	// URL shape rather than by unique row id; the query string is dropped.
 	beforeSend: (event) => {
@@ -235,14 +144,92 @@ Sentry.init({
 	},
 });
 
-// oRPC creates its procedure spans through `@opentelemetry/api`; constructing
-// the instrumentation enables it against the tracer provider Sentry registered.
-new ORPCInstrumentation();
+/**
+ * Where spans go: OTLP_TRACES_URL when set, else Sentry's OTLP endpoint for
+ * the DSN. Sentry's auth header goes along whenever there is a DSN.
+ */
+const sentryOtlp = env.SENTRY_DSN ? Sentry.getOtlpTracesEndpoint(env.SENTRY_DSN) : undefined;
+const otlpUrl = env.OTLP_TRACES_URL ?? sentryOtlp?.url;
+
+/** A request to Sentry's ingest (errors, profiles): never a span of its own. */
+const SENTRY_ENVELOPE_PATH = /\/api\/\d+\/envelope\/?$/;
+
+/** The request's path with ids collapsed to `:id`: what a server span is named by. */
+const routeOf = (request: { url?: string }): string =>
+	normalizeUrlPath(new URL(request.url ?? "/", "http://localhost").pathname);
+
+const otelNodeSdk = otlpUrl
+	? new NodeSDK({
+			resource: resourceFromAttributes({
+				"service.name": env.OTEL_SERVICE_NAME,
+				// Sentry's OTLP intake takes the environment from here (the release
+				// only from a span attribute: sentrySpanProcessor).
+				"deployment.environment": environment,
+			}),
+			sampler: traceSampler(env.SENTRY_TRACES_SAMPLE_RATE ?? (isProd ? 0.1 : 1.0)),
+			// W3C `traceparent` and `baggage` in and out, plus Sentry's `sentry-trace`.
+			textMapPropagator: new CompositePropagator({
+				propagators: [
+					new W3CTraceContextPropagator(),
+					new W3CBaggagePropagator(),
+					sentryTracePropagator,
+				],
+			}),
+			spanProcessors: [
+				sentrySpanProcessor({ release }),
+				new BatchSpanProcessor({
+					exporter: scrubbingExporter(
+						new OTLPTraceExporter({ url: otlpUrl, headers: sentryOtlp?.headers }),
+					),
+				}),
+			],
+			instrumentations: [
+				// No `enhancedDatabaseReporting`: it would attach every bound value.
+				new PgInstrumentation({ requireParentSpan: true }),
+				// The command only: its arguments are data (rate-limit keys name users).
+				new IORedisInstrumentation({
+					requireParentSpan: true,
+					dbStatementSerializer: (command) => command,
+				}),
+				new HttpInstrumentation({
+					// Decided before the span exists: an untraced path never starts one.
+					ignoreIncomingRequestHook: (request) => isUntracedPath(routeOf(request)),
+					ignoreOutgoingRequestHook: (request) =>
+						SENTRY_ENVELOPE_PATH.test(String(request.path ?? "").split("?")[0] ?? ""),
+					// The server span is named "POST"/"GET" and carries only `url.path`;
+					// Sentry names and groups by the route (ids collapsed to `:id`).
+					startIncomingSpanHook: (request) => ({ "http.route": routeOf(request) }),
+					applyCustomAttributesOnSpan: (span, request) => {
+						if (!(request instanceof IncomingMessage)) return;
+						span.updateName(`${request.method ?? "GET"} ${routeOf(request)}`);
+					},
+				}),
+			],
+		})
+	: undefined;
+
+if (otelNodeSdk) {
+	otelNodeSdk.start();
+	// oRPC makes its procedure spans through `@opentelemetry/api` (its ESM
+	// copy, a module instance apart from ours): enabled only once the tracer
+	// provider is registered, or its tracer stays a no-op.
+	new ORPCInstrumentation().enable();
+}
+
+/** Sends the spans still buffered and stops tracing. Called once, at shutdown. */
+export async function closeTracing(): Promise<void> {
+	await otelNodeSdk?.shutdown();
+}
 
 // One line on every start, whatever LOG_LEVEL says, so a container's output
 // always shows whether errors and traces can reach Sentry.
 console.info(
 	env.SENTRY_DSN && Sentry.isInitialized()
-		? `Sentry: on (environment ${env.SENTRY_ENVIRONMENT || env.NODE_ENV}, release ${release ?? "unset"})`
+		? `Sentry: on (environment ${environment}, release ${release ?? "unset"})`
 		: "Sentry: off (SENTRY_DSN is empty)",
+);
+console.info(
+	otlpUrl
+		? `Traces: OTLP to ${env.OTLP_TRACES_URL ? "OTLP_TRACES_URL" : "Sentry"}`
+		: "Traces: off (no SENTRY_DSN or OTLP_TRACES_URL)",
 );

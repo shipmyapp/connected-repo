@@ -113,6 +113,9 @@ const envSchema = z.object({
 	SENTRY_RELEASE: optionalString,
 	SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
 	SENTRY_PROFILES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+	// OTLP/HTTP traces URL (a collector) instead of Sentry's OTLP endpoint for
+	// SENTRY_DSN. Blank: spans go to Sentry; no DSN either: tracing is off.
+	OTLP_TRACES_URL: optionalUrl,
 	// Comma-separated list of emails/phones with super-admin access (see rpcSuperAdminProcedure).
 	SUPER_ADMIN_EMAILS: optionalString,
 	SUPER_ADMIN_PHONE_NUMBERS: optionalString,
