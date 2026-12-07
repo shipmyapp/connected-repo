@@ -10,7 +10,7 @@ import { useState } from "react";
  * past the two-minute throttle; ADR-F03) and the screen's own server
  * queries. Never a reload: the workers, pending writes and uploads carry on.
  */
-export const refreshNow = (queryClient: QueryClient): Promise<unknown> =>
+const refreshNow = (queryClient: QueryClient): Promise<unknown> =>
 	Promise.all([requestSyncNow(), queryClient.refetchQueries({ type: "active" })]);
 
 /** Only the installed app on a touch screen: a browser tab has its own pull and reload. */
