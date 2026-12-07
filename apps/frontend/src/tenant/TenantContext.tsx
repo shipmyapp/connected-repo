@@ -1,5 +1,5 @@
 import type { TeamBrandingPublic } from "@connected-repo/zod-schemas/team_app.zod";
-import { TENANT_MANIFEST_PATH } from "@connected-repo/zod-schemas/tenant.utils";
+import { tenantManifestHref } from "@connected-repo/zod-schemas/tenant.utils";
 import {
 	createContext,
 	type ReactNode,
@@ -52,7 +52,7 @@ function applyDocumentBranding(brand: ResolvedBrand, slug: string | null): void 
 
 	// `?slug=`: the Vite dev proxy rewrites Host (changeOrigin), so the
 	// backend cannot read the team from it in dev. Production reads Host first.
-	linkManifest(`${TENANT_MANIFEST_PATH}?slug=${encodeURIComponent(slug)}`);
+	linkManifest(tenantManifestHref(slug));
 
 	const apple = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
 	if (apple) apple.href = brand.iconUrl;

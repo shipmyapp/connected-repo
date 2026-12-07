@@ -59,6 +59,22 @@ describe("buildTenantManifest", () => {
 		expect(manifest.screenshots.some((picture) => picture.form_factor === "wide")).toBe(true);
 	});
 
+	it("opens links in the installed team app's open window, as the shared app does", () => {
+		const manifest = buildTenantManifest(branding());
+		expect(manifest.handle_links).toBe("preferred");
+		expect(manifest.launch_handler).toEqual({ client_mode: ["navigate-existing", "auto"] });
+		expect(manifest.display).toBe("standalone");
+		expect(manifest.display_override).toEqual(["standalone", "minimal-ui"]);
+		expect(manifest.lang).toBe("en");
+	});
+
+	it("names its own address as the related web app, so the Install card leaves once installed", () => {
+		const manifest = buildTenantManifest(branding());
+		expect(manifest.related_applications).toEqual([
+			{ platform: "webapp", url: "/api/tenant/manifest.webmanifest?slug=acme" },
+		]);
+	});
+
 	it("uses the team's icon without a type", () => {
 		const icon = "https://cdn.example.test/acme/icon.webp";
 		const manifest = buildTenantManifest(

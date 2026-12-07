@@ -1,4 +1,8 @@
 import path from "node:path";
+import {
+	APP_MANIFEST_COMMON,
+	relatedApplicationsFor,
+} from "@connected-repo/zod-schemas/app_manifest";
 import { INSTALL_PICTURES } from "@connected-repo/zod-schemas/install_pictures";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import react from "@vitejs/plugin-react-swc";
@@ -8,17 +12,6 @@ import { VitePWA } from "vite-plugin-pwa";
 import pkg from "./package.json";
 import { sentryReleaseName } from "./src/configs/sentry_release.config";
 import { envValidationVitePlugin } from "./src/utils/env_validation_vite_plugin.utils";
-
-/**
- * Links into the installed app, where the platform allows:
- * - `handle_links: "preferred"`: Chromium opens the app's links in the installed app.
- * - `launch_handler`: a link opens in the window already open, not a second one.
- * iOS has neither: a link always opens in Safari. `as const` for the manifest type's literal fields.
- */
-const LINK_HANDLING = {
-	handle_links: "preferred" as const,
-	launch_handler: { client_mode: ["navigate-existing" as const, "auto" as const] },
-};
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -134,14 +127,11 @@ export default defineConfig(({ mode }) => {
 					id: "/",
 					scope: "/",
 					start_url: "/",
-					display: "standalone",
-					display_override: ["standalone", "minimal-ui"],
-					categories: ["productivity", "lifestyle"],
-					// Lets Chromium answer getInstalledRelatedApps for this app itself, so the
-					// profile's Install card leaves once it is installed.
-					related_applications: [{ platform: "webapp", url: "/manifest.webmanifest" }],
-					...LINK_HANDLING,
-					lang: "en",
+					// Display, link handling (handle_links, launch_handler), categories and lang, the
+					// same in a team's manifest on its own host.
+					...APP_MANIFEST_COMMON,
+					// The profile's Install card leaves once the app is installed.
+					related_applications: relatedApplicationsFor("/manifest.webmanifest"),
 					background_color: "#ffffff",
 					theme_color: "#1976d2",
 					icons: [

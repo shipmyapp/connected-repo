@@ -1,12 +1,16 @@
 import { allowedOrigins, teamHostSlugFromOrigin } from "@backend/configs/allowed_origins.config";
 import { env } from "@backend/configs/env.config";
 import { db } from "@backend/db/db";
+import {
+	APP_MANIFEST_COMMON,
+	relatedApplicationsFor,
+} from "@connected-repo/zod-schemas/app_manifest";
 import { INSTALL_PICTURES } from "@connected-repo/zod-schemas/install_pictures";
 import type {
 	TeamAppSelectAll,
 	TeamBrandingPublic,
 } from "@connected-repo/zod-schemas/team_app.zod";
-import { DEFAULT_APP_BRAND } from "@connected-repo/zod-schemas/tenant.utils";
+import { DEFAULT_APP_BRAND, tenantManifestHref } from "@connected-repo/zod-schemas/tenant.utils";
 
 /**
  * Project a team row onto the public branding shape. Returns `null` when the
@@ -108,7 +112,11 @@ export function buildTenantManifest(branding: TeamBrandingPublic) {
 		description: branding.tagline ?? DEFAULT_APP_BRAND.tagline,
 		start_url: "/",
 		scope: "/",
-		display: "standalone",
+		// Display, link handling, categories and lang as the shared app's manifest: an app
+		// installed from the team's host opens its links in the window already open.
+		...APP_MANIFEST_COMMON,
+		// The Install card leaves once this team's app is installed.
+		related_applications: relatedApplicationsFor(tenantManifestHref(branding.slug)),
 		background_color: branding.backgroundColor ?? DEFAULT_APP_BRAND.backgroundColor,
 		theme_color: branding.primaryColor ?? DEFAULT_APP_BRAND.themeColor,
 		icons,

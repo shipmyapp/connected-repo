@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CI fails on a high or critical advisory in production dependencies (`yarn audit --groups dependencies --level high`); Dependabot opens npm security updates as one group.
 - Agent rules: code and architecture hygiene (skill `hygiene`), errors first (`docs/sentry-triage.md`), reported bugs fixed test first; `docs/runbooks/notifications.md`.
 - `docs/derived-apps-review-2026-12.md`: every change in MyPropInfo and Kosh considered, with what was copied and why the rest was not.
+- An app installed from a team's own host opens links in the window already open (`handle_links`, `launch_handler`), as the shared app does; both manifests read `@connected-repo/zod-schemas/app_manifest`.
 - A dialog holding typed text asks "Discard what you typed?" (Keep editing / Discard) before the close button, a tap outside, Escape or Back drops it; dialogs rise above a phone keyboard while the page underneath stays still (ui-mui `AppDialog`, from Kosh).
 - Pull to refresh in the installed app: a forced sync through the DataWorker and the screen's queries, never a reload; a focused field scrolls above a phone keyboard (from Kosh).
 - After notifications are allowed in a browser, one toast offers to install the app (from MyPropInfo and Kosh).
