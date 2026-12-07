@@ -12,6 +12,7 @@ import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { useBackCloses } from "@connected-repo/ui-mui/utils/use_back_closes";
 import { env } from "@frontend/configs/env.config";
+import { captureSentryException } from "@frontend/instrumentation";
 import { passwordErrorText } from "@frontend/modules/auth/lib/password-errors";
 import { authClient } from "@frontend/utils/auth.client";
 import { type FormEvent, useState } from "react";
@@ -47,15 +48,35 @@ export function ReauthDialog({
 	const hasGoogle = providers.includes("google");
 	const hasApple = providers.some((p) => p.startsWith("apple"));
 	const hasPassword = providers.includes("credential") && Boolean(email);
-	const signInWith = (provider: "google" | "apple") =>
-		void authClient.signIn.social({ provider, callbackURL });
+	// A refused or failed start (no provider keys, a wrong origin, the
+	// network) used to leave a button that did nothing (from MPI 1ece99fe).
+	const signInWith = async (provider: "google" | "apple") => {
+		setBusy(true);
+		setProblem(null);
+		try {
+			const { data, error } = await authClient.signIn.social({ provider, callbackURL });
+			if (error || !data?.url) throw error ?? new Error("No sign-in address");
+			// Better Auth's client is on its way to the provider.
+		} catch (error) {
+			void captureSentryException(error, {
+				level: "warning",
+				tags: { area: "auth", step: "reauth_social_start" },
+			});
+			setProblem(
+				`${provider === "google" ? "Google" : "Apple"} sign-in didn't start. Try again in a moment.`,
+			);
+			setBusy(false);
+		}
+	};
 
 	const confirmWithPassword = async (event: FormEvent) => {
 		event.preventDefault();
 		if (!email) return;
 		setBusy(true);
 		setProblem(null);
-		const { error } = await authClient.signIn.email({ email, password, rememberMe: true });
+		const { error } = await authClient.signIn
+			.email({ email, password, rememberMe: true })
+			.catch(() => ({ error: { status: 0 } }));
 		setBusy(false);
 		if (error) {
 			setProblem(passwordErrorText(error, "That didn't work. Try again."));
@@ -76,6 +97,11 @@ export function ReauthDialog({
 							? "For your safety, sign in again before this. You'll come back here."
 							: "For your safety, sign in again before this. Sign out and sign in again, then try once more."}
 				</Typography>
+				{problem && (
+					<Alert severity="error" role="alert" sx={{ mt: 2 }}>
+						{problem}
+					</Alert>
+				)}
 				{hasPassword && (
 					<Box
 						component="form"
@@ -83,11 +109,6 @@ export function ReauthDialog({
 						aria-label="Confirm with your password"
 						sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 2 }}
 					>
-						{problem && (
-							<Alert severity="error" role="alert">
-								{problem}
-							</Alert>
-						)}
 						<TextField
 							label="Password"
 							type="password"
@@ -106,7 +127,8 @@ export function ReauthDialog({
 					{hasGoogle && (
 						<Button
 							variant={hasPassword ? "outlined" : "contained"}
-							onClick={() => signInWith("google")}
+							disabled={busy}
+							onClick={() => void signInWith("google")}
 						>
 							Continue with Google
 						</Button>
@@ -114,7 +136,8 @@ export function ReauthDialog({
 					{hasApple && (
 						<Button
 							variant={hasPassword ? "outlined" : "contained"}
-							onClick={() => signInWith("apple")}
+							disabled={busy}
+							onClick={() => void signInWith("apple")}
 						>
 							Continue with Apple
 						</Button>
