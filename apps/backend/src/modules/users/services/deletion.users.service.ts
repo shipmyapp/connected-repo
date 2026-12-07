@@ -2,6 +2,7 @@ import { db } from "@backend/db/db";
 import { markSessionRevoked } from "@backend/modules/auth/services/revoked_sessions.auth.service";
 import { syncNovuFcmCredentials } from "@backend/modules/devices/services/push.devices.service";
 import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
+import { logger } from "@backend/utils/logger.utils";
 import { type AccountDeletionBlocker, purgeAfterOf } from "@connected-repo/zod-schemas/account.zod";
 import type { TeamMemberRole } from "@connected-repo/zod-schemas/enums.zod";
 import { ORPCError } from "@orpc/server";
@@ -119,4 +120,20 @@ export async function requestAccountDeletion(params: {
 /** Keeps the account. Push comes back when a device next reports itself. */
 export async function cancelAccountDeletion(userId: string): Promise<void> {
 	await db.users.find(userId).update({ deletionRequestedAt: null });
+}
+
+/**
+ * Signing in during the grace period is changing one's mind (owner,
+ * 2026-12-07; from Kosh fed1ff6): every new session (any door, the bearer
+ * plugin included) cancels a pending deletion. Better Auth's cookie copy of
+ * the user was written before this ran, so it still says "pending" for up to
+ * five minutes: `rpcProtectedProcedure` re-reads the row, and the app reads
+ * the session once uncached and tells the person it was cancelled.
+ */
+export async function cancelDeletionOnSignIn(userId: string): Promise<boolean> {
+	const cancelled = await db.users
+		.where({ id: userId, deletionRequestedAt: { not: null } })
+		.update({ deletionRequestedAt: null });
+	if (cancelled > 0) logger.info({ userId }, "Signing in cancelled an account deletion");
+	return cancelled > 0;
 }

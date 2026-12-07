@@ -54,18 +54,24 @@ export const rpcSessionProcedure = rpcPublicProcedure.use(rpcAuthMiddleware).use
 /**
  * Requires a valid session on an account that is not scheduled for deletion.
  * The flag rides the session (a Better Auth user field), so this costs no
- * read; the cookie copy can be up to five minutes old, and the deletion
- * request ends every other session anyway.
+ * read for everyone else. The cookie copy can be up to five minutes old, and
+ * signing in cancels a deletion after that copy was written (ADR-046), so a
+ * copy that says "pending" is checked against the row once.
  */
-export const rpcProtectedProcedure = rpcSessionProcedure.use(({ context, next }) => {
-	if (context.user.deletionRequestedAt !== null) {
-		throw new ORPCError("ACCOUNT_DELETION_PENDING", {
-			status: 403,
-			message: "This account is scheduled for deletion. Keep the account to use the app again.",
-			data: { deletionRequestedAt: context.user.deletionRequestedAt },
-		});
+export const rpcProtectedProcedure = rpcSessionProcedure.use(async ({ context, next }) => {
+	if (context.user.deletionRequestedAt === null) return next({ context });
+	const row = await db.users
+		.where({ id: context.user.id })
+		.select("deletionRequestedAt")
+		.takeOptional();
+	if (row && row.deletionRequestedAt === null) {
+		return next({ context: { ...context, user: { ...context.user, deletionRequestedAt: null } } });
 	}
-	return next({ context });
+	throw new ORPCError("ACCOUNT_DELETION_PENDING", {
+		status: 403,
+		message: "This account is scheduled for deletion. Keep the account to use the app again.",
+		data: { deletionRequestedAt: row?.deletionRequestedAt ?? context.user.deletionRequestedAt },
+	});
 });
 
 /**

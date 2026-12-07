@@ -11,6 +11,7 @@ import {
 	REFRESH_TOKEN_SECONDS,
 	userMcpAudiences,
 } from "@backend/modules/user_mcp/oauth.user_mcp.config";
+import { cancelDeletionOnSignIn } from "@backend/modules/users/services/deletion.users.service";
 import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
 import { CLIENT_IP_HEADER, describeClientDevice } from "@backend/utils/client-info.utils";
 import { logger } from "@backend/utils/logger.utils";
@@ -193,11 +194,14 @@ export const auth = betterAuth({
 				},
 				// A sign-in on a device whose account was purged earlier means
 				// someone uses that browser now: it must not be erased later.
+				// And signing in during the grace period cancels a requested
+				// deletion (ADR-046, owner 2026-12-07).
 				after: async (session) => {
 					const deviceKey = session.deviceKey;
 					if (typeof deviceKey === "string" && deviceKey) {
 						await db.erasedDeviceKeys.where({ deviceKey }).delete();
 					}
+					await cancelDeletionOnSignIn(session.userId);
 				},
 			},
 			delete: {
