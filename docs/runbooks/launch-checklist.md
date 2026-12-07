@@ -12,7 +12,7 @@ Work top to bottom. The deploy steps themselves are in [deploy/README.md](../../
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 48` | never reuse between environments |
 | Google OAuth client (web; iOS/Android client ids for the mobile app) | Google Cloud | `GOOGLE_*` |
 | Sign in with Apple (optional) | Apple Developer | `APPLE_*` |
-| Novu secret key, API URL, app identifier | Novu | optional: blank turns notifications off |
+| Novu secret key, API URL, app identifier | Novu | optional: blank turns notifications off; setup in [notifications.md](notifications.md) |
 | Firebase web config and service account | Firebase console | optional: blank turns push and silent sync off |
 | Sentry DSNs, org, project, auth token | Sentry | optional; [sentry.md](./sentry.md) |
 | DNS for the app, the console and `*.<root>`; the DNS-challenge resolver | DNS provider, Dokploy's Traefik | the wildcard certificate for team hosts |

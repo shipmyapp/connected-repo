@@ -80,7 +80,7 @@ Production-ready Turborepo monorepo for building full-stack TypeScript applicati
 │   └── zod-schemas/                # Shared Zod schemas and rules
 ├── deploy/                         # Dokploy env files and per-service settings (deploy/README.md)
 ├── docs/
-│   ├── runbooks/                   # Sentry, connected apps, account deletion, launch checklist
+│   ├── runbooks/                   # Sentry, notifications, connected apps, account deletion, launch checklist
 │   └── legal/                      # Placeholder Terms and Privacy texts a fork replaces
 ├── scripts/                        # check:deploy, check:sentry, the image check
 ├── .agent/                         # Agent rules, skills and workflows
