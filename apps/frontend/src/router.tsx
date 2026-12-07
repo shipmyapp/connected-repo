@@ -5,7 +5,6 @@ import { AppLayout } from "@frontend/components/layout/AppLayout";
 import { RootLayout } from "@frontend/components/layout/RootLayout";
 import { authLoader, oauthConsentLoader } from "@frontend/utils/auth.loader";
 import { sessionOnlyLoader } from "@frontend/utils/session_only.loader";
-import * as Sentry from "@sentry/react";
 import { createBrowserRouter, type RouteObject, redirect } from "react-router";
 
 type NavbarFields = {
@@ -107,7 +106,6 @@ const routerObjectWithNavbar: ReactRouterWithNavbar[] = [
 	},
 ];
 
-// Call this AFTER Sentry.init()
-const sentryCreateBrowserRouter = Sentry.wrapCreateBrowserRouterV7(createBrowserRouter);
-
-export const router = sentryCreateBrowserRouter(routerObjectWithNavbar);
+// Not wrapped by Sentry, so the SDK stays out of the first bundle: tracing
+// names pages from the address, route-shaped by `scrubSpan` (instrumentation.ts).
+export const router = createBrowserRouter(routerObjectWithNavbar);

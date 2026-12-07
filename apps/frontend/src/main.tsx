@@ -6,6 +6,8 @@
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  */
+// Before any schema is built: no `new Function` probe for the CSP to report.
+import "@frontend/zod-jitless";
 // Chromium fires `beforeinstallprompt` once, early, only to listeners that already exist.
 import "@frontend/utils/install-prompt";
 import App from "@frontend/App.tsx";

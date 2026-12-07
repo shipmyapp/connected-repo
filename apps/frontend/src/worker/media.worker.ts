@@ -1,3 +1,5 @@
+// Before any schema is built (see zod-jitless.ts).
+import "@frontend/zod-jitless";
 import * as Comlink from "comlink";
 import { mediaUploadService } from "./cdn/media-upload.service";
 import { setActiveTeamId } from "./sync/active_team";

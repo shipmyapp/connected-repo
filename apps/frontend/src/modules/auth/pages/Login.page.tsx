@@ -11,6 +11,7 @@ import { Stack } from "@connected-repo/ui-mui/layout/Stack";
 import { AppVersionLabel } from "@frontend/components/AppVersionLabel";
 import { LegalLinks } from "@frontend/components/LegalLinks";
 import { env, isTest } from "@frontend/configs/env.config";
+import { captureSentryException, captureSentryMessage } from "@frontend/instrumentation";
 import {
 	authorizeUrl,
 	oauthResumeQuery,
@@ -20,7 +21,6 @@ import { useTenant } from "@frontend/tenant/TenantContext";
 import { authBaseUrl, authClient } from "@frontend/utils/auth.client";
 import { getLastLogin } from "@frontend/utils/auth.persistence";
 import { runLocalErasureCheck } from "@frontend/utils/local_data_wipe";
-import * as Sentry from "@sentry/react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
@@ -52,7 +52,7 @@ export const LoginPage = () => {
 			const errorMessage = decodeURIComponent(error);
 
 			// Capture OAuth error in Sentry for monitoring
-			Sentry.captureMessage(`OAuth Error: ${errorMessage}`, {
+			void captureSentryMessage(`OAuth Error: ${errorMessage}`, {
 				level: "warning",
 				tags: {
 					error_type: "oauth_error_frontend",
@@ -149,7 +149,7 @@ export const LoginPage = () => {
 		} catch (error) {
 			// A refusal (PROVIDER_NOT_FOUND when the backend has no Google keys, a
 			// wrong origin) used to leave a button that did nothing.
-			Sentry.captureException(error, {
+			void captureSentryException(error, {
 				level: "warning",
 				tags: { area: "auth", step: "google_sign_in_start" },
 			});

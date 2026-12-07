@@ -7,13 +7,6 @@ import {
 	scrubSpan,
 } from "@frontend/utils/sentry_scrub";
 import { fallbackToTunnel } from "@frontend/utils/sentry_transport";
-import { useEffect } from "react";
-import {
-	createRoutesFromChildren,
-	matchRoutes,
-	useLocation,
-	useNavigationType,
-} from "react-router";
 import pkg from "../package.json";
 
 /** Same origin, so blockers that drop *.ingest.sentry.io let it through (the frontend's nginx forwards it). */
@@ -64,6 +57,9 @@ export async function initInstrumentation() {
 		dataCollection: FRONTEND_DATA_COLLECTION,
 		integrations: [
 			Sentry.browserProfilingIntegration(),
+			// Page loads and navigations are named from the address and made
+			// route-shaped by scrubSpan (`:id`). The router is not wrapped, so
+			// Sentry stays out of the first bundle (it loads after the first paint).
 			Sentry.browserTracingIntegration(),
 			// Warnings and errors go to Logs (this integration is what sends
 			// Logs); a plain console.log is development noise.
@@ -76,13 +72,6 @@ export async function initInstrumentation() {
 				maskAllInputs: true,
 				blockAllMedia: true,
 				stickySession: true,
-			}),
-			Sentry.reactRouterV7BrowserTracingIntegration({
-				useEffect,
-				useLocation,
-				useNavigationType,
-				createRoutesFromChildren,
-				matchRoutes,
 			}),
 		],
 		profileLifecycle: "trace",
@@ -126,6 +115,15 @@ export async function captureSentryMessage(
 ) {
 	const Sentry = await import("@sentry/react");
 	return Sentry.captureMessage(message, options);
+}
+
+/** Lazily capture an exception in Sentry (no SDK in the calling chunk). */
+export async function captureSentryException(
+	error: unknown,
+	hint?: Parameters<typeof import("@sentry/react").captureException>[1],
+) {
+	const Sentry = await import("@sentry/react");
+	return Sentry.captureException(error, hint);
 }
 
 /**

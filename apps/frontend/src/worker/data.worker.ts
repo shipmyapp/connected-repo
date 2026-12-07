@@ -1,3 +1,5 @@
+// Before any schema is built (see zod-jitless.ts).
+import "@frontend/zod-jitless";
 import * as Comlink from "comlink";
 import { journalEntriesDb } from "../modules/journal-entries/worker/journal-entries.db";
 import { promptsDb } from "../modules/prompts/worker/prompts.db";

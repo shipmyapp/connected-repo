@@ -1,3 +1,5 @@
+// Before any schema is built (see zod-jitless.ts).
+import "@frontend/zod-jitless";
 import { env, isDev } from "@frontend/configs/env.config";
 import { NAVIGATE_MESSAGE } from "@frontend/utils/sw-navigate";
 import { initializeApp } from "firebase/app";
