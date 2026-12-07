@@ -45,3 +45,6 @@ diff.patch
 
 # Local Redis snapshots (redis-server writes dump.rdb in its working directory)
 dump.rdb
+
+# Agent worktrees (Claude Code)
+.claude/worktrees/

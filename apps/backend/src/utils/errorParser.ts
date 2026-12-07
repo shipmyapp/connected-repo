@@ -1,7 +1,7 @@
 import { isProd } from "@backend/configs/env.config";
 import { captureBackendException } from "@backend/utils/backend-error-tracking.utils";
 import { logger } from "@backend/utils/logger.utils";
-import { ORPCError } from "@orpc/server";
+import { ORPCError, ValidationError } from "@orpc/server";
 import { ZodError } from "zod";
 
 /**
@@ -119,7 +119,9 @@ function extractOrpcValidationError(error: unknown): OrpcValidationCarrier | nul
 	const isCarrier = (e: unknown): e is OrpcValidationCarrier =>
 		!!e &&
 		typeof e === "object" &&
-		(e as { name?: string }).name === "ValidationError" &&
+		// By class first: oRPC's ValidationError does not set `name`, so a name
+		// check alone let malformed input through as a 500.
+		(e instanceof ValidationError || (e as { name?: string }).name === "ValidationError") &&
 		Array.isArray((e as { issues?: unknown }).issues);
 	if (isCarrier(error)) return error;
 	const cause = (error as { cause?: unknown }).cause;
@@ -241,13 +243,9 @@ function orpcErrorParser(error: Error, ctx: { handler?: string } = {}): DomainEr
 			message: msg,
 			userFriendlyMessage: msg,
 			actionRequired: "Use a different value or update the existing resource",
-			details: {
-				constraint: pg.constraint,
-				table: pg.table,
-				column,
-				value,
-				fieldErrors,
-			},
+			// Only what the form needs: table, constraint and the stored value stay
+			// in the log and Sentry (pgContext), never in the reply.
+			details: { fieldErrors },
 			fingerprint: ["pg_unique", pg.table ?? "unknown", column || pg.constraint || "unknown"],
 		};
 	}
@@ -260,12 +258,19 @@ function orpcErrorParser(error: Error, ctx: { handler?: string } = {}): DomainEr
 			httpStatus: 400,
 			message: "Invalid reference to related resource",
 			userFriendlyMessage: "The referenced resource does not exist",
-			details: { constraint: pg.constraint ?? "foreign_key", table: pg.table },
 			fingerprint: ["pg_fk", pg.table ?? "unknown", pg.constraint ?? msgPrefix(error.message, 40)],
 		};
 	}
 
-	if (dbMsg.includes("not found") || dbMsg.includes("does not exist")) {
+	// A missing row reads as 404; a missing column, table or function is the
+	// schema out of step with the code, a 500 that must reach Sentry. A
+	// deliberate oRPC refusal keeps its own code and words (below).
+	const isSchemaFault = /\b(column|relation|function|type|schema)\b.*does not exist/.test(dbMsg);
+	if (
+		!(error instanceof ORPCError) &&
+		!isSchemaFault &&
+		(dbMsg.includes("not found") || dbMsg.includes("does not exist"))
+	) {
 		return {
 			code: "NOT_FOUND",
 			httpStatus: 404,
@@ -291,11 +296,19 @@ function orpcErrorParser(error: Error, ctx: { handler?: string } = {}): DomainEr
 		// server fault.
 		const status =
 			statusByCode[error.code] ?? (error.status >= 400 && error.status < 500 ? error.status : 500);
+		// What the handler said with its refusal (REAUTH_REQUIRED's providers,
+		// LEAVE_TEAMS_FIRST's blockers, a limit's retryAfterSeconds) reaches the client.
+		const data = error.data;
+		const details =
+			data && typeof data === "object" && !Array.isArray(data)
+				? (data as Record<string, unknown>)
+				: undefined;
 		return {
 			code: error.code,
 			httpStatus: status,
 			message: error.message,
 			userFriendlyMessage: error.message,
+			...(details ? { details } : {}),
 			fingerprint: ["orpc", error.code.toLowerCase(), handler],
 		};
 	}
@@ -319,7 +332,10 @@ function orpcErrorParser(error: Error, ctx: { handler?: string } = {}): DomainEr
  */
 export function handleBoundaryError(error: unknown, handler: string) {
 	const err = error instanceof Error ? error : new Error(String(error));
-	const causeRaw = err instanceof ORPCError ? (err.cause ?? err) : err;
+	// A framework wrapper is unwrapped to what it wraps; a refusal a handler
+	// threw with its own data is the error itself.
+	const deliberate = err instanceof ORPCError && err.data !== undefined && err.data !== null;
+	const causeRaw = err instanceof ORPCError && !deliberate ? (err.cause ?? err) : err;
 	const cause = causeRaw instanceof Error ? causeRaw : new Error(String(causeRaw));
 
 	const domain: DomainError = {
@@ -361,7 +377,12 @@ export function handleBoundaryError(error: unknown, handler: string) {
 		429: "TOO_MANY_REQUESTS",
 		500: "INTERNAL_SERVER_ERROR",
 	};
-	const responseCode = (responseCodeByStatus[domain.httpStatus] ??
+	// A refusal a handler threw keeps its own code (REAUTH_REQUIRED,
+	// LEAVE_TEAMS_FIRST, ACCOUNT_DELETION_PENDING, CSRF_TOKEN_MISMATCH): clients
+	// branch on it. Everything else is named by its status.
+	const ownCode = cause instanceof ORPCError && domain.httpStatus < 500 ? cause.code : undefined;
+	const responseCode = (ownCode ??
+		responseCodeByStatus[domain.httpStatus] ??
 		"INTERNAL_SERVER_ERROR") as ConstructorParameters<typeof ORPCError>[0];
 
 	return new ORPCError(responseCode, {
