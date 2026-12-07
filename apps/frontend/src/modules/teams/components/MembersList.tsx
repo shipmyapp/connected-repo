@@ -41,7 +41,7 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 	const removeMutation = useMutation(
 		orpc.teams.removeTeamMember.mutationOptions({
 			onSuccess: () => {
-				toast.success("Member removed successfully");
+				toast.success("Member removed");
 				setRemoving(null);
 				onUpdate();
 			},
@@ -51,7 +51,7 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 	const updateRoleMutation = useMutation(
 		orpc.teams.updateMemberRole.mutationOptions({
 			onSuccess: () => {
-				toast.success("Role updated successfully");
+				toast.success("Role changed");
 				onUpdate();
 			},
 		}),
@@ -85,10 +85,7 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 	};
 
 	return (
-		<TableContainer
-			component={Paper}
-			sx={{ borderRadius: 3, overflow: "hidden", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }}
-		>
+		<TableContainer component={Paper} sx={{ borderRadius: 3, overflow: "hidden", boxShadow: 2 }}>
 			<Table>
 				<TableHead sx={{ bgcolor: "action.hover" }}>
 					<TableRow>

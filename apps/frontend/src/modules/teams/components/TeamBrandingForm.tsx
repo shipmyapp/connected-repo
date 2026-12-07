@@ -6,6 +6,7 @@ import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Card } from "@connected-repo/ui-mui/layout/Card";
 import { Grid } from "@connected-repo/ui-mui/layout/Grid";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import {
 	type TeamAppUpdateApiInput,
 	type TeamWithRole,
@@ -92,7 +93,7 @@ export function TeamBrandingForm({ team, canManage }: TeamBrandingFormProps) {
 				toast.success("Branding saved");
 			},
 			onError: (err) => {
-				toast.error(err.message || "Failed to save branding");
+				toast.error(describeError(err));
 			},
 		}),
 	);

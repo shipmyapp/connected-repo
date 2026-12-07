@@ -190,7 +190,7 @@ const link = new RPCLink<RpcCallContext>({
 			if (typeof window !== "undefined") {
 				// For auth errors, redirect to login ONLY if we're on a protected route
 				if (isAuthError) {
-					toast.error("Your session has expired. Please log in again.", { autoClose: 3000 });
+					toast.error("You're signed out. Sign in again.", { autoClose: 3000 });
 					// The server ended this session (expired, revoked from another
 					// device, account deletion): the offline copy of the user must not
 					// keep opening the app. The Dexie DB stays for a same-account sign-in.

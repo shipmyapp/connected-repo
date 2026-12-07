@@ -208,7 +208,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 								backdropFilter: "blur(4px)",
 								display: "flex",
 								alignItems: "center",
-								boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+								boxShadow: 2,
 								pointerEvents: "none",
 								zIndex: 2,
 							}}

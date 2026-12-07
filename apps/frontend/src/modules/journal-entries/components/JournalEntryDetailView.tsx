@@ -22,6 +22,7 @@ import HideImageIcon from "@mui/icons-material/HideImage";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import VideoFileIcon from "@mui/icons-material/VideoFile";
 import { IconButton, Tooltip } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -45,24 +46,24 @@ const getFileIcon = (fileName: string) => {
 		return {
 			icon: <PictureAsPdfIcon sx={{ fontSize: 48, color: "error.main" }} />,
 			label: "PDF",
-			bgcolor: "#fff5f5",
+			bgcolor: "error.lighter",
 		};
 	if (["mp4", "webm", "mov", "quicktime"].includes(ext || ""))
 		return {
 			icon: <VideoFileIcon sx={{ fontSize: 48, color: "primary.main" }} />,
 			label: "Video",
-			bgcolor: "#f0f7ff",
+			bgcolor: "primary.lighter",
 		};
 	if (["jpg", "jpeg", "png", "webp", "avif", "gif"].includes(ext || ""))
 		return {
 			icon: <HideImageIcon sx={{ fontSize: 48, color: "text.disabled" }} />,
 			label: "Image",
-			bgcolor: "#f5f5f5",
+			bgcolor: "action.hover",
 		};
 	return {
 		icon: <FilePresentIcon sx={{ fontSize: 48, color: "text.secondary" }} />,
 		label: "File",
-		bgcolor: "#fafafa",
+		bgcolor: "action.hover",
 	};
 };
 
@@ -150,7 +151,7 @@ export function JournalEntryDetailView({
 
 	const handleDeleteConfirm = async () => {
 		if (confirmationText.toLowerCase() !== "delete") {
-			setDeleteError('Please type "DELETE" to confirm');
+			setDeleteError("Type DELETE first.");
 			return;
 		}
 
@@ -159,9 +160,7 @@ export function JournalEntryDetailView({
 			navigate("/journal-entries", { replace: true });
 		} catch (error) {
 			setDeleteError(
-				error instanceof Error
-					? error.message
-					: "Failed to delete journal entry. Please try again.",
+				error instanceof Error ? error.message : "Couldn't delete the entry. Try again.",
 			);
 		}
 	};
@@ -223,10 +222,10 @@ export function JournalEntryDetailView({
 						spacing={2}
 						sx={{ mb: 3 }}
 					>
-						<Tooltip title={!canDelete ? deleteDisabledReason : "Delete Entry"}>
+						<Tooltip title={!canDelete ? deleteDisabledReason : "Delete entry"}>
 							<IconButton
 								color="error"
-								aria-label="Delete Entry"
+								aria-label="Delete entry"
 								disabled={!canDelete || isDeleting}
 								onClick={handleDeleteClick}
 								sx={{
@@ -367,7 +366,7 @@ export function JournalEntryDetailView({
 												left: 0,
 												right: 0,
 												bottom: 0,
-												bgcolor: "rgba(0,0,0,0.4)",
+												bgcolor: (theme) => alpha(theme.palette.common.black, 0.4),
 												display: "flex",
 												alignItems: "center",
 												justifyContent: "center",
@@ -405,10 +404,10 @@ export function JournalEntryDetailView({
 
 			{/* Delete Confirmation Dialog */}
 			<Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} maxWidth="sm" fullWidth>
-				<DialogTitle>Delete Journal Entry?</DialogTitle>
+				<DialogTitle>Delete this entry?</DialogTitle>
 				<DialogContent>
 					<DialogContentText sx={{ mb: 3 }}>
-						This action cannot be undone. To confirm deletion, please type{" "}
+						It can't be brought back. To delete it, type{" "}
 						<Typography component="span" fontWeight={600} color="error.main">
 							DELETE
 						</Typography>{" "}
@@ -416,7 +415,7 @@ export function JournalEntryDetailView({
 					</DialogContentText>
 					<TextField
 						fullWidth
-						label="Type DELETE to confirm"
+						label="Type DELETE"
 						value={confirmationText}
 						onChange={(e) => setConfirmationText(e.target.value)}
 						error={!!deleteError}
@@ -448,7 +447,7 @@ export function JournalEntryDetailView({
 							},
 						}}
 					>
-						{isDeleting ? "Deleting..." : "Delete Entry"}
+						{isDeleting ? "Deleting…" : "Delete entry"}
 					</Button>
 				</DialogActions>
 			</Dialog>

@@ -8,6 +8,7 @@ import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Card } from "@connected-repo/ui-mui/layout/Card";
 import { Divider } from "@connected-repo/ui-mui/layout/Divider";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
+import { describeError } from "@connected-repo/ui-mui/utils/rpc_errors";
 import type {
 	ConnectedApp,
 	ConnectedAppScopeDto,
@@ -80,7 +81,7 @@ function AppRow({ app }: { app: ConnectedApp }) {
 				toast.success(CONNECTED_APPS_COPY.narrowed);
 				await refresh();
 			},
-			onError: (error) => toast.error(error.message),
+			onError: (error) => toast.error(describeError(error)),
 		}),
 	);
 	const title = app.isKnownPlatform
