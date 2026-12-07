@@ -3,8 +3,8 @@
 // Dockerfiles' build args, the compose files and the deploy env files agree.
 // Every variable the code reads is declared once per file it belongs in, and
 // nothing is declared that nothing reads. Also: the three Dockerfiles' shared
-// install stages are identical (one dependency install for every image). Run
-// in CI; prints each mismatch and exits 1 when there is one.
+// install stages are identical (one dependency install for every image) and
+// prune with the root's turbo version. Run in CI; prints each mismatch and exits 1 when there is one.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -227,6 +227,11 @@ if (shared === null) problems.push(`${firstImage}: the shared install stages are
 for (const file of otherImages)
 	if (sharedStages(file) !== shared)
 		problems.push(`${file}: its shared install stages differ from ${firstImage}'s`);
+// The images prune with the turbo the repository builds with (the root's devDependency).
+const turboRange = JSON.parse(read("package.json")).devDependencies.turbo;
+const imageTurbo = shared?.match(/turbo@(\S+)/)?.[1];
+if (imageTurbo !== turboRange.replace(/^\^/, ""))
+	problems.push(`${firstImage}: installs turbo@${imageTurbo}, the root package.json has turbo ${turboRange}`);
 
 if (problems.length > 0) {
 	console.error(`check:deploy: ${problems.length} problem(s)\n${problems.map((p) => `  - ${p}`).join("\n")}`);
