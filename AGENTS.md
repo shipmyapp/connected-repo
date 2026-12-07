@@ -129,7 +129,7 @@ A change that collects new personal data, adds a processor or a cookie updates `
 - **Icons and install pictures**: `yarn workspace @connected-repo/frontend generate:icons`, `yarn workspace @connected-repo/frontend install:shots`
 - **Provider tokens**: `yarn workspace @connected-repo/backend auth:encrypt-tokens` (once per environment, for rows stored before encryption)
 - **Dependencies**: refreshed on 2026-11-16; every direct dependency is on its latest release except these, deferred:
-  - MUI 9 (`@mui/material`, `@mui/icons-material` 9.5.0): `material-react-table` 3.2.1, its last release, passes props MUI 9 removed (`MenuListProps`, `TextField` `InputProps`/`SelectProps`/`inputProps`, pagination `SelectProps`). Unblocks with an MRT release for MUI 9, or replacing MRT.
+  - MUI 9 (`@mui/material`, `@mui/icons-material`): its blocker, `material-react-table` (no MUI 9 release), was replaced by ui-mui's `table/DataTable` on `@mui/x-data-grid` (MIT, MUI 7 or 9) on 2026-12-07.
   - `@opentelemetry/api` 1.10.0 and `@opentelemetry/instrumentation` 0.301.2 (peer of `@orpc/otel`): Firebase's Crashlytics pins `@opentelemetry/api` to exactly 1.9.1, and a second copy next to it splits the backend's `node_modules` (two `@better-auth/core` copies, broken types). The backend stays on 1.9.1 and on `instrumentation` 0.223.2, the last release that accepts it. Moves when Firebase does.
   - Yarn 4 (or pnpm): new lockfile, `.yarnrc.yml`, every Dockerfile stage and the CI cache; an owner decision.
   - MCP SDK v2 (the `@modelcontextprotocol/server` split packages, 2.x) and `@modelcontextprotocol/ext-apps` 2: not needed; `@modelcontextprotocol/sdk` stays on 1.x.

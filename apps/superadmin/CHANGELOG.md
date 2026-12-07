@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Private app subdomain card on the team page.
 
 ### Changed
+- The Users, Teams, team members and Audit tables use ui-mui `table/DataTable` (MUI X Data Grid) in place of Material React Table: search, filter, CSV download, and rows that grow to fit their chips and buttons.
 
 - Vite 8, react-router 8.
 - zod runs jitless (`src/zod-jitless.ts`); nginx resolves the backend per request.

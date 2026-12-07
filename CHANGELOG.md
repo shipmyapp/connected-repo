@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Console, Users: where each person has the app installed, where they tried and stopped, and when they last opened it installed, with a filter to find whom to call and help, and each person's devices (from MyPropInfo).
 
 ### Changed
+- Tables (console lists, the journal table view) run on MUI X Data Grid behind ui-mui's `table/DataTable` and its `DataColumn<T>` type; `material-react-table`, which has no MUI 9 release, is gone. Rows grow with their content, and the console tables have a search box, column and filter buttons, and CSV download.
 - Advisories: `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`, and `vite-plugin-pwa` as a dev dependency, take production dependencies to no high or critical advisory. Biome refuses `@ts-ignore`.
 - Both nginx images resolve the backend (and the Sentry ingest) per request, so a backend that is down or not yet on the network no longer keeps them from starting.
 - **Upgrade note:** every production and staging deployment serves the application MCP at `https://mcp.<root>/mcp`. Set `MCP_PUBLIC_URL=https://mcp.<root>` (the backend refuses to boot without it; compose refuses to start the frontend without it). `VITE_API_URL` may be left blank: it defaults to `WEBAPP_URL`.

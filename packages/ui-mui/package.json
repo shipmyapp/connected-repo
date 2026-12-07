@@ -7,11 +7,11 @@
 		"@emotion/styled": "^11.14.1",
 		"@mui/icons-material": "^7.3.11",
 		"@mui/material": "^7.3.11",
+		"@mui/x-data-grid": "^9.19.0",
 		"@types/node": "^26.6.6",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
 		"dayjs": "^1.11.23",
-		"material-react-table": "^3.2.1",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-hook-form": "^7.92.0",
@@ -49,11 +49,6 @@
 			"import": "./dist/layout/*.js",
 			"types": "./src/layout/*.tsx"
 		},
-		"./mrt/*": {
-			"default": "./dist/mrt/*.js",
-			"import": "./dist/mrt/*.js",
-			"types": "./src/mrt/*.tsx"
-		},
 		"./navigation/*": {
 			"default": "./dist/navigation/*.js",
 			"import": "./dist/navigation/*.js",
@@ -63,6 +58,11 @@
 			"default": "./dist/rhf-form/*.js",
 			"import": "./dist/rhf-form/*.js",
 			"types": "./src/rhf-form/*.tsx"
+		},
+		"./table/*": {
+			"default": "./dist/table/*.js",
+			"import": "./dist/table/*.js",
+			"types": "./src/table/*.tsx"
 		},
 		"./theme/*": {
 			"default": "./dist/theme/*.js",
@@ -83,8 +83,8 @@
 		"@hookform/resolvers": "^7.0.6",
 		"@mui/icons-material": "^7.3.4",
 		"@mui/material": "^7.3.4",
+		"@mui/x-data-grid": "^9.19.0",
 		"dayjs": "^1.11.19",
-		"material-react-table": "3.2.1",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
 		"react-hook-form": "^7.66.0",

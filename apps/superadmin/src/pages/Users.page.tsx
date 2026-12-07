@@ -7,7 +7,7 @@ import { ToggleButton } from "@connected-repo/ui-mui/form/ToggleButton";
 import { ToggleButtonGroup } from "@connected-repo/ui-mui/form/ToggleButtonGroup";
 import { PageHeader } from "@connected-repo/ui-mui/layout/PageHeader";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
-import { DataTable } from "@connected-repo/ui-mui/mrt/DataTable";
+import { type DataColumn, DataTable } from "@connected-repo/ui-mui/table/DataTable";
 import { purgeAfterOf } from "@connected-repo/zod-schemas/account.zod";
 import type { SuperAdminAppFilter } from "@connected-repo/zod-schemas/super_admin.zod";
 import {
@@ -18,12 +18,11 @@ import { SignOutEverywhereDialog } from "@superadmin/components/SignOutEverywher
 import { PLATFORM_LABEL, UserDevicesDialog } from "@superadmin/components/UserDevicesDialog";
 import { orpc, type SuperAdminOutputs } from "@superadmin/utils/orpc.client";
 import { useQuery } from "@tanstack/react-query";
-import type { MRT_ColumnDef, MRT_Row } from "material-react-table";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 type UserRow = SuperAdminOutputs["listUsers"]["rows"][number];
 
-type RowCellProps = { row: MRT_Row<UserRow> };
+type RowCellProps = { user: UserRow };
 
 /** What the row buttons open; the page provides it around the table. */
 type UserActions = {
@@ -38,9 +37,9 @@ const UserActionsContext = createContext<UserActions>({
 });
 
 /** Where the app is installed, or where it was wanted and never arrived (to call and help). */
-function AppCell({ row }: RowCellProps) {
+function AppCell({ user }: RowCellProps) {
 	const { devices } = useContext(UserActionsContext);
-	const app = row.original.app;
+	const app = user.app;
 	const installed = app.installedOn.map((platform) => PLATFORM_LABEL[platform]).join(" · ");
 	const tried = app.triedOn.map((platform) => PLATFORM_LABEL[platform]).join(" · ");
 	return (
@@ -52,7 +51,7 @@ function AppCell({ row }: RowCellProps) {
 			)}{" "}
 			{tried && <Chip size="small" color="warning" label={`Tried: ${tried}`} />}{" "}
 			{app.devices > 0 && (
-				<Button size="small" onClick={() => devices(row.original)}>
+				<Button size="small" onClick={() => devices(user)}>
 					{app.devices} device{app.devices === 1 ? "" : "s"}
 				</Button>
 			)}
@@ -60,76 +59,65 @@ function AppCell({ row }: RowCellProps) {
 	);
 }
 
-function DeletionCell({ row }: RowCellProps) {
+function DeletionCell({ user }: RowCellProps) {
 	const { deletion } = useContext(UserActionsContext);
-	const requestedAt = row.original.deletionRequestedAt;
+	const requestedAt = user.deletionRequestedAt;
 	if (requestedAt === null) return "—";
 	return (
 		<>
 			Scheduled · <When at={purgeAfterOf(requestedAt)} />{" "}
-			<Button size="small" onClick={() => deletion(row.original, "cancel")}>
+			<Button size="small" onClick={() => deletion(user, "cancel")}>
 				Keep
 			</Button>
-			<Button size="small" color="error" onClick={() => deletion(row.original, "purge")}>
+			<Button size="small" color="error" onClick={() => deletion(user, "purge")}>
 				Delete now
 			</Button>
 		</>
 	);
 }
 
-function SignOutCell({ row }: RowCellProps) {
+function SignOutCell({ user }: RowCellProps) {
 	const { signOut } = useContext(UserActionsContext);
 	return (
-		<Button size="small" color="error" onClick={() => signOut(row.original)}>
+		<Button size="small" color="error" onClick={() => signOut(user)}>
 			Sign out everywhere
 		</Button>
 	);
 }
 
-const columns: MRT_ColumnDef<UserRow>[] = [
-	{ accessorKey: "name", header: "Name" },
-	{ id: "email", header: "Email", accessorFn: (u) => u.email ?? "—" },
-	{ id: "phone", header: "Phone", accessorFn: (u) => u.phoneNumber ?? "—" },
+const columns: DataColumn<UserRow>[] = [
+	{ id: "name", header: "Name", value: (u) => u.name },
+	{ id: "email", header: "Email", value: (u) => u.email ?? "—" },
+	{ id: "phone", header: "Phone", value: (u) => u.phoneNumber ?? "—" },
 	{
-		accessorKey: "createdAt",
+		id: "createdAt",
 		header: "Signed up",
-		Cell: ({ row }) => <When at={row.original.createdAt} />,
+		value: (u) => u.createdAt,
+		cell: (u) => <When at={u.createdAt} />,
 	},
 	{
 		id: "app",
 		header: "App",
-		accessorFn: (u) => u.app.installedOn.length,
-		Cell: AppCell,
+		minWidth: 200,
+		value: (u) => u.app.installedOn.length,
+		cell: (u) => <AppCell user={u} />,
 	},
 	{
 		id: "lastOpened",
 		header: "Last opened installed",
-		accessorFn: (u) => u.app.lastOpenedInstalledAt ?? 0,
-		Cell: ({ row }) =>
-			row.original.app.lastOpenedInstalledAt === null ? (
-				"—"
-			) : (
-				<When at={row.original.app.lastOpenedInstalledAt} />
-			),
+		value: (u) => u.app.lastOpenedInstalledAt ?? 0,
+		cell: (u) =>
+			u.app.lastOpenedInstalledAt === null ? "—" : <When at={u.app.lastOpenedInstalledAt} />,
 	},
 	{
 		id: "deletion",
 		header: "Deletion",
-		accessorFn: (u) => u.deletionRequestedAt ?? 0,
-		Cell: DeletionCell,
+		minWidth: 200,
+		value: (u) => u.deletionRequestedAt ?? 0,
+		cell: (u) => <DeletionCell user={u} />,
 	},
-	{
-		accessorKey: "id",
-		header: "User id",
-		Cell: ({ row }) => <code>{row.original.id}</code>,
-	},
-	{
-		id: "actions",
-		header: "",
-		enableSorting: false,
-		enableColumnFilter: false,
-		Cell: SignOutCell,
-	},
+	{ id: "id", header: "User id", value: (u) => u.id, cell: (u) => <code>{u.id}</code> },
+	{ id: "actions", header: "", width: 190, cell: (u) => <SignOutCell user={u} /> },
 ];
 
 /** Every account, newest first; the search runs on the server (name or email). */
@@ -204,6 +192,7 @@ export default function UsersPage() {
 				{(d) => (
 					<UserActionsContext.Provider value={actions}>
 						<DataTable
+							label="Users"
 							columns={columns}
 							data={d.rows}
 							initialSort={{ id: "createdAt", desc: true }}

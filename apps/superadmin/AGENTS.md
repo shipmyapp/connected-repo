@@ -27,7 +27,7 @@
 |---|---|---|---|
 | [ADR-A01] | Same sign-in, shared cookie | Accepted | Google through the app's Better Auth; the OAuth callback is on the app's host, so production shares the session via `PROD_COOKIE_DOMAIN`. |
 | [ADR-A02] | One proxy prefix | Accepted | The console's RPC lives under `/api/super-admin`, so its proxy forwards `/api/*` only. |
-| [ADR-A03] | ui-mui's peers are listed here | Accepted | `dayjs`, `material-react-table`, `react-toastify` are dependencies of this app although it reaches them through ui-mui: a pruned image installs this app's dependencies. |
+| [ADR-A03] | ui-mui's peers are listed here | Accepted | `dayjs`, `@mui/x-data-grid`, `react-toastify` are dependencies of this app although it reaches them through ui-mui: a pruned image installs this app's dependencies. |
 | [ADR-A04] | Every destructive act is confirmed | Accepted | Deletes and sign-outs go through `ConfirmDialog`; failures show `describeError`'s sentence. |
 | [ADR-A05] | Every change is on record | Accepted | Each super-admin mutation is written as `withOperatorAudit(context, { action, targetKind, targetId, reason?, before, apply })` on the backend; the Audit page lists the trail. A new console action without it is not finished. |
 

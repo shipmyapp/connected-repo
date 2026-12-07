@@ -1,12 +1,11 @@
 import { Typography } from "@connected-repo/ui-mui/data-display/Typography";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
-import { MaterialReactTable } from "@connected-repo/ui-mui/mrt/MaterialReactTable";
+import { type DataColumn, DataTable } from "@connected-repo/ui-mui/table/DataTable";
 import type { FileSelectAll } from "@connected-repo/zod-schemas/file.zod";
 import type { JournalEntrySelectAll } from "@connected-repo/zod-schemas/journal_entry.zod";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import { Tooltip } from "@mui/material";
-import type { MRT_Cell, MRT_ColumnDef, MRT_Row } from "material-react-table";
 import { useMemo } from "react";
 
 interface JournalEntryTableViewProps {
@@ -61,9 +60,6 @@ function MultipleTableThumbnails({ attachments }: { attachments: FileSelectAll[]
 
 type JournalEntryRow = JournalEntrySelectAll & { attachments: FileSelectAll[] };
 
-type RowCellProps = { row: MRT_Row<JournalEntryRow> };
-type ValueCellProps = { cell: MRT_Cell<JournalEntryRow> };
-
 const truncateContent = (content: string, maxLength = 100) => {
 	if (content.length <= maxLength) return content;
 	return `${content.substring(0, maxLength)}...`;
@@ -78,33 +74,13 @@ const formatDate = (date: number | string | Date) =>
 		minute: "2-digit",
 	});
 
-function ThumbnailsCell({ row }: RowCellProps) {
-	return <MultipleTableThumbnails attachments={row.original.attachments} />;
-}
-
-function PromptCell({ cell }: ValueCellProps) {
-	return (
-		<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-			{cell.getValue<string>() || "Journal Entry"}
-		</Box>
-	);
-}
-
-function ContentCell({ cell }: ValueCellProps) {
-	return (
-		<Box sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-			{truncateContent(cell.getValue<string>())}
-		</Box>
-	);
-}
-
-function DateCell({ row, cell }: RowCellProps & ValueCellProps) {
-	const attachmentCount = row.original.attachments.length;
+function DateCell({ entry }: { entry: JournalEntryRow }) {
+	const attachmentCount = entry.attachments.length;
 	return (
 		<Box
 			sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}
 		>
-			<Box component="span">{formatDate(cell.getValue<number>())}</Box>
+			<Box component="span">{formatDate(entry.createdAt)}</Box>
 			{attachmentCount > 0 && (
 				<Tooltip title={`${attachmentCount} attachments`}>
 					<Box sx={{ display: "flex", alignItems: "center", color: "text.secondary", ml: 1 }}>
@@ -119,18 +95,38 @@ function DateCell({ row, cell }: RowCellProps & ValueCellProps) {
 	);
 }
 
-const columns: MRT_ColumnDef<JournalEntryRow>[] = [
+const columns: DataColumn<JournalEntryRow>[] = [
 	{
-		accessorKey: "id",
+		id: "attachments",
 		header: "",
-		size: 50,
-		enableSorting: false,
-		enableColumnFilter: false,
-		Cell: ThumbnailsCell,
+		width: 90,
+		cell: (entry) => <MultipleTableThumbnails attachments={entry.attachments} />,
 	},
-	{ accessorKey: "prompt", header: "Prompt", size: 200, Cell: PromptCell },
-	{ accessorKey: "content", header: "Entry Preview", size: 400, Cell: ContentCell },
-	{ accessorKey: "createdAt", header: "Date", size: 180, Cell: DateCell },
+	{
+		id: "prompt",
+		header: "Prompt",
+		minWidth: 160,
+		value: (entry) => entry.prompt || "Journal Entry",
+	},
+	{
+		id: "content",
+		header: "Entry Preview",
+		flex: 2,
+		minWidth: 200,
+		value: (entry) => entry.content,
+		cell: (entry) => (
+			<Box sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+				{truncateContent(entry.content)}
+			</Box>
+		),
+	},
+	{
+		id: "createdAt",
+		header: "Date",
+		width: 200,
+		value: (entry) => entry.createdAt,
+		cell: (entry) => <DateCell entry={entry} />,
+	},
 ];
 
 export function JournalEntryTableView({
@@ -144,36 +140,14 @@ export function JournalEntryTableView({
 	);
 
 	return (
-		<MaterialReactTable
+		<DataTable
+			label="Journal entries"
 			columns={columns}
 			data={rows}
-			enableColumnActions={false}
-			enableColumnFilters={false}
-			enableSorting={true}
-			enableDensityToggle={false}
-			enableFullScreenToggle={false}
-			enableHiding={false}
-			initialState={{
-				density: "comfortable",
-				sorting: [{ id: "createdAt", desc: true }],
-			}}
-			muiTableBodyRowProps={({ row }) => ({
-				onClick: () => onEntryClick(row.original.id),
-				sx: {
-					cursor: "pointer",
-					transition: "background-color 0.2s ease-in-out",
-					"&:hover": {
-						backgroundColor: "action.hover",
-					},
-				},
-			})}
-			muiTablePaperProps={{
-				sx: {
-					border: "1px solid",
-					borderColor: "divider",
-					boxShadow: "none",
-				},
-			}}
+			density="comfortable"
+			toolbar={false}
+			initialSort={{ id: "createdAt", desc: true }}
+			onRowClick={(entry) => onEntryClick(entry.id)}
 		/>
 	);
 }

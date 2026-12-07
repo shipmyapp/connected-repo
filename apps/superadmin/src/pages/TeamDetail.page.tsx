@@ -6,50 +6,42 @@ import { Button } from "@connected-repo/ui-mui/form/Button";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { PageHeader } from "@connected-repo/ui-mui/layout/PageHeader";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
-import { DataTable } from "@connected-repo/ui-mui/mrt/DataTable";
+import { type DataColumn, DataTable } from "@connected-repo/ui-mui/table/DataTable";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { SubdomainCard } from "@superadmin/components/SubdomainCard";
 import { orpc, type SuperAdminOutputs } from "@superadmin/utils/orpc.client";
 import { useQuery } from "@tanstack/react-query";
-import type { MRT_ColumnDef } from "material-react-table";
 import { Link as RouterLink, useParams } from "react-router";
 
 type Member = SuperAdminOutputs["getTeam"]["members"][number];
 
-const memberColumns: MRT_ColumnDef<Member>[] = [
+const memberColumns: DataColumn<Member>[] = [
 	{
 		id: "name",
 		header: "Name",
-		accessorFn: (m) => m.userName ?? "",
-		Cell: ({ row }) =>
-			row.original.userName ?? <Typography color="text.disabled">Invited</Typography>,
+		value: (m) => m.userName ?? "",
+		cell: (m) => m.userName ?? <Typography color="text.disabled">Invited</Typography>,
 	},
+	{ id: "contact", header: "Email / phone", value: (m) => m.email ?? m.phoneNumber ?? "—" },
 	{
-		id: "contact",
-		header: "Email / phone",
-		accessorFn: (m) => m.email ?? m.phoneNumber ?? "—",
-	},
-	{
-		accessorKey: "role",
+		id: "role",
 		header: "Role",
-		Cell: ({ row }) => (
+		value: (m) => m.role,
+		cell: (m) => (
 			<Chip
-				label={row.original.role}
+				label={m.role}
 				size="small"
 				variant="outlined"
-				color={row.original.role === "Owner" ? "primary" : "default"}
+				color={m.role === "Owner" ? "primary" : "default"}
 			/>
 		),
 	},
+	{ id: "addedAt", header: "Added", value: (m) => m.addedAt, cell: (m) => <When at={m.addedAt} /> },
 	{
-		accessorKey: "addedAt",
-		header: "Added",
-		Cell: ({ row }) => <When at={row.original.addedAt} />,
-	},
-	{
-		accessorKey: "joinedAt",
+		id: "joinedAt",
 		header: "Joined",
-		Cell: ({ row }) => <When at={row.original.joinedAt} />,
+		value: (m) => m.joinedAt,
+		cell: (m) => <When at={m.joinedAt} />,
 	},
 ];
 
@@ -88,6 +80,7 @@ export default function TeamDetailPage() {
 								Members ({members.length})
 							</Typography>
 							<DataTable
+								label="Members"
 								columns={memberColumns}
 								data={members}
 								initialSort={{ id: "addedAt", desc: false }}

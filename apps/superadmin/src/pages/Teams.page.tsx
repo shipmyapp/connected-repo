@@ -4,44 +4,43 @@ import { QueryState } from "@connected-repo/ui-mui/feedback/QueryState";
 import { TextField } from "@connected-repo/ui-mui/form/TextField";
 import { PageHeader } from "@connected-repo/ui-mui/layout/PageHeader";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
-import { DataTable } from "@connected-repo/ui-mui/mrt/DataTable";
+import { type DataColumn, DataTable } from "@connected-repo/ui-mui/table/DataTable";
 import Link from "@mui/material/Link";
 import { orpc, type SuperAdminOutputs } from "@superadmin/utils/orpc.client";
 import { useQuery } from "@tanstack/react-query";
-import type { MRT_ColumnDef } from "material-react-table";
 import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router";
 
 type TeamRow = SuperAdminOutputs["listTeams"]["rows"][number];
 
-const numeric = { align: "right" as const, sx: { fontVariantNumeric: "tabular-nums" } };
-
-const columns: MRT_ColumnDef<TeamRow>[] = [
+const columns: DataColumn<TeamRow>[] = [
 	{
-		accessorKey: "name",
+		id: "name",
 		header: "Team",
-		Cell: ({ row }) => (
+		value: (team) => team.name,
+		cell: (team) => (
 			<Stack direction="row" spacing={1} alignItems="center">
-				<Link component={RouterLink} to={`/teams/${row.original.id}`}>
-					{row.original.name}
+				<Link component={RouterLink} to={`/teams/${team.id}`}>
+					{team.name}
 				</Link>
-				{row.original.personalTeamForUserId && (
-					<Chip label="Personal" size="small" variant="outlined" />
-				)}
+				{team.personalTeamForUserId && <Chip label="Personal" size="small" variant="outlined" />}
 			</Stack>
 		),
 	},
-	{ id: "owner", header: "Owner", accessorFn: (row) => row.ownerEmail ?? "—" },
+	{ id: "owner", header: "Owner", value: (team) => team.ownerEmail ?? "—" },
 	{
-		accessorKey: "memberCount",
+		id: "memberCount",
 		header: "Members",
-		muiTableBodyCellProps: numeric,
-		muiTableHeadCellProps: { align: "right" },
+		align: "right",
+		width: 110,
+		value: (team) => team.memberCount,
+		cell: (team) => <span style={{ fontVariantNumeric: "tabular-nums" }}>{team.memberCount}</span>,
 	},
 	{
-		accessorKey: "createdAt",
+		id: "createdAt",
 		header: "Created",
-		Cell: ({ row }) => <When at={row.original.createdAt} />,
+		value: (team) => team.createdAt,
+		cell: (team) => <When at={team.createdAt} />,
 	},
 ];
 
@@ -81,6 +80,7 @@ export default function TeamsPage() {
 			<QueryState query={teams} isEmpty={(d) => d.rows.length === 0} emptyText="No teams match.">
 				{(d) => (
 					<DataTable
+						label="Teams"
 						columns={columns}
 						data={d.rows}
 						initialSort={{ id: "createdAt", desc: true }}
