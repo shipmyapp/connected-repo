@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Its own production image (`Dockerfile`, nginx proxying only `/api/auth/` and `/api/super-admin/`, 404 for the rest of `/api/`, never framed or indexed).
+- Users: an App column and filter (Everyone, Not installed, Tried, Installed) and a person's devices (installed, probably uninstalled, tried with the reason given, push, first and last seen).
 
 - Users: a "Deletion" column ("Scheduled · <date>") with Keep and Delete now for an account that asked, each with a reason in the audit trail.
 

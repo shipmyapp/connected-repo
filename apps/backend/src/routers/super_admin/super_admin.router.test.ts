@@ -4,6 +4,7 @@ import { isSessionRevoked } from "@backend/modules/auth/services/revoked_session
 import { superAdminRouter } from "@backend/routers/super_admin/super_admin.router";
 import { createUserAndLogin } from "@backend/test/utils/user-auth.utils";
 import { createRouterClient, type RouterClient } from "@orpc/server";
+import { ulid } from "ulid";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The allowlist is read from env when the procedure module loads, so the
@@ -103,6 +104,65 @@ describe("Super-admin router", () => {
 
 		const byEmail = await superAdmin.listUsers({ search: "SEARCHABLE@example" });
 		expect(byEmail.rows.map((u) => u.name)).toEqual(["Zelda Searchable"]);
+	});
+
+	it("shows each person's app installs, filters by them, and lists a person's devices", async () => {
+		const now = Date.now();
+		const day = 24 * 60 * 60 * 1000;
+		const device = (userId: string, fields: Partial<Parameters<typeof db.devices.create>[0]>) =>
+			db.devices.create({
+				id: ulid(),
+				userId,
+				deviceKey: `k_${ulid()}`,
+				platform: "android",
+				firstSeenAt: now - 10 * day,
+				lastSeenAt: now,
+				...fields,
+			});
+		const installed = await createUserAndLogin({ email: "app.installed@example.test" });
+		await device(installed.user.id, {
+			platform: "ios",
+			isStandalone: true,
+			openedInstalledAt: now - day,
+			pushPermission: "granted",
+			fcmToken: "secret-push-address",
+		});
+		const tried = await createUserAndLogin({ email: "app.tried@example.test" });
+		await device(tried.user.id, { installTries: { stepsAt: now - day } });
+		const none = await createUserAndLogin({ email: "app.none@example.test" });
+
+		const all = await superAdmin.listUsers({ search: "app." });
+		const app = (email: string) => all.rows.find((row) => row.email === email)?.app;
+		expect(app("app.installed@example.test")).toMatchObject({
+			installedOn: ["ios"],
+			triedOn: [],
+			lastOpenedInstalledAt: now - day,
+			push: "granted",
+			devices: 1,
+		});
+		expect(app("app.tried@example.test")).toMatchObject({ installedOn: [], triedOn: ["android"] });
+		expect(app("app.none@example.test")).toEqual({
+			installedOn: [],
+			triedOn: [],
+			lastOpenedInstalledAt: null,
+			push: null,
+			devices: 0,
+		});
+
+		const emails = async (filter: "installed" | "not_installed" | "tried") =>
+			(await superAdmin.listUsers({ search: "app.", app: filter })).rows.map((row) => row.email);
+		expect(await emails("installed")).toEqual(["app.installed@example.test"]);
+		expect((await emails("not_installed")).sort()).toEqual([
+			"app.none@example.test",
+			"app.tried@example.test",
+		]);
+		expect(await emails("tried")).toEqual(["app.tried@example.test"]);
+
+		const devices = await superAdmin.listUserDevices({ userId: installed.user.id });
+		expect(devices).toHaveLength(1);
+		expect(devices[0]).toMatchObject({ platform: "ios", installedHere: true, pushOn: true });
+		expect(JSON.stringify(devices)).not.toContain("secret-push-address");
+		expect(await superAdmin.listUserDevices({ userId: none.user.id })).toEqual([]);
 	});
 
 	it("sets, lists and deletes a feature flag", async () => {

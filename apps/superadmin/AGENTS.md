@@ -18,7 +18,7 @@
 | `/denied` | Signed in but not on the allowlist |
 | `/teams` | All teams, newest first, server search by name; owner, members, created |
 | `/teams/:teamId` | The team and its members (invited-but-not-signed-up shown as "Invited"); the private app subdomain (`SubdomainCard` → `assignTeamSlug`, audited; moving or withdrawing one asks first) |
-| `/users` | All accounts, newest first, server search by name or email; "Sign out everywhere" per account (confirmed, with a reason) |
+| `/users` | All accounts, newest first, server search by name or email; an App column (installed on which kinds of device, tried and not installed, last opened installed) with a filter (Everyone, Not installed, Tried, Installed), and each person's devices (`listUserDevices`, read only, never a push address); "Sign out everywhere" per account (confirmed, with a reason) |
 | `/flags` | Feature flags: global and per-team rows, toggle, delete (confirmed) |
 | `/audit` | Every console change, newest first: who, action, target, before → after, reason, IP |
 

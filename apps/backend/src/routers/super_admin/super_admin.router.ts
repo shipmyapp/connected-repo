@@ -1,4 +1,5 @@
 import { db } from "@backend/db/db";
+import { devicesForAdmin } from "@backend/modules/devices/services/admin_devices.devices.service";
 import { drainObjectDeletions } from "@backend/modules/files/services/object_deletion.files.service";
 import {
 	deleteFeatureFlag,
@@ -36,6 +37,9 @@ import {
 	superAdminRevokeSessionsInputZod,
 	superAdminTeamDetailZod,
 	superAdminTeamListOutputZod,
+	superAdminUserDevicesInputZod,
+	superAdminUserDevicesOutputZod,
+	superAdminUserListInputZod,
 	superAdminUserListOutputZod,
 } from "@connected-repo/zod-schemas/super_admin.zod";
 import {
@@ -121,9 +125,16 @@ const assignTeamSlug = rpcSuperAdminProcedure
 
 const listUsers = rpcSuperAdminProcedure
 	.route({ method: "GET", tags: ["SuperAdmin"] })
-	.input(superAdminListInputZod)
+	.input(superAdminUserListInputZod)
 	.output(superAdminUserListOutputZod)
 	.handler(async ({ input }) => await listUsersForAdmin(input));
+
+/** One account's devices: installs, install tries and push, to call and help (read only). */
+const listUserDevices = rpcSuperAdminProcedure
+	.route({ method: "GET", tags: ["SuperAdmin"] })
+	.input(superAdminUserDevicesInputZod)
+	.output(superAdminUserDevicesOutputZod)
+	.handler(async ({ input }) => await devicesForAdmin(input.userId));
 
 const revokeUserSessions = rpcSuperAdminProcedure
 	.route({ method: "POST", tags: ["SuperAdmin"] })
@@ -309,6 +320,7 @@ export const superAdminRouter = {
 	getTeam,
 	assignTeamSlug,
 	listUsers,
+	listUserDevices,
 	revokeUserSessions,
 	cancelAccountDeletion,
 	purgeAccountNow,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appPlatformZod, devicePermissionZod, installTryZod } from "./device.zod.js";
 import { teamMemberRoleZod } from "./enums.zod.js";
 import { teamAppSelectAllZod } from "./team_app.zod.js";
 import { zInteger, zString, zTimeEpoch } from "./zod_utils.js";
@@ -42,6 +43,30 @@ export const superAdminTeamDetailZod = z.object({
 });
 export type SuperAdminTeamDetail = z.infer<typeof superAdminTeamDetailZod>;
 
+/** The Users page's App filter: where to look for people to call and help. */
+export const superAdminAppFilterZod = z.enum(["installed", "not_installed", "tried"]);
+export type SuperAdminAppFilter = z.infer<typeof superAdminAppFilterZod>;
+
+export const superAdminUserListInputZod = superAdminListInputZod.extend({
+	app: superAdminAppFilterZod.optional(),
+});
+export type SuperAdminUserListInput = z.infer<typeof superAdminUserListInputZod>;
+
+/**
+ * One account's app, across its devices (`devices`, root ADR-042): the kinds
+ * of device it is installed on (and not probably uninstalled), the kinds it
+ * was wanted on and never arrived, when it was last opened installed, and
+ * push ("granted" when any device allows it).
+ */
+export const superAdminAppSummaryZod = z.object({
+	installedOn: z.array(appPlatformZod),
+	triedOn: z.array(appPlatformZod),
+	lastOpenedInstalledAt: zTimeEpoch.nullable(),
+	push: devicePermissionZod.nullable(),
+	devices: zInteger(0),
+});
+export type SuperAdminAppSummary = z.infer<typeof superAdminAppSummaryZod>;
+
 export const superAdminUserRowZod = z.object({
 	id: z.uuid(),
 	name: z.string(),
@@ -49,6 +74,7 @@ export const superAdminUserRowZod = z.object({
 	phoneNumber: z.string().nullable(),
 	createdAt: zTimeEpoch,
 	deletionRequestedAt: zTimeEpoch.nullable(),
+	app: superAdminAppSummaryZod,
 });
 export type SuperAdminUserRow = z.infer<typeof superAdminUserRowZod>;
 
@@ -57,6 +83,31 @@ export const superAdminUserListOutputZod = z.object({
 	total: zInteger(0),
 });
 export type SuperAdminUserListOutput = z.infer<typeof superAdminUserListOutputZod>;
+
+/** One of an account's devices, as the console shows it. Never its push address or device key. */
+export const superAdminUserDeviceZod = z.object({
+	id: z.ulid(),
+	platform: appPlatformZod,
+	browser: z.string().nullable(),
+	os: z.string().nullable(),
+	osVersion: z.string().nullable(),
+	model: z.string().nullable(),
+	isStandalone: z.boolean(),
+	installedHere: z.boolean(),
+	probablyUninstalled: z.boolean(),
+	installedAt: zTimeEpoch.nullable(),
+	openedInstalledAt: zTimeEpoch.nullable(),
+	pushPermission: devicePermissionZod.nullable(),
+	pushOn: z.boolean(),
+	installTries: installTryZod.nullable(),
+	triedWithoutInstall: z.boolean(),
+	firstSeenAt: zTimeEpoch,
+	lastSeenAt: zTimeEpoch,
+});
+export type SuperAdminUserDevice = z.infer<typeof superAdminUserDeviceZod>;
+
+export const superAdminUserDevicesInputZod = z.object({ userId: z.uuid() });
+export const superAdminUserDevicesOutputZod = z.array(superAdminUserDeviceZod);
 
 /** One console change, as the Audit page shows it. */
 export const superAdminAuditRowZod = z.object({
