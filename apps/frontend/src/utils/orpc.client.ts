@@ -157,6 +157,21 @@ const link = new RPCLink<RpcCallContext>({
 				return;
 			}
 
+			// The network dropped the request (a phone leaving coverage; iOS cuts
+			// fetches when the app goes to the background): a warning, not an error
+			// to chase, and the query retries on its own. Not anchored at the end:
+			// Sentry's fetch instrumentation appends " (host)" to the message.
+			// From MyPropInfo 7b461e31 and Kosh a026ab9.
+			const networkDrop =
+				/^(load failed|failed to fetch|networkerror|the network connection was lost)\b/i;
+			if (
+				(err.name === "TypeError" || causeName === "TypeError" || !err.status) &&
+				(networkDrop.test(errorMessage) || networkDrop.test(causeMessage))
+			) {
+				console.warn("[oRPC] The network dropped the request", causeMessage || errorMessage);
+				return;
+			}
+
 			// Check if this is an authentication error (401)
 			const isAuthError =
 				err.status === 401 ||
