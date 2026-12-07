@@ -4,6 +4,13 @@ interface AppErrorBoundaryProps {
 	children: ReactNode;
 	/** Report the crash (the app passes a lazy Sentry capture). */
 	onError?: (error: Error, info: ErrorInfo) => void;
+	/**
+	 * The app's own way out, in place of the plain Reload (the user app passes its
+	 * `RecoveryActions`, which take a new version before reloading: a reload alone
+	 * can bring the same old build back from the service worker). This package
+	 * never imports app code.
+	 */
+	fallbackActions?: ReactNode;
 }
 
 /**
@@ -39,21 +46,23 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, { hasErro
 			>
 				<div>
 					<p style={{ fontSize: 18, fontWeight: 600, margin: "0 0 8px" }}>Something went wrong.</p>
-					<button
-						type="button"
-						onClick={() => window.location.reload()}
-						style={{
-							minHeight: 44,
-							padding: "0 20px",
-							borderRadius: 999,
-							border: "1px solid currentColor",
-							background: "none",
-							font: "inherit",
-							cursor: "pointer",
-						}}
-					>
-						Reload
-					</button>
+					{this.props.fallbackActions ?? (
+						<button
+							type="button"
+							onClick={() => window.location.reload()}
+							style={{
+								minHeight: 44,
+								padding: "0 20px",
+								borderRadius: 999,
+								border: "1px solid currentColor",
+								background: "none",
+								font: "inherit",
+								cursor: "pointer",
+							}}
+						>
+							Reload
+						</button>
+					)}
 				</div>
 			</div>
 		);
