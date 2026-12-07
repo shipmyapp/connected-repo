@@ -102,6 +102,11 @@ Each trigger calls `sync.processQueue()` on the DataWorker, which is idempotent
 - The consent page navigates only through `consentRedirectTarget` (the request's own redirect URI), on Connect and on Cancel.
 - Do not install the provider's `oauthProviderClient()` plugin as well: one resume path.
 
+### Notifications (root ADR-059)
+- The profile's Notifications card (`components/notifications/NotificationSettings.tsx`): push on this device (`usePushToggle`), one Email switch and the link to `/profile/notifications` (`NotificationChoicesRows`), the other devices with their push state (`DevicesPushList`, `devices.list`), reminder times.
+- `/profile/notifications` (`pages/NotificationPreferences.page.tsx`): each kind × channel, one set per account. Online only (`useNotificationPreferences`, `lib/notifications/`): offline it says so and changes nothing. What a switch shows and "Get notified"'s next way are pure in `lib/notifications/notification_prefs.ts` (tested there); a new kind adds its `KIND_COPY` line.
+- `GetNotified` (where a person waits on teammates: the journal list) offers the next way they lack. Its push offer is the push ask of the ladder (`mayAskNow("push")`, marked shown, Not now snoozes; ADR-043), so it and the dashboard's `NotificationBanner` never both ask in one visit.
+
 ### Account lifecycle (root ADR-046 to ADR-049)
 - `wipeAllLocalData()` (`utils/local_data_wipe.ts`) is the only full wipe besides the user switch in `initDb`. A main-thread 401 signs out with `clear-cache`. `/account/deletion-pending` and `/legal/accept` sit outside `AppLayout` (no sync; `utils/session_only.loader.ts`); `authLoader` sends an account there through `accountGateRedirect` (`utils/account_gate.ts`).
 - Signed out and online, `authLoader` and the sign-in page ask `account.localDataErasure` whether an account that used this device was deleted, and wipe if so.

@@ -11,6 +11,7 @@ import type { FileSelectAll } from "@connected-repo/zod-schemas/file.zod";
 import { JournalEntriesEmptyState } from "@frontend/components/JournalEntriesEmptyState";
 import { JournalEntryCardView } from "@frontend/components/JournalEntryCardView";
 import { JournalEntryTableView } from "@frontend/components/JournalEntryTableView";
+import { GetNotified } from "@frontend/components/notifications/GetNotified";
 import { useActiveTeamId } from "@frontend/contexts/WorkspaceContext";
 import { orpc } from "@frontend/utils/orpc.tanstack.client";
 import { useLocalDb } from "@frontend/worker/db/hooks/useLocalDb";
@@ -82,6 +83,9 @@ export default function JournalEntriesPage() {
 
 	return (
 		<Container maxWidth="xl" sx={{ p: 0 }}>
+			<Box sx={{ mb: 2 }}>
+				<GetNotified why="Hear when a teammate writes an entry, and at your reminder times." />
+			</Box>
 			<Box
 				sx={{
 					mb: 3,

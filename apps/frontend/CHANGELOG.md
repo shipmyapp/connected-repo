@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- "Get notified" on the journal list: offers the next way you lack, push on this device (the push ask of the ladder, ADR-043) or else email.
+- `/profile/notifications`: what reaches you (a teammate's entry, your reminder), in the app, as a push and by email; online only, and says so offline. The profile's Notifications card gains one Email switch, a link to that page and your other devices with their push state (`devices.list`).
 - `lib/app-update`: update checks every 30 minutes, on return and on reconnecting; a downloaded version goes in on its own when nothing is in hand (`isMidTask`: dialogs and drawers, typed fields, the team-switch gate, DataWorker cycles and uploads), at most once per two minutes; stale chunks (`vite:preloadError`) and a 426 `UPDATE_REQUIRED` take the new version (root ADR-056).
 - Every user-app request sends `x-app-build` (`APP_BUILT_AT`, the build's time); a 426 seen in the DataWorker reaches the page over a BroadcastChannel and stops the worker's sync and uploads until the reload.
 - `UpdateBanner` (a strip in its own row at the top; `--app-top-inset` moves the app bars, offline banner, progress bar and full-height layouts down), `UpdateRequiredScreen`, and `RecoveryActions` (Try again, Reset app) on the route error screen and the top-level error boundary.

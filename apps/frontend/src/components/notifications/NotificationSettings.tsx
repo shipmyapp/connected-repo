@@ -4,8 +4,11 @@ import { Switch } from "@connected-repo/ui-mui/form/Switch";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
 import { Card } from "@connected-repo/ui-mui/layout/Card";
 import { Stack } from "@connected-repo/ui-mui/layout/Stack";
+import { DevicesPushList } from "@frontend/components/notifications/DevicesPushList";
+import { NotificationChoicesRows } from "@frontend/components/notifications/NotificationChoicesRows";
 import { usePwaInstallCtx } from "@frontend/components/notifications/PwaInstallHost";
 import { usePushToggle } from "@frontend/hooks/use-push-toggle";
+import { useOnlineStatus } from "@frontend/hooks/useOnlineStatus";
 import { getDeviceEnv } from "@frontend/lib/device/device-env";
 import { orpc } from "@frontend/utils/orpc.tanstack.client";
 import AddIcon from "@mui/icons-material/Add";
@@ -31,6 +34,7 @@ export const NotificationSettings = () => {
 	const needsInstallFirst = push.needsInstallFirst;
 	const pushOn = push.isOn;
 	const pushPending = push.pending !== null;
+	const isOnline = useOnlineStatus();
 
 	const { data: serverTimes = [] } = useQuery({
 		...orpc.notifications.getReminderTimes.queryOptions({}),
@@ -101,7 +105,8 @@ export const NotificationSettings = () => {
 						Notifications
 					</Typography>
 					<Typography variant="body2" color="text.secondary">
-						Push notifications are per-device. In-app notifications land in the bell regardless.
+						Push is set on each device; what reaches you, and by email, is set once for your
+						account.
 					</Typography>
 				</Box>
 
@@ -151,6 +156,10 @@ export const NotificationSettings = () => {
 						</Button>
 					</Stack>
 				)}
+
+				<NotificationChoicesRows />
+
+				<DevicesPushList isOnline={isOnline} />
 
 				<Divider />
 
