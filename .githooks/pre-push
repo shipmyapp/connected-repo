@@ -4,28 +4,28 @@
 # workspace (knip.jsonc); check-types is the whole monorepo's tsc. CI runs all three again.
 set -e
 echo "pre-push: raw SQL (every use carries its reason)"
-if ! yarn -s lint:sql; then
+if ! yarn lint:sql; then
 	echo "pre-push: write it with Orchid ORM's methods, or say why it cannot be (// raw-sql: <why>)."
 	exit 1
 fi
 echo "pre-push: design (colours, shadows and fonts come from the theme)"
-if ! yarn -s lint:design; then
+if ! yarn lint:design; then
 	echo "pre-push: read it from the theme, or say why it cannot be (// design-literal: <why>)."
 	exit 1
 fi
 echo "pre-push: knip (unused files, exports, dependencies)"
-if ! yarn -s knip; then
+if ! yarn knip; then
 	echo "pre-push: knip found dead code. Remove it (or, if it is truly used, teach knip.jsonc why)."
 	exit 1
 fi
 echo "pre-push: connected apps follow the app (contract tests, no database)"
-if ! yarn -s workspace @connected-repo/backend test:contract > /tmp/connected-repo-contract.log 2>&1; then
+if ! yarn workspace @connected-repo/backend test:contract > /tmp/connected-repo-contract.log 2>&1; then
 	grep -E "FAIL|AssertionError|new in the app|changed its fields|gone from the app|^\s+[-+] " /tmp/connected-repo-contract.log | head -30
 	echo "pre-push: a contract test failed (full log: /tmp/connected-repo-contract.log). For the MCP surface: update the tool in apps/backend/src/modules/user_mcp/tools, then the snapshot (yarn workspace @connected-repo/backend test:contract -u)."
 	exit 1
 fi
 echo "pre-push: check-types"
-if ! yarn -s check-types > /tmp/connected-repo-check-types.log 2>&1; then
+if ! yarn check-types > /tmp/connected-repo-check-types.log 2>&1; then
 	grep -E "error TS" /tmp/connected-repo-check-types.log | head -20
 	echo "pre-push: the typecheck failed (full log: /tmp/connected-repo-check-types.log)."
 	exit 1

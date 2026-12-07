@@ -97,10 +97,10 @@ Create the database services first if Dokploy runs them (Create Service → Data
 ## The shared build cache
 
 All three Dockerfiles begin with the same two stages, `manifests` and `deps`, line for line:
-- `manifests` prunes the monorepo for all three apps (`turbo prune`, turbo pinned to the lockfile's version) and records the commit in `.build-sha`.
-- `deps` runs one `yarn install` into one BuildKit cache mount (`id=yarn-monorepo`).
+- `manifests` prunes the monorepo for all three apps (`turbo prune`, turbo pinned to the root `package.json`'s version, which `check:deploy` holds) and records the commit in `.build-sha`.
+- `deps` runs one `yarn install --immutable` (Yarn 4, the committed release) into one BuildKit cache mount (`id=yarn-monorepo`, Yarn's global cache).
 
-BuildKit keys a stage by its exact text and inputs, so the three builds produce **one** cached `deps` layer, not three. The first app to build after a dependency change installs. The others, and every later build with the same `package.json` files and `yarn.lock`, reuse it. The backend's production-only install reads the same cache mount, so nothing is downloaded twice. `--network-timeout 600000` lets a slow registry finish, and a failed install keeps what it fetched for the retry.
+BuildKit keys a stage by its exact text and inputs, so the three builds produce **one** cached `deps` layer, not three. The first app to build after a dependency change installs. The others, and every later build with the same `package.json` files and `yarn.lock`, reuse it. The backend's production-only install reads the same cache mount, so nothing is downloaded twice. `httpTimeout` in `.yarnrc.yml` lets a slow registry finish, and a failed install keeps what it fetched for the retry.
 
 How each mode gets the sharing:
 - **Compose mode:** `docker compose build` builds the three services in one BuildKit session, so identical stages run once.

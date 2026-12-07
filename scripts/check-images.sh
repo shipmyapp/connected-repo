@@ -29,7 +29,7 @@ grep -q "test is successful" "$log_dir/superadmin.log" || fail "superadmin nginx
 
 # The shared install ran once: the later builds find it cached.
 for app in frontend superadmin; do
-	step="$(grep -- "--production=false --network-timeout 600000" "$log_dir/$app.log" | head -n 1 | sed -n 's/^#\([0-9]*\) .*/\1/p')"
+	step="$(grep -- "yarn install --immutable" "$log_dir/$app.log" | head -n 1 | sed -n 's/^#\([0-9]*\) .*/\1/p')"
 	if [ -z "$step" ] || ! grep -q "^#$step CACHED" "$log_dir/$app.log"; then
 		fail "$app installed its dependencies again (the shared stages differ?)"
 	fi

@@ -63,8 +63,15 @@ jobs:
           node-version: 26
           cache: yarn
 
+      # The runner's Yarn 1 starts the Yarn 4 release committed in .yarn/releases
+      # (.yarnrc.yml yarnPath). --immutable fails when yarn.lock is out of date.
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --immutable
+
+      # One copy of a package wherever one version satisfies every range: two copies
+      # of @better-auth/core once broke Better Auth's types. `yarn dedupe` fixes it.
+      - name: Lockfile has no duplicates
+        run: yarn dedupe --check
 
       # The frontend and the console validate their VITE_* env at build time;
       # the example values are all valid placeholders, enough to let the
@@ -86,16 +93,13 @@ jobs:
         run: yarn knip
 
       # Known high or critical advisories in production dependencies stop the
-      # merge; development tooling is left to Dependabot. yarn exits with a mask
-      # of every severity it found (1 info, 2 low, 4 moderate, 8 high,
-      # 16 critical) whatever --level prints, so only those two bits fail.
-      # A transitive fix goes in the root package.json `resolutions`.
+      # merge; development tooling is left to Dependabot. Yarn 4 exits non-zero
+      # on any advisory at or above --severity in the production tree. A
+      # transitive fix goes in the root package.json `resolutions`; an advisory
+      # that cannot reach the running app is listed, with why, under
+      # npmAuditIgnoreAdvisories in .yarnrc.yml.
       - name: Audit production dependencies
-        run: |
-          set +e
-          yarn audit --groups dependencies --level high
-          code=$?
-          [ $((code & 24)) -eq 0 ]
+        run: yarn npm audit --all --recursive --environment production --severity high
 
       # The env schemas, the example env files, the images' build args, the
       # compose files and the deploy env files agree, and the three
@@ -209,7 +213,7 @@ jobs:
           cache: yarn
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --immutable
 
       # Playwright pins a specific browser build; install just chromium (+ its
       # OS deps). Mobile projects are skipped in CI, so webkit isn't needed.

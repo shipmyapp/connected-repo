@@ -46,7 +46,7 @@ Production-ready Turborepo monorepo for building full-stack TypeScript applicati
 
 ### Tooling
 - **Monorepo**: [Turborepo](https://turbo.build/repo)
-- **Package Manager**: Yarn 1.22.22
+- **Package Manager**: Yarn 4 (committed in `.yarn/releases`; any `yarn` runs it)
 - **Linting**: Biome (tabs, 100 chars, double quotes)
 - **TypeScript**: 7 (the native compiler), strict mode. Editors: see [CONTRIBUTING.md](CONTRIBUTING.md#editor-setup)
 
@@ -121,7 +121,7 @@ Open http://localhost:8080 — same-origin routing exactly like prod. See
 
 ### Option B — Host-mode dev
 
-**Prerequisites:** Node.js 26 (the root `package.json` says `engines.node` `>=26`; `.nvmrc` and the Dockerfiles' `NODE_VERSION` say 26), Yarn 1.22.22, PostgreSQL 18 and Redis 8 running locally (or `docker compose -f docker-compose.dev.yml up postgres redis`). The defaults in `apps/backend/.env.example` expect Postgres on `localhost:5432` with user and password `postgres`, and Redis on `localhost:6379`.
+**Prerequisites:** Node.js 26 (the root `package.json` says `engines.node` `>=26`; `.nvmrc` and the Dockerfiles' `NODE_VERSION` say 26), any Yarn (the repository commits Yarn 4), PostgreSQL 18 and Redis 8 running locally (or `docker compose -f docker-compose.dev.yml up postgres redis`). The defaults in `apps/backend/.env.example` expect Postgres on `localhost:5432` with user and password `postgres`, and Redis on `localhost:6379`.
 
 ```bash
 git clone git@github.com:shipmyapp/connected-repo.git

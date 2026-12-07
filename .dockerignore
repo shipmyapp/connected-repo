@@ -1,6 +1,8 @@
 # Dependencies, at any depth: the images install their own.
 **/node_modules
-.yarn
+# Yarn 4's local state; the committed release (.yarn/releases) is how the images run Yarn.
+.yarn/*
+!.yarn/releases
 .pnp.*
 
 # Build outputs, at any depth: the images build their own.

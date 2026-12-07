@@ -1,8 +1,5 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
-	"ignoreDependencies": ["@orpc/server"],
-	// `yarn audit` (CI) is a Yarn 1 command, not a package binary.
-	"ignoreBinaries": ["audit"],
 	// Kept code that nothing in the template calls yet. Ignored per file and issue type, never deleted.
 	"ignoreIssues": {
 		// Offline-first stack (decision: offline-first stays): the online-first adapter, local DB

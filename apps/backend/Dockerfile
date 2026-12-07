@@ -10,15 +10,14 @@ FROM node:${NODE_VERSION}-slim AS base
 # so the build server holds one copy of the dependencies, reused by all three
 # builds, not one per app. BuildKit keys the install by the package.json files
 # and the lockfile: a build after the first one, or a deploy that changes no
-# dependency, does not install again. turbo is pinned to the version in yarn.lock.
+# dependency, does not install again. turbo is the root package.json's version
+# (check:deploy holds it there).
 FROM base AS manifests
 WORKDIR /app
-# node:26 images ship neither Yarn nor Corepack; install the Yarn the lockfile is written for.
-RUN npm install -g --no-fund --no-audit yarn@1.22.22
 # git reads the short commit for the Sentry releases; the slim image has none.
 RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
-RUN yarn global add turbo@2.11.14
+RUN npm install -g --no-fund --no-audit turbo@2.11.14
 COPY . .
 # Empty when .git is absent; the releases then fall back to the package version.
 RUN git -C /app rev-parse --short=7 HEAD > /app/.build-sha 2>/dev/null || : > /app/.build-sha
@@ -26,17 +25,19 @@ RUN turbo prune @connected-repo/backend @connected-repo/frontend @connected-repo
 
 FROM base AS deps
 WORKDIR /app
-# node:26 images ship neither Yarn nor Corepack; install the Yarn the lockfile is written for.
+# node:26 images ship neither Yarn nor Corepack. This Yarn 1 only starts the Yarn 4
+# release committed in .yarn/releases, which .yarnrc.yml names (yarnPath); the
+# prune copies both into out/json.
 RUN npm install -g --no-fund --no-audit yarn@1.22.22
 COPY --from=manifests /app/out/json/ .
 COPY --from=manifests /app/out/yarn.lock ./yarn.lock
-# Yarn 1's cache is /usr/local/share/.cache/yarn (`yarn cache dir` as root). One id
-# for every app, locked so two installs never write it at once; identical
-# installs running together are one step to BuildKit, so the lock rarely waits.
-# The long network timeout lets a slow registry finish instead of failing the
-# deploy, and what already downloaded stays in the cache for a retry.
-RUN --mount=type=cache,id=yarn-monorepo,target=/usr/local/share/.cache/yarn,sharing=locked \
-    yarn install --frozen-lockfile --production=false --network-timeout 600000
+# Yarn 4's cache is its global one, /root/.yarn/berry/cache. One id for every
+# app, locked so two installs never write it at once; identical installs running
+# together are one step to BuildKit, so the lock rarely waits. A slow registry
+# finishes instead of failing the deploy (httpTimeout in .yarnrc.yml), and what
+# already downloaded stays in the cache for a retry.
+RUN --mount=type=cache,id=yarn-monorepo,target=/root/.yarn/berry/cache,sharing=locked \
+    yarn install --immutable
 # ── End of the shared install.
 
 # Build the backend on the shared install (`yarn build` checks the Novu
@@ -55,12 +56,14 @@ RUN turbo prune @connected-repo/backend --docker --out-dir /app/out-backend
 # shared install fetched is reused, nothing is downloaded twice.
 FROM base AS installer
 WORKDIR /app
-# node:26 images ship neither Yarn nor Corepack; install the Yarn the lockfile is written for.
+# Yarn 1 starts the committed Yarn 4, as in deps.
 RUN npm install -g --no-fund --no-audit yarn@1.22.22
 COPY --from=backend-manifests /app/out-backend/json/ .
 COPY --from=backend-manifests /app/out-backend/yarn.lock ./yarn.lock
-RUN --mount=type=cache,id=yarn-monorepo,target=/usr/local/share/.cache/yarn,sharing=locked \
-    yarn install --frozen-lockfile --production=true --network-timeout 600000
+# `workspaces focus --production` is Yarn 4's production install: every
+# workspace of the pruned tree (the backend and what it uses), no devDependencies.
+RUN --mount=type=cache,id=yarn-monorepo,target=/root/.yarn/berry/cache,sharing=locked \
+    yarn workspaces focus --all --production
 # Yarn puts a package it cannot hoist (two versions in the tree) in the
 # workspace's own node_modules; the runtime needs that folder too. Created
 # when Yarn made none, so the COPY below always has a source.

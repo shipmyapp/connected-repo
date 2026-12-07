@@ -2,8 +2,10 @@
 
 # Dependencies
 node_modules
-.pnp
-.pnp.js
+.pnp.*
+# Yarn 4: only the committed release is tracked; the cache and install state are local.
+.yarn/*
+!.yarn/releases
 
 # Local env files — wildcard catches any future .env.staging, .env.preview, etc.
 .env

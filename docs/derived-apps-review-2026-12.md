@@ -32,7 +32,7 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | URL env errors say what they got (`must be a full URL such as …; got "…"`). | Kosh dfad44d | `configs/env.config.ts`. |
 | zod runs jitless (`z.config({ jitless: true })`), first in the app, the service worker, both workers and the console, so the report-only CSP stops filling with eval-probe reports. | Kosh b4ef517; MPI 3f4b66de | `src/zod-jitless.ts`. |
 | Sentry out of the first bundle: no router wrapper, and the sign-in page reports lazily. First-load JS went from 2.27 MB to 1.81 MB. The deprecated V7 router integration went with the wrapper. | MPI dea19914; Kosh 740abe5 (rename) | `router.tsx`, `instrumentation.ts`, `Login.page.tsx`. |
-| CI audit gate (`yarn audit --groups dependencies --level high`, exit bits 8\|16). `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`; `vite-plugin-pwa` moved to devDependencies. 22 high and 4 critical advisories went to 0. | Kosh 8852797, ab26b48; MPI bb53adff | `ci.yml`, root `package.json`, AGENTS advisories note. |
+| CI audit gate (`yarn audit --groups dependencies --level high`, exit bits 8\|16; since Yarn 4, `yarn npm audit --environment production --severity high`). `resolutions` for `@grpc/grpc-js`, `cross-spawn` (dropped with MCP SDK v2), `websocket-driver` and `ws`; `vite-plugin-pwa` moved to devDependencies. 22 high and 4 critical advisories went to 0. | Kosh 8852797, ab26b48; MPI bb53adff | `ci.yml`, root `package.json`, AGENTS advisories note. |
 | Dependabot: npm security updates as a group, plus github-actions. | MPI eb06fcb8 | `.github/dependabot.yml`. |
 | Biome `noTsIgnore: "error"`. | MPI bb53adff | `biome.json`. |
 | Raw-SQL guard (ADR-057): raw SQL carries `// raw-sql: <why>`; `yarn lint:sql` runs in pre-commit, pre-push and CI. The fan-out recipients query was rewritten with Orchid, and the other 41 sites carry a reason. | Kosh d7b17f9; MPI ec3b95bb, 830e15ce | `scripts/lint-raw-sql.mjs`, ADR-057. |
@@ -101,7 +101,7 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | What | From | Why |
 |---|---|---|
 | Notification preferences per kind and channel (`users.notification_prefs`, channel choice in `queueNotification`, a settings page). | Kosh 8bd8be2 | Ported (owner, 2026-12-07) with the bridge: per-step `skip` from the channel switches `notify()` puts in the payload (ADR-059). |
-| Console view of installs per person. | MPI ef003283, 8eb2a7e1 | The data is in `devices`; a super-admin read and a Users column are needed. |
+| Console view of installs per person. | MPI ef003283, 8eb2a7e1 | Ported (owner, 2026-12-07): the console's Users table shows where each person has the app installed (or "Not installed") and when they last opened it installed, filters to people without an install, and opens their devices (`UserDevicesDialog`, `admin_devices.devices.service.ts`). |
 | Link previews (static `og:`/`twitter:` tags, absolute `og:image` through `sub_filter`). | MPI 2334b822 | Low value. It needs a team-host-aware image. |
 | Concurrent rate-limit test. | Kosh bf64c62 | ADR-016's Lua script is atomic, so this only documents it. Optional. |
 | Plan format ("Ships", "Done when", status table, owner asks). | Kosh 4b68e3d | Optional improvement to the `plan-manager` skill. |

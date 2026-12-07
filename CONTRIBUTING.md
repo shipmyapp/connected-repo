@@ -2,7 +2,7 @@
 
 ## Development Setup
 
-Prerequisites: Node 26 (`engines.node` `>=26`, `.nvmrc`), Yarn 1.22.22, PostgreSQL 18 and Redis 8 (or Docker, which runs both: `docker compose -f docker-compose.dev.yml up postgres redis`). The README's "Getting Started" has the one-command Docker stack too.
+Prerequisites: Node 26 (`engines.node` `>=26`, `.nvmrc`), any Yarn (the repository commits Yarn 4 and `yarn` runs it), PostgreSQL 18 and Redis 8 (or Docker, which runs both: `docker compose -f docker-compose.dev.yml up postgres redis`). The README's "Getting Started" has the one-command Docker stack too.
 
 1. **Clone the repository**
    ```bash
@@ -70,7 +70,8 @@ Small commits in the conventional style: `feat(pwa): …`, `fix(auth): …`, `ch
 ### Before you push
 Run the gate; CI runs the same steps:
 ```bash
-yarn install --frozen-lockfile
+yarn install --immutable
+yarn dedupe --check
 yarn build
 yarn check-types
 yarn lint

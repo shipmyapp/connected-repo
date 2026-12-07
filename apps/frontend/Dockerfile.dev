@@ -3,7 +3,8 @@
 # (see docker-compose.dev.yml) so `yarn dev` runs Vite with HMR against live edits.
 FROM node:26-slim
 
-# node:26 images ship neither Yarn nor Corepack; install the Yarn the lockfile is written for.
+# node:26 images ship neither Yarn nor Corepack. This Yarn 1 only starts the Yarn 4
+# release committed in .yarn/releases (.yarnrc.yml yarnPath), from the bind mount.
 RUN npm install -g --no-fund --no-audit yarn@1.22.22
 
 WORKDIR /app

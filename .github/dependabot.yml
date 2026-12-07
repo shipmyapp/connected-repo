@@ -1,6 +1,6 @@
 # Security advisories in npm dependencies arrive as one grouped pull request
 # instead of waiting for a review. Production dependencies are also gated by
-# `yarn audit` in CI. npm version upgrades stay deliberate (one major per pull
+# `yarn npm audit` in CI. npm version upgrades stay deliberate (one major per pull
 # request, .agent/rules/dependency-upgrades.md): a limit of 0 stops version
 # pull requests and leaves security updates on.
 version: 2
