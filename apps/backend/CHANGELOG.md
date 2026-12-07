@@ -6,12 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Email + password in every environment (`auth.config.ts` `emailAndPassword`, `emailVerification`): confirmation required in production and staging, one-hour links, `revokeSessionsOnPasswordReset`. `services/auth_email.auth.service.ts` queues the Novu workflow `auth-email` (`novu/workflows/auth_email.workflow.ts`: one email step, payload `kind`, `url`, `appName`, `name`). Under NODE_ENV=test the last link per address is served at `GET /api/test/auth-emails`.
+- `services/attempt_limits.auth.service.ts`: limits per address (hashed) and per client address on `/sign-in/email`, `/sign-up/email`, `/request-password-reset` and `/send-verification-email` (`429 TOO_MANY_ATTEMPTS`, `Retry-After`), HTTP requests only.
+- `PASSWORD_MIN_LENGTH` and `PASSWORD_MAX_LENGTH` in `@connected-repo/zod-schemas/account.zod`.
 - `configs/compat.config.ts`: `COMPAT_SHIMS` (dated, checked by `compat.contract.test.ts`, reported to Sentry at start when overdue) and `MINIMUM_APP_BUILD`; the user-app handler answers an `x-app-build` older than the minimum with 426 `UPDATE_REQUIRED` and allows the header in CORS (root ADR-056).
 - `events/task_failures.ts`: every failed pg-tbus task is logged and sent to Sentry (tag `handler: <task>`) before its retry; the webhook's expected HTTP and SSRF refusals are not reported.
 - Better Auth's logged errors go to Sentry (`handler: better-auth`).
 - `test:contract` (`vitest.contract.config.ts`) and `modules/user_mcp/mcp_surface.contract.test.ts` + snapshot.
 
 ### Changed
+- A new session cancels a pending account deletion (`cancelDeletionOnSignIn`); `rpcProtectedProcedure` re-reads the row when the cookie copy says pending. `REAUTH_REQUIRED` names `credential` for a password account.
 - `WEBAPP_URL`, `VITE_API_URL`, `S3_ENDPOINT` and `REDIS_URL` errors say what a valid value looks like and, for the URLs, what was given.
 - Raw SQL carries `// raw-sql: <why>` (root ADR-057); the new-entry fan-out reads its recipients through Orchid.
 - Request-context stamps (`team_id`, `created_by_team_member_id`) are runtime defaults (`stampedOnInsert`), never `setOnCreate`.

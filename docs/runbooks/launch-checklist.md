@@ -12,7 +12,7 @@ Work top to bottom. The deploy steps themselves are in [deploy/README.md](../../
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 48` | never reuse between environments |
 | Google OAuth client (web; iOS/Android client ids for the mobile app) | Google Cloud | `GOOGLE_*` |
 | Sign in with Apple (optional) | Apple Developer | `APPLE_*` |
-| Novu secret key, API URL, app identifier | Novu | optional: blank turns notifications off; setup in [notifications.md](notifications.md) |
+| Novu secret key, API URL, app identifier, an email provider in Novu | Novu | needed for email + password sign-in: the confirmation and reset links go out as the `auth-email` workflow, and without Novu a new password account cannot confirm its address (the backend logs an error). Blank turns all notifications off; setup in [notifications.md](notifications.md) |
 | Firebase web config and service account | Firebase console | optional: blank turns push and silent sync off |
 | Sentry DSNs, org, project, auth token | Sentry | optional; [sentry.md](./sentry.md) |
 | DNS for the app, the console and `*.<root>`; the DNS-challenge resolver | DNS provider, Dokploy's Traefik | the wildcard certificate for team hosts |
@@ -26,7 +26,7 @@ Work top to bottom. The deploy steps themselves are in [deploy/README.md](../../
 ## 3. Smoke test (on the live hosts)
 
 1. `https://<app host>/healthz` and `https://<console host>/healthz` answer `ok`.
-2. Sign in with Google (and Apple, if configured).
+2. Sign in with Google (and Apple, if configured). Create a login with an email and password: the confirmation email arrives (Novu → Activity shows `auth-email`), its link signs you in; Forgot password? sends a link that sets a new password and signs out your other sessions.
 3. Create a journal entry with an attachment; reload offline (DevTools → Offline): the entry and its attachment are still there; back online, a second device sees it after sync.
 4. Turn on notifications; a reminder arrives as a push.
 5. Console host: sign in with an allowlisted account; the console loads.

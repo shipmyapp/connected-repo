@@ -46,6 +46,10 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | An upload that spends its last try reaches Sentry with its step, HTTP status, part, type and size, never the file name. | MPI 358c2473 | `worker/sync/upload_failure.report.ts`, `file_upload.worker.ts`, `worker.proxy.ts`. |
 | Notifications runbook: Novu keys, email SPF/DKIM/DMARC, FCM, checklist, rotation. | MPI 3b0d54c7 | `docs/runbooks/notifications.md`. |
 | The index route renders nothing (React Router warning); Back after "Keep my account" no longer returns to the deletion page. | MPI 7b461e31, 1a594298 | `router.tsx`, `DeletionPending.page.tsx`. |
+| Email + password sign-in in production (first listed as not copied; the owner reversed it on 2026-12-07): confirmation by email in production and staging, one-hour links, a reset ends every session, per-address and per-IP limits, password re-auth for sensitive procedures, emails through the Novu workflow `auth-email`. | Kosh 0532177 | ADR-020 and ADR-047 revised; `modules/auth/services/*`, `auth.config.ts`, `novu/workflows/auth_email.workflow.ts`, `modules/auth/components/EmailPasswordForm.tsx`, `ResetPassword.page.tsx`, `ReauthDialog.tsx`; backend tests and an e2e. |
+| Signing in during the grace period cancels the deletion (first listed as not copied; the owner reversed it on 2026-12-07). Keep my account and the operator's keep/delete stay. | Kosh fed1ff6 | ADR-046 revised; `cancelDeletionOnSignIn`, the deletion gate's re-read, `utils/deletion_cancelled.ts`. |
+| The installed app on an iPhone, iPad or Safari's Dock says on its sign-in page that it keeps its own sign-in. | MPI 26fa78c1 | `lib/device/device-env.ts` (`keepsOwnSignIn`), `Login.page.tsx`. |
+| Signing in again (Confirm it's you) says so when Google or Apple sign-in cannot start. | MPI 1ece99fe | `ReauthDialog.tsx` + test. |
 
 ## Not copied
 
@@ -59,8 +63,6 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | Own OpenTelemetry SDK with OTLP traces to Sentry, span attribute copies, `sentry.release` stamping. | Kosh 740abe5, b36945e, 4b9eb4b | ADR-055: Sentry 11 owns tracing, with one SDK, `beforeSendSpan` scrubbing and `check:sentry`. Kosh lost trace-lifecycle profiling with its approach. |
 | Per-job tracing (`underLock` with `Sentry.startSpan({forceTransaction})`; one transaction per bus task). | Kosh 58124e8; MPI 358c2473 | ADR-055: no `Sentry.startSpan`, and no trace outside a request. The crons already lock and report (ADR-B02/B12). Failures are copied; traces are not. |
 | `underLock` helper without the tracing. | Kosh 58124e8 | Five crons with about 20 lines each. A refactor with no behaviour change; not worth the churn now. |
-| Email + password sign-in in production. | Kosh 0532177 | ADR-020/047: OAuth-only is the safer template default. An opt-in would also need password re-auth for sensitive procedures and per-address limits. |
-| Account deletion cancelled by signing in. | Kosh fed1ff6 | ADR-046 keeps an explicit `cancelDeletion`, which is clearer and safer. |
 | Novu bridge sync, fingerprint sync, `npx novu sync`. | Kosh 27a82b3, b8d1ae1; MPI 66eb0ef4, f817332a | Superseded by ADR-044: plain-object workflows, newer wins at boot. |
 | Phone / email OTP. | MPI 401f55ab; Kosh ed0c706 | ADR-020 removed phone-code sign-in on purpose. |
 | GA4 through the Google tag gateway; dead and rage clicks to GA4 and Sentry breadcrumbs; action events. | MPI d961870a, 8b67c38a, 235a29c5, 4e14e08e, 50ad4881, c68e0329, 5fce5ba1 | An analytics vendor is a per-product and legal choice (consent, privacy text). Take MPI's `lib/analytics` whole if a fork adopts GA4. |
@@ -97,7 +99,7 @@ Product commits (properties, maps, credits, brokers, ledgers, dividends, researc
 | Dialog `isDirty` discard confirm. | Kosh becceac | Wire it into the shared drawer wrapper together with an e2e of Back. |
 | Console view of installs per person. | MPI ef003283, 8eb2a7e1 | The data is in `devices`; a super-admin read and a Users column are needed. |
 | Link previews (static `og:`/`twitter:` tags, absolute `og:image` through `sub_filter`). | MPI 2334b822 | Low value. It needs a team-host-aware image. |
-| iOS standalone sign-in note, Install offer after a granted permission. | MPI 26fa78c1 | Low value, small UX polish. |
+| Install offer after a granted permission. | MPI 26fa78c1 | Low value, small UX polish. |
 | Concurrent rate-limit test. | Kosh bf64c62 | ADR-016's Lua script is atomic, so this only documents it. Optional. |
 | Plan format ("Ships", "Done when", status table, owner asks). | Kosh 4b68e3d | Optional improvement to the `plan-manager` skill. |
 | Demo seed and screenshot script; `docs/research` convention; dated owner decisions. | MPI aef0edb7, e18eada1, AGENTS conventions | Low-value conventions. A fork can add them when it has content. |

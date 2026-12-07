@@ -28,7 +28,7 @@ Production-ready Turborepo monorepo for building full-stack TypeScript applicati
 - **Database**: PostgreSQL 18 with [Orchid ORM](https://orchid-orm.netlify.app/)
 - **Redis**: Redis 8, required (rate limits and ended-session marks; never the source of truth)
 - **Task Queue**: [pg-tbus](https://github.com/hextech-dev/pg-tbus) (PostgreSQL-based event bus)
-- **Authentication**: Better Auth 1.7 (Google on the web; Google and Apple on mobile through the bearer plugin; also the OAuth provider for connected AI apps)
+- **Authentication**: Better Auth 1.7 (Google and email + password on the web, the address confirmed by email in production; Google and Apple on mobile through the bearer plugin; also the OAuth provider for connected AI apps)
 - **Notifications**: Novu (in-app inbox, FCM push, email); workflows kept in code and in the Novu dashboard, the newer winning at boot
 - **Observability**: Sentry 11 (errors, traces with the HTTP, oRPC, Postgres and Redis spans, profiles, logs), with an explicit data-collection allow list. Sentry owns tracing: there is no OpenTelemetry SDK or exporter of our own; the app's own spans go through `@opentelemetry/api`. Self-hosted Sentry must be 26.4.2 or later. The operator console sends nothing to Sentry.
 - **Security**: security headers, CORS, rate limiting (Redis token buckets), API key auth, CSRF checks, request body limits
@@ -144,7 +144,7 @@ in `apps/frontend/.env` if your backend runs somewhere else.
 
 - Superadmin console: http://localhost:5175 (`yarn dev` starts it too; put your Google account's address in `SUPER_ADMIN_EMAILS` in `apps/backend/.env`. Its origin is already in the example's `ALLOWED_ORIGINS`.)
 - Team hosts: set `TENANT_ROOT_DOMAIN=localhost` in `apps/backend/.env` and `VITE_TENANT_ROOT_DOMAIN=localhost` in `apps/frontend/.env`, give a team a subdomain in the console (for example `team1`), then open http://team1.localhost:5173 in Chrome. Google sign-in cannot finish on a team host in dev (cookies on `localhost` are host-only): sign in on the shared app.
-- Sign-in needs a Google OAuth web client: set `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_WEB_CLIENT_SECRET`, with the redirect URI `http://localhost:5173/api/auth/callback/google`.
+- Google sign-in needs a Google OAuth web client: set `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_WEB_CLIENT_SECRET`, with the redirect URI `http://localhost:5173/api/auth/callback/google`. Without it, create a login with an email and password: development asks no confirmation, and the backend log shows any confirmation or reset link when Novu is not set up.
 
 ## Starting a new project from this template
 

@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The sign-in page has an email and password form (sign in, create a login, forgot password); `/auth/reset-password` and `/auth/verified` land the emailed links. `ReauthDialog` takes the password and carries on in place.
+- The installed app on an Apple device says on the sign-in page that it keeps its own sign-in (`getDeviceEnv().keepsOwnSignIn`).
+- "Your account deletion was cancelled" once after a sign-in that cancelled it (`utils/deletion_cancelled.ts`, `authLoader`).
 - `lib/app-update`: update checks every 30 minutes, on return and on reconnecting; a downloaded version goes in on its own when nothing is in hand (`isMidTask`: dialogs and drawers, typed fields, the team-switch gate, DataWorker cycles and uploads), at most once per two minutes; stale chunks (`vite:preloadError`) and a 426 `UPDATE_REQUIRED` take the new version (root ADR-056).
 - Every user-app request sends `x-app-build` (`APP_BUILT_AT`, the build's time); a 426 seen in the DataWorker reaches the page over a BroadcastChannel and stops the worker's sync and uploads until the reload.
 - `UpdateBanner` (a strip in its own row at the top; `--app-top-inset` moves the app bars, offline banner, progress bar and full-height layouts down), `UpdateRequiredScreen`, and `RecoveryActions` (Try again, Reset app) on the route error screen and the top-level error boundary.
@@ -23,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The bundle analyzer is opt-in (`yarn build:analyze`); `vite-plugin-pwa` is a dev dependency.
 
 ### Fixed
+- `ReauthDialog` said nothing when Google or Apple sign-in could not start; it now says so and reports it.
+- After Keep my account, the app could show the deletion page again for a few minutes: the one-shot fresh-session request did not survive the reload.
 - The web client sent a placeholder `Authorization: Bearer token`, so no device cookie was issued on app calls.
 - The index route warned that it rendered nothing; Back after "Keep my account" returned to the deletion page.
 

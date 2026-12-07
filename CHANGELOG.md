@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Email + password sign-in in every environment (ADR-020 revised, owner 2026-12-07; from Kosh 0532177): in production and staging the address is confirmed by an emailed link first; confirmation and reset links last one hour; a reset ends every session; limits per address and per client address; sensitive acts accept the password to confirm it's you (ADR-047). The emails go through the new Novu workflow `auth-email`, so production needs Novu with an email provider for password sign-up. Privacy notice updated, `LEGAL_VERSION` 2026-12-07.
+- The installed app on an iPhone, iPad or Safari's Dock says on its sign-in page that it keeps its own sign-in (from MPI 26fa78c1).
 - Every device runs a build the server still serves (ADR-056): the app looks for a new version every 30 minutes, on return and on reconnecting, and takes it on its own at the first moment nothing is in hand (no open form, typed field, team switch, sync push or upload), with a strip at the top that pushes the page down.
 - Each user-app request names its build (`x-app-build`); a build older than `MINIMUM_APP_BUILD` (`apps/backend/src/configs/compat.config.ts`) is answered 426 `UPDATE_REQUIRED` and takes the new version, or shows "Update needed". Requests naming no build (mobile apps, OpenAPI, `/mcp`) are never refused.
 - Dated compatibility shims (`COMPAT_SHIMS`) for anything an installed build still reads: a contract test fails, and Sentry is told at start, after a shim's last day.
@@ -17,10 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `docs/derived-apps-review-2026-12.md`: every change in MyPropInfo and Kosh considered, with what was copied and why the rest was not.
 
 ### Changed
+- Signing in during the 30-day grace period cancels an account deletion, and the app says so once (ADR-046 revised, owner 2026-12-07; from Kosh fed1ff6). Keep my account and the console's keep/delete stay.
 - Advisories: `resolutions` for `@grpc/grpc-js`, `cross-spawn`, `websocket-driver` and `ws`, and `vite-plugin-pwa` as a dev dependency, take production dependencies to no high or critical advisory. Biome refuses `@ts-ignore`.
 - Both nginx images resolve the backend (and the Sentry ingest) per request, so a backend that is down or not yet on the network no longer keeps them from starting.
 
 ### Fixed
+- Confirm it's you did nothing visible when Google or Apple sign-in could not start (from MPI 1ece99fe).
 - Connected apps: the token exchange and every refresh were refused (403, missing Origin) because a device cookie was written into the OAuth server's machine calls; ChatGPT could not connect (its `private_key_jwt` metadata document was refused).
 - Malformed input was a 500 reported to Sentry; refusals such as `REAUTH_REQUIRED` and `LEAVE_TEAMS_FIRST` lost their code and data, so the sign-in-again flow never opened. Error replies no longer name tables or constraints.
 - An insert without an id on a team-stamped table put a fresh id in `team_id` (pqb 0.73); stamps are runtime defaults now.

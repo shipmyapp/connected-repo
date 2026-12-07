@@ -4,6 +4,7 @@ The code is wired; a deployment needs accounts and environment values. Every mes
 
 | Workflow (`apps/backend/src/novu/workflows/`) | Channels | Sent when |
 | --- | --- | --- |
+| `auth-email` | email | a password account asks to confirm its address or for a new password (payload `kind` verify or reset, the one-hour link) |
 | `team-invitation` | email | someone is invited to a team by email |
 | `journal-entry-created` | in-app, push | a team member writes an entry (to the team's other members) |
 | `user-reminder` | in-app, push | a person's journal reminder time comes (`reminder_dispatch` cron) |
@@ -30,7 +31,7 @@ VITE_NOVU_API_URL=https://api.novu.co      # same region as above
 VITE_NOVU_SOCKET_URL=https://ws.novu.co    # or https://eu.ws.novu.co
 ```
 
-3. Workflows sync themselves, with no bridge (ADR-044): at every start `ensureNovuWorkflows` creates what Novu lacks and updates a workflow only when the code is newer than the dashboard. After the first deploy, Novu → Workflows lists the five above. Wording edited in the dashboard is kept; bring it into code with `yarn workspace @connected-repo/backend novu:pull` (root AGENTS.md, "Rule: Novu workflows and templates").
+3. Workflows sync themselves, with no bridge (ADR-044): at every start `ensureNovuWorkflows` creates what Novu lacks and updates a workflow only when the code is newer than the dashboard. After the first deploy, Novu → Workflows lists the six above. Wording edited in the dashboard is kept; bring it into code with `yarn workspace @connected-repo/backend novu:pull` (root AGENTS.md, "Rule: Novu workflows and templates").
 4. Novu → Integrations → **In-App** (Production): turn on **HMAC encryption**. The app signs each person's subscriber id with the secret key (`inbox_credentials.notifications.service.ts`), so nobody can open someone else's Inbox.
 
 ## 2. Email
@@ -67,7 +68,7 @@ Test: on a phone, install the app and allow notifications; from another account 
 | --- | --- |
 | Backend | `NOVU_SECRET_KEY`, `NOVU_API_URL`, `FIREBASE_SERVICE_ACCOUNT_JSON` |
 | Frontend build | `VITE_NOVU_APP_IDENTIFIER`, `VITE_NOVU_API_URL`, `VITE_NOVU_SOCKET_URL`, the six `VITE_FIREBASE_*` |
-| Novu, Production | email provider (primary), FCM integration (service-account JSON), In-App HMAC on, five workflows listed |
+| Novu, Production | email provider (primary), FCM integration (service-account JSON), In-App HMAC on, six workflows listed |
 | DNS | SPF, DKIM, DMARC for the sending domain |
 
 Rotating: a new Novu secret key needs a backend redeploy, and a frontend rebuild only if the Application Identifier changed; provider keys live in Novu and need neither. A new Firebase service-account key goes into Novu and `FIREBASE_SERVICE_ACCOUNT_JSON` (backend redeploy).
