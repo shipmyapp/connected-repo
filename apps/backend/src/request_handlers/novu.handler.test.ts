@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { novuWorkflows } from "@backend/novu/workflows";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createNovuBridgeHandler, NOVU_BRIDGE_PATH, novuHandler } from "./novu.handler";
 
@@ -33,7 +34,7 @@ describe("Novu bridge handler", () => {
 		expect(res.status).toBe(200);
 		const body = (await res.json()) as { status: string; discovered: { workflows: number } };
 		expect(body.status).toBe("ok");
-		expect(body.discovered.workflows).toBe(5);
+		expect(body.discovered.workflows).toBe(novuWorkflows.length);
 	});
 
 	it("refuses discover without a signature", async () => {
