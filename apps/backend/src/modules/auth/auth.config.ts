@@ -32,6 +32,7 @@ import {
 	markSessionRevoked,
 	SESSION_COOKIE_CACHE_SECONDS,
 } from "./services/revoked_sessions.auth.service";
+import { assertUserImage, withUsableImage } from "./services/user_image.auth.service";
 
 // Apple Client Secret is a short-lived JWT (currently signed with a 1h expiry in
 // apple.lib.ts). We cache the generated secret alongside its expiry and rebuild
@@ -226,6 +227,10 @@ export const auth = betterAuth({
 					await markSessionRevoked(session.id);
 				},
 			},
+		},
+		user: {
+			create: { before: async (user) => ({ data: withUsableImage(user) }) },
+			update: { before: async (user) => assertUserImage(user) },
 		},
 	},
 	// Email and password beside Google and Apple (ADR-020, owner 2026-12-07).

@@ -47,6 +47,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Upgrade note:** every production and staging deployment serves the application MCP at `https://mcp.<root>/mcp`. Set `MCP_PUBLIC_URL=https://mcp.<root>` (the backend refuses to boot without it; compose refuses to start the frontend without it). `VITE_API_URL` may be left blank: it defaults to `WEBAPP_URL`.
 
 ### Fixed
+- The production audit passes again: `node-gyp` 13.2 moves to `tar` 8, so the list of ignored `tar` advisories in `.yarnrc.yml` is gone.
+- The server stays up when Postgres closes an unused connection (`idle_session_timeout`, 57P05): nothing listened to the pool's `error` event, so it became an uncaught exception and the API restarted. The connection is dropped and the next query opens another.
+- A person's picture kept as a path on the app's own host (`/media/avatar/…`) no longer answers 500 on every call that shows that person (`userImageZod`), and a value that is neither a path nor an http(s) address is refused on a profile update and left out at sign-up.
 - Confirm it's you did nothing visible when Google or Apple sign-in could not start (from MPI 1ece99fe).
 - Connected apps: the token exchange and every refresh were refused (403, missing Origin) because a device cookie was written into the OAuth server's machine calls; ChatGPT could not connect (its `private_key_jwt` metadata document was refused).
 - Malformed input was a 500 reported to Sentry; refusals such as `REAUTH_REQUIRED` and `LEAVE_TEAMS_FIRST` lost their code and data, so the sign-in-again flow never opened. Error replies no longer name tables or constraints.
