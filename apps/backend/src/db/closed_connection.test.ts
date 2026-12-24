@@ -1,5 +1,7 @@
 import { createDbAdapter } from "@backend/db/adapter.db";
 import { dbConfig } from "@backend/db/config.db";
+import { surviveClosedConnections } from "@backend/db/pool_errors.db";
+import { Pool } from "pg";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 /**
@@ -57,5 +59,21 @@ describe("a connection the database closes", () => {
 		const { rows } = await pool.query<{ one: number }>("SELECT 1 AS one");
 		expect(rows[0]?.one).toBe(1);
 		expect(uncaught).toEqual([]);
+	});
+
+	it("is dropped by a plain pg pool too, as the event bus uses", async () => {
+		const { databaseURL, ssl } = dbConfig;
+		const plain = surviveClosedConnections(
+			new Pool({ connectionString: databaseURL, ssl, max: 1 }),
+		);
+		// raw-sql: the pool itself is under test, below the ORM
+		await plain.query("SELECT set_config('idle_session_timeout', '100', false)");
+		await wait(500);
+		expect(plain.totalCount).toBe(0);
+		// raw-sql: the pool itself is under test, below the ORM
+		const { rows } = await plain.query<{ one: number }>("SELECT 1 AS one");
+		expect(rows[0]?.one).toBe(1);
+		expect(uncaught).toEqual([]);
+		await plain.end();
 	});
 });

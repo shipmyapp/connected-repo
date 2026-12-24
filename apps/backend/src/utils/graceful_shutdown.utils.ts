@@ -8,7 +8,7 @@ import { stopReminderDispatchCron } from "@backend/cron_jobs/reminder_dispatch.c
 import { stopSilentSyncDispatchCron } from "@backend/cron_jobs/silent_sync_dispatch.cron";
 import { db } from "@backend/db/db";
 import { getTbusStartPromise } from "@backend/events/events.utils";
-import { tbus } from "@backend/events/tbus";
+import { stopTbus } from "@backend/events/tbus";
 import { closeTracing } from "@backend/otel.sdk";
 import {
 	captureBackendException,
@@ -103,7 +103,7 @@ export const handleServerClose = (server: Server) => {
 			stopSilentSyncDispatchCron();
 			stopPurgeDeletedAccountsCron();
 
-			await tbus.stop().catch((error) => {
+			await stopTbus().catch((error) => {
 				logger.error({ err: error }, "Error stopping pg-tbus event bus");
 			});
 

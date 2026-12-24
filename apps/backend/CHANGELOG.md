@@ -30,7 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - MCP SDK v2: `@modelcontextprotocol/sdk` 1.32.2 is replaced by `@modelcontextprotocol/server` 2.4.0 and `@modelcontextprotocol/node` 2.1.2 (`NodeStreamableHTTPServerTransport`, still stateless with JSON responses), and `@modelcontextprotocol/client` 2.4.0 in the tests. `defineTool` hands the SDK a `z.object` of the tool's shape plus `request`; tools are written as before. The transport reads at most `DEFAULT_BODY_LIMIT_BYTES`. On the wire: input schemas say JSON Schema 2020-12, `execution.taskSupport` is gone, validation messages lose their "MCP error -32602:" prefix, and an ungranted (unlisted) tool is a JSON-RPC -32602 "not found" error, not a tool error.
 
 ### Fixed
-- `db/adapter.db.ts` (`createDbAdapter`) gives the ORM's pool and its clients `error` listeners; `db.ts` builds on it.
+- `surviveClosedConnections` (`db/pool_errors.db.ts`) gives a `pg` pool and its clients `error` listeners: the ORM's pool (`db/adapter.db.ts`) and the event bus's, which `events/tbus.ts` now makes itself and `stopTbus` closes.
 - `userImageZod` (`@connected-repo/zod-schemas/user.zod`) types `users.image` everywhere; `services/user_image.auth.service.ts` holds Better Auth's user writes to it (`400 INVALID_IMAGE`).
 - The OAuth server's machine endpoints (`/api/auth/oauth2/token`, `introspect`, `revoke`, `register`) get no device cookie and drop one that arrives; the token exchange and refresh were refused with 403 `MISSING_OR_NULL_ORIGIN`. Tests run Better Auth's Origin check.
 - A Client ID Metadata Document may name `private_key_jwt` with a `jwks_uri` on its own origin (ChatGPT).

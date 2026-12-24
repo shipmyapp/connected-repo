@@ -54,7 +54,7 @@ src/
 │   ├── routers/
 │   └── events/
 ├── procedures/ (public, protected, sensitive, open_api)
-├── db/ (db.ts, adapter.db.ts, base_table.ts)
+├── db/ (db.ts, adapter.db.ts, pool_errors.db.ts, base_table.ts)
 └── events/ (tbus setup)
 ```
 
@@ -63,7 +63,7 @@ src/
 - **Enum values**: a value added to a Postgres enum (`ALTER TYPE … ADD VALUE`) can be used only after its transaction commits: add it in its own migration and use it in the next.
 - **Irreversible migrations**: a migration that cannot be undone says so in its comment and makes `down` a no-op (or the inverse of the constraint only).
 - **Descriptive IDs**: `userId`, `teamId` (PascalCase class, snake_case columns).
-- **Pools**: a `pg` pool needs an `error` listener, or a connection the database closes shuts the process down. The app's has one (`db/adapter.db.ts`); a new pool goes through `createDbAdapter` or adds its own.
+- **Pools**: a `pg` pool without an `error` listener shuts the process down when the database closes one of its connections. Every pool goes through `surviveClosedConnections` (`db/pool_errors.db.ts`): the ORM's (`db/adapter.db.ts`) and the event bus's (`events/tbus.ts`).
 - **Pictures of people**: any schema that shows `users.image` uses `userImageZod` (an http(s) address or a path on the app's own host), never `z.url()`.
 - **Insert stamps**: a column filled from the request context on insert is a runtime default (`stampedOnInsert` in `db/base_table.ts`, or `.default(fn)`), never `setOnCreate`. pqb 0.73 swaps a hook-set column's value with a runtime-default column's (the ULID id) when the caller gives neither; `db/tenant_scope.test.ts` guards it, and is the test to rerun after a pqb upgrade.
 - **Queries** (root ADR-057): write them with Orchid ORM's methods; a task or cron outside a request names its team with `.unscope("default")` and a `where`. Raw SQL only where the ORM cannot say it, with `// raw-sql: <why>` on or just above the line; `yarn lint:sql` checks it.
