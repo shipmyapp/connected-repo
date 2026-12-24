@@ -9357,8 +9357,17 @@
                           "image": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uri"
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "maxLength": 512,
+                                    "pattern": "^\\/(?![/\\\\])\\S+$"
+                                  }
+                                ]
                               },
                               {
                                 "type": "null"
@@ -11214,8 +11223,17 @@
                           "image": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uri"
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "maxLength": 512,
+                                    "pattern": "^\\/(?![/\\\\])\\S+$"
+                                  }
+                                ]
                               },
                               {
                                 "type": "null"
@@ -13336,8 +13354,17 @@
                     "image": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uri"
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "string",
+                              "maxLength": 512,
+                              "pattern": "^\\/(?![/\\\\])\\S+$"
+                            }
+                          ]
                         },
                         {
                           "type": "null"

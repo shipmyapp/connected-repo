@@ -1,3 +1,4 @@
+import { createDbAdapter } from "@backend/db/adapter.db";
 import { dbConfig } from "@backend/db/config.db";
 import { AccountTable } from "@backend/modules/auth/tables/account.auth.table";
 import {
@@ -30,11 +31,11 @@ import { TeamAppTable } from "@backend/modules/teams/tables/teams_app.table";
 import { ConnectedAppActionTable } from "@backend/modules/user_mcp/tables/connected_app_actions.table";
 import { ErasedDeviceKeyTable } from "@backend/modules/users/tables/erased_device_keys.table";
 import { UserTable } from "@backend/modules/users/tables/users.table";
-import { orchidORM } from "orchid-orm/node-postgres";
+import { orchidORMWithAdapter } from "orchid-orm";
 
-export const db = orchidORM(
+export const db = orchidORMWithAdapter(
 	{
-		...dbConfig,
+		adapter: createDbAdapter(dbConfig),
 		log: false,
 	},
 	{
