@@ -29,15 +29,6 @@ export const RhfSubmitButton = ({
 				textTransform: "none",
 				borderRadius: 2,
 				boxShadow: 2,
-				transition: "all 0.2s ease-in-out",
-				"&:hover": {
-					transform: "translateY(-2px)",
-					boxShadow: 4,
-				},
-				"&:active": {
-					transform: "translateY(0)",
-					boxShadow: 2,
-				},
 			}}
 			{...props}
 		>

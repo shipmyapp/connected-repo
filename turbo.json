@@ -10,12 +10,22 @@
 		"check-types": {
 			"dependsOn": ["^check-types"]
 		},
+		"check:design": {
+			"cache": false,
+			"dependsOn": ["test:db:setup", "@connected-repo/backend#test:build", "test:build"],
+			"passThroughEnv": ["CHROMIUM_PATH"]
+		},
 		"clean": {
 			"cache": false
 		},
 		"db": {
 			"cache": false,
 			"persistent": true
+		},
+		"design:shoot": {
+			"cache": false,
+			"dependsOn": ["test:db:setup", "@connected-repo/backend#test:build", "test:build"],
+			"passThroughEnv": ["CHROMIUM_PATH"]
 		},
 		"dev": {
 			"cache": false,

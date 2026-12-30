@@ -40,7 +40,10 @@ export function TeamsCard({ userId }: { userId: string }) {
 
 	return (
 		<Card sx={{ p: 3, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
-			<Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+			<Stack
+				direction="row"
+				sx={{ justifyContent: "space-between", alignItems: "center", gap: 2, mb: 2 }}
+			>
 				<Box>
 					<Typography variant="h6" sx={{ fontWeight: 700 }}>
 						Teams
@@ -54,6 +57,7 @@ export function TeamsCard({ userId }: { userId: string }) {
 					size="small"
 					startIcon={<AddIcon />}
 					onClick={() => setCreateOpen(true)}
+					sx={{ flexShrink: 0 }}
 				>
 					New team
 				</Button>
@@ -71,6 +75,7 @@ export function TeamsCard({ userId }: { userId: string }) {
 							onClick={() => !isSwitching && handleSelect(team.id)}
 							sx={{
 								display: "flex",
+								flexWrap: "wrap",
 								alignItems: "center",
 								gap: 2,
 								p: 2,
@@ -80,7 +85,10 @@ export function TeamsCard({ userId }: { userId: string }) {
 								bgcolor: isActive ? "primary.lighter" : "transparent",
 								cursor: isSwitching ? "wait" : "pointer",
 								opacity: isSwitching && !isActive ? 0.6 : 1,
-								transition: "all 0.15s ease-in-out",
+								transition: (theme) =>
+									theme.transitions.create(["background-color", "opacity"], {
+										duration: theme.transitions.duration.shorter,
+									}),
 								"&:hover": !isSwitching && !isActive ? { bgcolor: "action.hover" } : undefined,
 							}}
 						>
@@ -98,9 +106,9 @@ export function TeamsCard({ userId }: { userId: string }) {
 							>
 								{isPersonal ? <PersonIcon fontSize="small" /> : <GroupIcon fontSize="small" />}
 							</Avatar>
-							<Box sx={{ flexGrow: 1 }}>
+							<Box sx={{ flex: "1 1 0", minWidth: 120 }}>
 								<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-									<Typography variant="body1" sx={{ fontWeight: 600 }}>
+									<Typography variant="body1" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
 										{team.name}
 									</Typography>
 									{isPersonal && (

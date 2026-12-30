@@ -42,7 +42,7 @@ export default function NotificationPreferencesPage() {
 					<Button component={RouterLink} to="/profile" startIcon={<ArrowBackIcon />} size="small">
 						Profile
 					</Button>
-					<Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+					<Typography variant="h4" component="h1" sx={{ fontWeight: 700, mt: 1 }}>
 						Notifications
 					</Typography>
 					<Typography variant="body2" color="textSecondary">

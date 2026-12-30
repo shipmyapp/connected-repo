@@ -20,7 +20,7 @@ const memberColumns: DataColumn<Member>[] = [
 		id: "name",
 		header: "Name",
 		value: (m) => m.userName ?? "",
-		cell: (m) => m.userName ?? <Typography color="textDisabled">Invited</Typography>,
+		cell: (m) => m.userName ?? <Typography color="textSecondary">Invited</Typography>,
 	},
 	{ id: "contact", header: "Email / phone", value: (m) => m.email ?? m.phoneNumber ?? "—" },
 	{

@@ -4,12 +4,12 @@ test.describe("Authentication", () => {
 	test("redirects unauthenticated users to login from dashboard", async ({ page }) => {
 		await page.goto("/dashboard");
 		await page.waitForURL("**/auth/login");
-		await expect(page.locator("h3")).toContainText("Welcome");
+		await expect(page.locator("h1")).toContainText("Welcome");
 	});
 
 	test("login page loads with Google sign-in button", async ({ page }) => {
 		await page.goto("/auth/login");
-		await expect(page.locator("h3")).toContainText("Welcome");
+		await expect(page.locator("h1")).toContainText("Welcome");
 		await expect(page.locator("text=Continue with Google")).toBeVisible();
 		await expect(page.locator("text=Continue with Google")).toBeEnabled();
 	});

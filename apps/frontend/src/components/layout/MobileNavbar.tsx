@@ -99,7 +99,10 @@ export const MobileNavbar = () => {
 						"& .MuiBottomNavigationAction-root": {
 							minWidth: 60,
 							px: 0,
-							transition: "all 0.2s ease-in-out",
+							transition: (theme) =>
+								theme.transitions.create(["color", "transform"], {
+									duration: theme.transitions.duration.shorter,
+								}),
 							"&.Mui-selected": {
 								color: "primary.main",
 								"& .MuiSvgIcon-root": { transform: "scale(1.1)" },

@@ -15,6 +15,8 @@ export const ProfileAvatarLink = () => {
 				sx={{
 					width: 40,
 					height: 40,
+					bgcolor: "primary.main",
+					color: "primary.contrastText",
 					border: "2px solid",
 					borderColor: onProfile ? "primary.main" : "divider",
 				}}

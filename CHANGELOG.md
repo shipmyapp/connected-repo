@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Design direction for apps, from the site template: the `design-direction` skill with `craft.md`, `docs/design/brief.md`, `docs/prompts.md` and `docs/design/intake.md` (what was taken and refused).
+- `yarn check:design` measures the app's rendered screens on a phone and a computer, light and dark, in the e2e run too; `yarn design:shoot` keeps a picture of each. `yarn lint:design` also fails on `transition: all` and words under 12px. `yarn lint:prompts`.
 - The profile lists your devices with their push state, a page sets each kind of notification per channel, and "Get notified" on the journal list offers push on this device or email (root ADR-059). From MyPropInfo and Kosh.
 - Notification choices per kind and channel (root ADR-059, from Kosh): a teammate's new entry and the reminder each go in the app, as a push and by email as the person chose (`users.notification_prefs`, one set per person across teams; defaults unchanged: in the app and pushed, no email). Push needs a device with push on; email a verified address. `LEGAL_VERSION` 2026-12-07 and the privacy notice name the new data.
 - Email + password sign-in in every environment (ADR-020 revised, owner 2026-12-07; from Kosh 0532177): in production and staging the address is confirmed by an emailed link first; confirmation and reset links last one hour; a reset ends every session; limits per address and per client address; sensitive acts accept the password to confirm it's you (ADR-047). The emails go through the new Novu workflow `auth-email`, so production needs Novu with an email provider for password sign-up. Privacy notice updated, `LEGAL_VERSION` 2026-12-07.

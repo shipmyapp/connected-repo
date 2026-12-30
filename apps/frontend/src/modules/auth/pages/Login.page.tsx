@@ -23,7 +23,10 @@ import { useTenant } from "@frontend/tenant/TenantContext";
 import { authBaseUrl, authClient } from "@frontend/utils/auth.client";
 import { getLastLogin } from "@frontend/utils/auth.persistence";
 import { runLocalErasureCheck } from "@frontend/utils/local_data_wipe";
-import { useEffect, useState } from "react";
+import CloudOffIcon from "@mui/icons-material/CloudOff";
+import EditNoteIcon from "@mui/icons-material/EditNote";
+import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
+import { type ReactNode, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 export const LoginPage = () => {
@@ -205,13 +208,14 @@ export const LoginPage = () => {
 												sx={{ width: 40, height: 40 }}
 											/>
 										)}
-										<Typography variant="h5" sx={{ fontWeight: 700 }}>
+										<Typography variant="h5" component="p" sx={{ fontWeight: 700 }}>
 											{brand.appName}
 										</Typography>
 									</Stack>
 								)}
 								<Typography
 									variant="h6"
+									component="p"
 									sx={{
 										color: "text.secondary",
 										lineHeight: 1.7,
@@ -278,6 +282,7 @@ export const LoginPage = () => {
 							{/* Welcome message */}
 							<Typography
 								variant="h3"
+								component="h1"
 								sx={{
 									fontWeight: 600,
 									color: "text.primary",
@@ -410,9 +415,12 @@ export const LoginPage = () => {
 								sx={{ mt: 4, pt: 4, borderTop: "1px solid", borderColor: "divider", width: "100%" }}
 							>
 								<Stack spacing={2}>
-									<FeatureItem icon="📝" text="Daily thought-provoking prompts" />
-									<FeatureItem icon="⏰" text="Scheduled notifications at your chosen time" />
-									<FeatureItem icon="🔍" text="Simple search to revisit past reflections" />
+									<FeatureItem icon={<EditNoteIcon />} text="Daily thought-provoking prompts" />
+									<FeatureItem
+										icon={<NotificationsNoneIcon />}
+										text="Reminders at the times you choose"
+									/>
+									<FeatureItem icon={<CloudOffIcon />} text="Works without a connection" />
 								</Stack>
 							</Box>
 
@@ -430,7 +438,7 @@ export const LoginPage = () => {
 };
 
 // Helper component for feature items
-const FeatureItem = ({ icon, text }: { icon: string; text: string }) => (
+const FeatureItem = ({ icon, text }: { icon: ReactNode; text: string }) => (
 	<Box
 		sx={{
 			display: "flex",
@@ -439,14 +447,9 @@ const FeatureItem = ({ icon, text }: { icon: string; text: string }) => (
 			px: 1,
 		}}
 	>
-		<Typography
-			sx={{
-				fontSize: { xs: "1.5rem", sm: "1.25rem" },
-				lineHeight: 1,
-			}}
-		>
+		<Box aria-hidden sx={{ display: "flex", color: "primary.main" }}>
 			{icon}
-		</Typography>
+		</Box>
 		<Typography
 			variant="body2"
 			sx={{

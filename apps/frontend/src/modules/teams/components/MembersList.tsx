@@ -33,6 +33,9 @@ interface MembersListProps {
 	onUpdate: () => void;
 }
 
+/** Left out at phone width, where the row keeps the address, the role and the menu. */
+const NOT_ON_PHONES = { display: { xs: "none", sm: "table-cell" } };
+
 export function MembersList({ members, onUpdate }: MembersListProps) {
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [selectedMember, setSelectedMember] = useState<TeamAppMemberSelectAll | null>(null);
@@ -85,13 +88,13 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 	};
 
 	return (
-		<TableContainer component={Paper} sx={{ borderRadius: 3, overflow: "hidden", boxShadow: 2 }}>
+		<TableContainer component={Paper} sx={{ borderRadius: 3, boxShadow: 2 }}>
 			<Table>
 				<TableHead sx={{ bgcolor: "action.hover" }}>
 					<TableRow>
 						<TableCell sx={{ fontWeight: 700 }}>Member</TableCell>
 						<TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
-						<TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+						<TableCell sx={{ ...NOT_ON_PHONES, fontWeight: 700 }}>Status</TableCell>
 						<TableCell align="right"></TableCell>
 					</TableRow>
 				</TableHead>
@@ -101,17 +104,32 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 							<TableCell>
 								<Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
 									<Avatar
-										sx={{ width: 32, height: 32, bgcolor: "primary.main", fontSize: "0.875rem" }}
+										sx={{
+											display: { xs: "none", sm: "flex" },
+											width: 32,
+											height: 32,
+											bgcolor: "primary.main",
+											fontSize: "0.875rem",
+										}}
 									>
 										{member.email?.charAt(0).toUpperCase()}
 									</Avatar>
 									<Box>
-										<Typography variant="body2" sx={{ fontWeight: 600 }}>
+										<Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
 											{member.email}
 										</Typography>
 										{member.userId && (
 											<Typography variant="caption" color="textSecondary">
 												Linked to account
+											</Typography>
+										)}
+										{!member.joinedAt && (
+											<Typography
+												variant="caption"
+												color="textSecondary"
+												sx={{ display: { xs: "block", sm: "none" } }}
+											>
+												Pending
 											</Typography>
 										)}
 									</Box>
@@ -131,7 +149,7 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 									sx={{ fontWeight: 600 }}
 								/>
 							</TableCell>
-							<TableCell>
+							<TableCell sx={NOT_ON_PHONES}>
 								{member.joinedAt ? (
 									<Chip label="Joined" size="small" color="success" variant="outlined" />
 								) : (
@@ -139,7 +157,10 @@ export function MembersList({ members, onUpdate }: MembersListProps) {
 								)}
 							</TableCell>
 							<TableCell align="right">
-								<IconButton onClick={(e) => handleMenuOpen(e, member)}>
+								<IconButton
+									aria-label={`Options for ${member.email ?? member.phoneNumber ?? "this member"}`}
+									onClick={(e) => handleMenuOpen(e, member)}
+								>
 									<MoreVertIcon />
 								</IconButton>
 							</TableCell>

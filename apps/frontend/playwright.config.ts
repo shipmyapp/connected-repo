@@ -54,6 +54,8 @@ export default defineConfig({
 		screenshot: "only-on-failure",
 		// video: "retain-on-failure",
 		launchOptions: {
+			// A machine with its own Chromium (a cloud session) names it instead of downloading one.
+			executablePath: process.env.CHROMIUM_PATH || undefined,
 			args:
 				isDebug || isUIMode
 					? ["--start-maximized"]

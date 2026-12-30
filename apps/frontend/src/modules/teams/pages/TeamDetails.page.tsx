@@ -37,7 +37,9 @@ export default function TeamDetailsPage() {
 	if (!teamId || !team) {
 		return (
 			<Container maxWidth="lg" sx={{ py: 8, textAlign: "center" }}>
-				<Typography variant="h4">Team not found</Typography>
+				<Typography variant="h4" component="h1">
+					Team not found
+				</Typography>
 				<Button onClick={() => navigate("/dashboard")} sx={{ mt: 2 }}>
 					Back to Dashboard
 				</Button>
@@ -52,11 +54,11 @@ export default function TeamDetailsPage() {
 			<Box sx={{ mb: 6 }}>
 				<Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
 					<Box>
-						<Typography variant="h3" sx={{ fontWeight: 800 }}>
+						<Typography variant="h3" component="h1" sx={{ fontWeight: 800 }}>
 							{team.name}
 						</Typography>
 						<Typography variant="body1" color="textSecondary">
-							Welcome to your team workspace.
+							What your teammates have written.
 						</Typography>
 					</Box>
 					<Stack direction="column" spacing={2}>
@@ -65,17 +67,19 @@ export default function TeamDetailsPage() {
 							startIcon={<SettingsIcon />}
 							onClick={() => navigate(`/teams/${teamId}/settings`)}
 							sx={{ borderRadius: 2 }}
-						/>
+						>
+							Settings
+						</Button>
 						<ToggleButtonGroup
 							value={viewMode}
 							exclusive
 							onChange={(_e, val) => val && setViewMode(val)}
 							size="small"
 						>
-							<ToggleButton value="card">
+							<ToggleButton value="card" aria-label="Cards">
 								<GridViewIcon sx={{ fontSize: 18 }} />
 							</ToggleButton>
-							<ToggleButton value="table">
+							<ToggleButton value="table" aria-label="Table">
 								<TableRowsIcon sx={{ fontSize: 18 }} />
 							</ToggleButton>
 						</ToggleButtonGroup>

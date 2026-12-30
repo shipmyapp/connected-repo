@@ -20,6 +20,9 @@ coverage
 # What `yarn novu:pull` read from a Novu environment (apps/backend)
 .novu-pull/
 
+# Pictures of every screen (yarn design:shoot): made again on each run
+docs/design/shots/
+
 # Turbo
 .turbo
 

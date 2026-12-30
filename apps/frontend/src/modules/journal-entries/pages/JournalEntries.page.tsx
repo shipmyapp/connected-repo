@@ -109,7 +109,7 @@ export default function JournalEntriesPage() {
 						My Journal
 					</Typography>
 					<Typography variant="body2" color="textSecondary" sx={{ fontWeight: 500 }}>
-						{totalCount} entries in total
+						{totalCount === 1 ? "1 entry" : `${totalCount} entries`}
 					</Typography>
 				</Box>
 
@@ -128,6 +128,7 @@ export default function JournalEntriesPage() {
 								mx: 0.25,
 								my: 0.25,
 								px: 1,
+								minWidth: 44,
 								"&.Mui-selected": {
 									bgcolor: "action.selected",
 									color: "primary.main",
@@ -135,10 +136,10 @@ export default function JournalEntriesPage() {
 							},
 						}}
 					>
-						<ToggleButton value="card">
+						<ToggleButton value="card" aria-label="Cards">
 							<GridViewIcon sx={{ fontSize: 18 }} />
 						</ToggleButton>
-						<ToggleButton value="table">
+						<ToggleButton value="table" aria-label="Table">
 							<TableRowsIcon sx={{ fontSize: 18 }} />
 						</ToggleButton>
 					</ToggleButtonGroup>

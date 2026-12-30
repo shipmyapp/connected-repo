@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Right after notifications are allowed in a browser where the app installs, one toast confirms it with Install (`offerInstallAfterGrant`), in place of the plain confirmation; it counts as the visit's install offer.
 
 ### Changed
+- The dashboard opens with the number of entries, the latest three and "New entry", in place of the gradient welcome card, the "account is now active" message and links already in the navigation.
+- On a phone the team's member list shows its menu (it was cut off, so a role could not be changed or a member removed), and "Team settings" is no longer cut off on the profile.
+- Every page has one `h1`; small and faint words, unnamed icon buttons, small tap targets and `transition: all` are gone from the screens `yarn check:design` reads. The sign-in page no longer promises a search the app does not have.
 - The journal table view uses ui-mui `table/DataTable` (MUI X Data Grid) in place of Material React Table.
 - Words follow `docs/design/voice.md`: toasts and errors in the journal, team, member, branding and connected-app screens say what happened and what to do, a failed call shows the shared `describeError` text instead of the server's message, and "workspace" reads "team".
 - Colours and shadows come from the theme (`yarn lint:design`); the dashboard header follows the team's primary colour instead of a fixed purple.

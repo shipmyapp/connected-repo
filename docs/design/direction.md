@@ -1,6 +1,6 @@
 # Design direction
 
-How screens built on this template look and move. Read it before you build or restyle a screen; the words on the screen follow [voice.md](./voice.md).
+How screens built on this template look and move: the rules every app keeps. What this app chose inside them is in [brief.md](./brief.md), and what makes a screen good beyond them is `.claude/skills/design-direction/craft.md`. Read it before you build or restyle a screen; the words on the screen follow [voice.md](./voice.md).
 
 The values live in code, not here: `packages/ui-mui/src/theme/theme.config.tsx` is the theme for both the app and the console. When this page and the file disagree, the file wins and this page is corrected in the same commit. A fork replaces the palette with its brand and keeps the rules.
 
@@ -95,11 +95,18 @@ The floor is in the theme (ADR-U07): focus ring, reduced motion, 44 px targets, 
 - A picture that fails to load falls back to nothing or a plain shape, never a broken-image icon.
 - Pictures are compressed (WebP or AVIF), sized for the largest place they appear, and lazily loaded below the fold.
 
-## 10. The guard
+## 10. The guards
+
+Two, because half of this can only be seen once the screen is drawn. The source:
 
 `yarn lint:design` (`scripts/lint-design.mjs`) scans `apps/frontend/src`, `apps/superadmin/src` and `packages/ui-mui/src` and fails on:
 
 - a colour literal (`#hex`, `rgb()`, `rgba()`, `hsl()`) in a string outside the theme file;
-- a `fontFamily` naming a font outside the theme file (the generic families `inherit`, `monospace`, `serif`, `sans-serif` and `system-ui` are fine).
+- a `fontFamily` naming a font outside the theme file (the generic families `inherit`, `monospace`, `serif`, `sans-serif` and `system-ui` are fine);
+- `transition: "all …"` (section 7) and a `fontSize` under 12 px (section 3).
 
 Tests are not scanned. A literal that cannot come from the theme (a canvas in a worker, a third party's logo, the fallback shown when the theme itself failed) carries `// design-literal: <why>` on its line or in the three lines above. It runs in the pre-commit hook on staged files, in pre-push and in CI.
+
+The rendered screens: `yarn check:design` (`apps/frontend/e2e/design.spec.ts`, also part of the e2e run in CI) opens the app's screens signed in, at 390 and 1440 px, in light and dark, and fails on: sideways scrolling, or anything hanging off the screen; words cut off by a box; contrast under the floor; words under 12 px; a tap target under 44 px on a phone; more than one filled primary button; not exactly one `h1`; an icon button with no name; `transition: all`; an emoji as an icon; gradient words, frosted glass outside the app bar, a thick line down one side of a box, a box inside a box. Words over a picture or a gradient cannot be measured: check those by eye. `yarn design:shoot` runs the same and keeps a picture of every screen in `docs/design/shots/`.
+
+The console is covered by the source guard only.

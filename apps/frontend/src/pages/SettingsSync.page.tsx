@@ -156,7 +156,7 @@ export default function SettingsSyncPage() {
 	return (
 		<Container maxWidth="md" sx={{ py: 4 }}>
 			<Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-				<Typography variant="h5" sx={{ fontWeight: 700 }}>
+				<Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
 					Sync
 				</Typography>
 				<SyncBubble />

@@ -263,11 +263,14 @@ export function CreateJournalEntryForm() {
 						"& .MuiToggleButton-root": {
 							px: 2,
 							py: 0.75,
-							minHeight: 36,
+							minHeight: 44,
 							textTransform: "none",
 							fontSize: "0.8125rem",
 							fontWeight: 600,
-							transition: "all 0.2s ease-in-out",
+							transition: (theme) =>
+								theme.transitions.create(["background-color", "color"], {
+									duration: theme.transitions.duration.shorter,
+								}),
 							"&.Mui-selected": {
 								bgcolor: "primary.main",
 								color: "primary.contrastText",
@@ -300,8 +303,6 @@ export function CreateJournalEntryForm() {
 									`linear-gradient(135deg, ${theme.palette.primary.main}08 0%, ${theme.palette.secondary.main}08 100%)`,
 								borderRadius: 2.5,
 								position: "relative",
-								borderLeft: "4px solid",
-								borderLeftColor: "primary.main",
 							}}
 						>
 							<Box
@@ -320,7 +321,6 @@ export function CreateJournalEntryForm() {
 											color: "text.secondary",
 											fontWeight: 700,
 											letterSpacing: "0.1em",
-											fontSize: "0.65rem",
 										}}
 									>
 										Today's Prompt
@@ -330,6 +330,7 @@ export function CreateJournalEntryForm() {
 									onClick={handleRefreshPrompt}
 									size="small"
 									disabled={promptLoading}
+									aria-label="Show another prompt"
 									sx={{
 										color: "text.secondary",
 										"&:hover": {
@@ -337,7 +338,10 @@ export function CreateJournalEntryForm() {
 											bgcolor: "action.hover",
 											transform: "rotate(180deg)",
 										},
-										transition: "all 0.3s ease",
+										transition: (theme) =>
+											theme.transitions.create(["transform", "color", "background-color"], {
+												duration: theme.transitions.duration.shorter,
+											}),
 									}}
 								>
 									<RefreshIcon fontSize="small" />
@@ -364,21 +368,7 @@ export function CreateJournalEntryForm() {
 									</Typography>
 									{randomPrompt?.category && (
 										<Box sx={{ mt: 1.5, display: "flex" }}>
-											<Typography
-												variant="caption"
-												sx={{
-													color: "primary.main",
-													fontWeight: 600,
-													px: 1.25,
-													py: 0.25,
-													bgcolor: "primary.main",
-													background: (theme) => `${theme.palette.primary.main}15`,
-													borderRadius: 1,
-													textTransform: "uppercase",
-													letterSpacing: "0.05em",
-													fontSize: "0.6rem",
-												}}
-											>
+											<Typography variant="caption" color="textSecondary">
 												{randomPrompt.category}
 											</Typography>
 										</Box>

@@ -59,12 +59,9 @@ export const DesktopNavbar = () => {
 								color: isActive(item.path) ? "primary.main" : "text.secondary",
 								bgcolor: isActive(item.path) ? "primary.lighter" : "transparent",
 								fontWeight: isActive(item.path) ? 600 : 500,
-								transition: "all 0.2s ease-in-out",
 								"&:hover": {
-									bgcolor: isActive(item.path) ? "primary.light" : "action.hover",
-									transform: "translateY(-2px)",
+									bgcolor: isActive(item.path) ? "primary.lighter" : "action.hover",
 								},
-								"&:active": { transform: "translateY(0)" },
 							}}
 						>
 							{item.label}

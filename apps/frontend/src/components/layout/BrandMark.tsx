@@ -27,6 +27,8 @@ export const BrandMark = ({ size = "medium", to = "/dashboard" }: BrandMarkProps
 				display: "inline-flex",
 				alignItems: "center",
 				gap: 1,
+				minHeight: 44,
+				minWidth: 44,
 				textDecoration: "none",
 				flexShrink: 0,
 			}}
