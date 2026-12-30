@@ -47,10 +47,7 @@ function MultipleTableThumbnails({ attachments }: { attachments: FileSelectAll[]
 				<TableThumbnailItem key={img.id} attachment={img} />
 			))}
 			{images.length > 3 && (
-				<Typography
-					variant="caption"
-					sx={{ alignSelf: "center", opacity: 0.6, fontSize: "0.65rem" }}
-				>
+				<Typography variant="caption" color="textSecondary" sx={{ alignSelf: "center" }}>
 					+{images.length - 3}
 				</Typography>
 			)}

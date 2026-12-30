@@ -62,7 +62,7 @@ export default function TeamSettingsPage() {
 					Back
 				</Button>
 				<Card sx={{ p: 4, borderRadius: 2 }}>
-					<Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+					<Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
 						Not your active team
 					</Typography>
 					<Typography color="textSecondary" sx={{ mb: 2 }}>
@@ -119,7 +119,7 @@ export default function TeamSettingsPage() {
 					</Avatar>
 					<Box sx={{ flexGrow: 1 }}>
 						<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-							<Typography variant="h4" sx={{ fontWeight: 800 }}>
+							<Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>
 								{team?.name || "Team"}
 							</Typography>
 							{isPersonal && (
@@ -143,7 +143,7 @@ export default function TeamSettingsPage() {
 			<Divider sx={{ my: 3 }} />
 
 			<Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-				<Typography variant="h5" sx={{ fontWeight: 700 }}>
+				<Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
 					Members
 				</Typography>
 				{/* A personal team has no other members. */}

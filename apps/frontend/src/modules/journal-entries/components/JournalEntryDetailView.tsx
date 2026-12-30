@@ -224,7 +224,10 @@ export function JournalEntryDetailView({
 								disabled={!canDelete || isDeleting}
 								onClick={handleDeleteClick}
 								sx={{
-									transition: "all 0.2s ease-in-out",
+									transition: (theme) =>
+										theme.transitions.create(["transform", "background-color"], {
+											duration: theme.transitions.duration.shorter,
+										}),
 									"&:hover": {
 										transform: !canDelete ? "none" : "scale(1.1)",
 										bgcolor: "error.lighter",
@@ -257,8 +260,6 @@ export function JournalEntryDetailView({
 							<Box
 								sx={{
 									bgcolor: "primary.lighter",
-									borderLeft: "4px solid",
-									borderColor: "primary.main",
 									p: 2,
 									borderRadius: 1,
 								}}
@@ -281,6 +282,7 @@ export function JournalEntryDetailView({
 					<Box>
 						<Typography
 							variant="overline"
+							component="h1"
 							color="textSecondary"
 							sx={{
 								fontWeight: 600,
@@ -444,13 +446,6 @@ export function JournalEntryDetailView({
 						color="error"
 						variant="contained"
 						disabled={isDeleting}
-						sx={{
-							transition: "all 0.2s ease-in-out",
-							"&:hover": {
-								transform: "translateY(-2px)",
-								boxShadow: 4,
-							},
-						}}
 					>
 						{isDeleting ? "Deleting…" : "Delete entry"}
 					</Button>

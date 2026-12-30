@@ -1,6 +1,7 @@
 import { Typography } from "@connected-repo/ui-mui/data-display/Typography";
 import { Button } from "@connected-repo/ui-mui/form/Button";
 import { Box } from "@connected-repo/ui-mui/layout/Box";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
 import { useNavigate } from "react-router";
 
 export function JournalEntriesEmptyState() {
@@ -10,7 +11,7 @@ export function JournalEntriesEmptyState() {
 		<Box
 			sx={{
 				textAlign: "center",
-				py: 12,
+				py: { xs: 4, md: 8 },
 				px: 3,
 				display: "flex",
 				flexDirection: "column",
@@ -19,22 +20,27 @@ export function JournalEntriesEmptyState() {
 		>
 			<Box
 				sx={{
-					width: { xs: 180, md: 240 },
-					height: { xs: 180, md: 240 },
+					width: { xs: 128, md: 176 },
+					height: { xs: 128, md: 176 },
 					mb: 4,
 					borderRadius: "50%",
-					bgcolor: "action.hover",
+					bgcolor: "primary.lighter",
+					color: "primary.main",
 					display: "flex",
 					alignItems: "center",
 					justifyContent: "center",
-					fontSize: { xs: "4rem", md: "6rem" },
-					opacity: 0.6,
 				}}
 			>
-				📔
+				<MenuBookIcon aria-hidden sx={{ fontSize: { xs: 64, md: 88 } }} />
 			</Box>
 
-			<Typography variant="h4" color="textPrimary" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
+			<Typography
+				variant="h4"
+				component="h1"
+				color="textPrimary"
+				gutterBottom
+				sx={{ fontWeight: 600, mb: 2 }}
+			>
 				No Journal Entries Yet
 			</Typography>
 
@@ -62,11 +68,6 @@ export function JournalEntriesEmptyState() {
 					fontWeight: 600,
 					textTransform: "none",
 					borderRadius: 2,
-					transition: "all 0.2s ease-in-out",
-					"&:hover": {
-						transform: "translateY(-2px)",
-						boxShadow: 4,
-					},
 				}}
 			>
 				Create Your First Entry

@@ -92,7 +92,7 @@ export default function LoginPage() {
 						<GoogleIcon width={20} height={20} />
 						{loading ? "Connecting…" : "Continue with Google"}
 					</Button>
-					<Typography variant="caption" color="textDisabled" sx={{ textAlign: "center" }}>
+					<Typography variant="caption" color="textSecondary" sx={{ textAlign: "center" }}>
 						Access is limited to accounts on the super-admin allowlist.
 					</Typography>
 				</Stack>

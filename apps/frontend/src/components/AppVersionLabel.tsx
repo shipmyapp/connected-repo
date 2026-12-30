@@ -55,14 +55,18 @@ export const AppVersionLabel = ({ prefix, align = "center" }: AppVersionLabelPro
 				}}
 				title={APP_COMMIT ? `Check for updates (build ${APP_COMMIT})` : "Check for updates"}
 				sx={{
-					color: "text.disabled",
+					display: "inline-flex",
+					alignItems: "center",
+					justifyContent: "center",
+					minWidth: 44,
+					minHeight: 44,
+					color: "text.secondary",
 					letterSpacing: "0.03em",
 					cursor: checking ? "wait" : "pointer",
 					userSelect: "none",
 					opacity: checking ? 0.6 : 1,
 					transition: "opacity 0.15s ease-in-out",
-					"&:hover": { color: "text.secondary" },
-					"&:focus-visible": { outline: "none", color: "text.secondary" },
+					"&:hover": { color: "text.primary" },
 				}}
 			>
 				{checking ? "Checking…" : `${prefix ?? ""}v${APP_VERSION}`}

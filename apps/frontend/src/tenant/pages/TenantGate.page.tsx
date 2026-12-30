@@ -56,7 +56,7 @@ export const TenantGate = ({ children }: { children: ReactNode }) => {
 		return (
 			<Shell>
 				<Stack spacing={2} sx={{ alignItems: "flex-start" }}>
-					<Typography variant="h4" sx={{ fontWeight: 800 }}>
+					<Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>
 						{notFound ? "Team not found" : `Couldn't reach ${DEFAULT_APP_BRAND.appName}`}
 					</Typography>
 					<Typography color="textSecondary">

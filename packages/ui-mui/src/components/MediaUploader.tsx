@@ -114,14 +114,19 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 					badgeContent={
 						<IconButton
 							size="small"
+							aria-label={`Remove ${media.file.name}`}
 							onClick={() => onRemoveFile(media.id)}
 							sx={{
 								bgcolor: "error.main",
 								color: "white",
 								boxShadow: 2,
 								"&:hover": { bgcolor: "error.dark" },
-								width: 22,
-								height: 22,
+								width: 24,
+								height: 24,
+								// Drawn small, but a finger still gets its 44px.
+								minWidth: 24,
+								minHeight: 24,
+								"&::after": { content: '""', position: "absolute", inset: -10 },
 								p: 0,
 								border: `2px solid ${theme.palette.background.paper}`,
 							}}
@@ -138,7 +143,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 							borderRadius: 3,
 							overflow: "hidden",
 							position: "relative",
-							bgcolor: alpha(theme.palette.action.hover, 0.4),
+							bgcolor: "action.hover",
 							border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
 							transition: "transform 0.2s",
 							"&:hover": {
@@ -181,10 +186,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 								) : (
 									<FileIcon sx={{ fontSize: 32, color: "text.secondary" }} />
 								)}
-								<Typography
-									variant="overline"
-									sx={{ fontSize: "0.6rem", fontWeight: 700, opacity: 0.7 }}
-								>
+								<Typography variant="overline" sx={{ fontWeight: 700 }}>
 									{media.file.type === "application/pdf"
 										? "PDF"
 										: media.file.type.startsWith("video/")
@@ -200,12 +202,11 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 								position: "absolute",
 								bottom: 6,
 								left: 6,
-								bgcolor: alpha(theme.palette.common.black, 0.6),
+								bgcolor: alpha(theme.palette.common.black, 0.75),
 								color: "white",
 								borderRadius: "4px",
 								px: 0.6,
 								py: 0.2,
-								backdropFilter: "blur(4px)",
 								display: "flex",
 								alignItems: "center",
 								boxShadow: 2,
@@ -216,10 +217,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 							<Typography
 								variant="caption"
 								sx={{
-									fontSize: "0.55rem",
-									fontWeight: 900,
+									fontWeight: 700,
 									lineHeight: 1,
-									letterSpacing: "0.05em",
 								}}
 							>
 								{media.file.name.split(".").pop()?.toUpperCase() || "FILE"}
@@ -230,7 +229,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 			))}
 
 			{!isMaxReached && (
-				<Tooltip title={`Add Media (${files.length}/${maxFiles})`}>
+				<Tooltip title={`Add files (${files.length} of ${maxFiles})`}>
 					<Box
 						component="label"
 						sx={{
@@ -238,14 +237,20 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 							height: 100,
 							minWidth: 100,
 							borderRadius: 3,
-							border: `2px dashed ${alpha(theme.palette.divider, 0.5)}`,
+							border: `2px dashed ${theme.palette.divider}`,
 							display: "flex",
 							flexDirection: "column",
 							alignItems: "center",
 							justifyContent: "center",
 							cursor: "pointer",
-							transition: "all 0.2s",
-							bgcolor: alpha(theme.palette.action.hover, 0.4),
+							transition: theme.transitions.create(
+								["border-color", "background-color", "box-shadow"],
+								{
+									duration: theme.transitions.duration.shorter,
+								},
+							),
+							color: "text.secondary",
+							bgcolor: "action.hover",
 							"&:hover": {
 								borderColor: theme.palette.primary.main,
 								bgcolor: alpha(theme.palette.primary.main, 0.04),
@@ -261,17 +266,9 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 							accept="image/*,application/pdf,video/*"
 							onChange={handleFileChange}
 						/>
-						<AddIcon sx={{ fontSize: 32, mb: 0.5, opacity: 0.6 }} />
-						<Typography
-							variant="caption"
-							sx={{
-								fontWeight: 700,
-								fontSize: "0.65rem",
-								letterSpacing: 0.5,
-								opacity: 0.8,
-							}}
-						>
-							ADD MEDIA
+						<AddIcon sx={{ fontSize: 32, mb: 0.5 }} />
+						<Typography variant="caption" sx={{ fontWeight: 600 }}>
+							Add files
 						</Typography>
 					</Box>
 				</Tooltip>
@@ -279,11 +276,11 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 
 			{files.length === 0 && (
 				<Box sx={{ ml: 1 }}>
-					<Typography variant="body2" color="textSecondary" sx={{ fontWeight: 500, opacity: 0.7 }}>
-						No media attached
+					<Typography variant="body2" color="textSecondary" sx={{ fontWeight: 500 }}>
+						No files yet
 					</Typography>
-					<Typography variant="caption" color="textDisabled" sx={{ display: "block" }}>
-						Images, Videos, or PDFs
+					<Typography variant="caption" color="textSecondary" sx={{ display: "block" }}>
+						Photos, videos or PDFs
 					</Typography>
 				</Box>
 			)}

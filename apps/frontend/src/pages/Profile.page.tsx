@@ -40,7 +40,7 @@ export default function ProfilePage() {
 		<Container maxWidth="md" sx={{ py: 4 }}>
 			<Stack spacing={4}>
 				<Box>
-					<Typography variant="h3" sx={{ fontWeight: 800 }}>
+					<Typography variant="h3" component="h1" sx={{ fontWeight: 800 }}>
 						Profile & Settings
 					</Typography>
 					<Typography variant="body1" color="textSecondary">

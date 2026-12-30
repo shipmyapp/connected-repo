@@ -12,7 +12,7 @@ test("homepage loads and redirects appropriately", async ({ page }) => {
 	const currentURL = page.url();
 	if (currentURL.includes("/auth/login")) {
 		// Unauthenticated state: should redirect to login
-		await expect(page.locator("h3")).toContainText("Welcome");
+		await expect(page.locator("h1")).toContainText("Welcome");
 	} else if (currentURL.includes("/dashboard") || currentURL.includes("/journal-entries/new")) {
 		// Authenticated state: should redirect to dashboard or new entry page
 		await expect(page.getByRole("link", { name: "Profile and settings" })).toBeVisible();

@@ -48,7 +48,7 @@ function MultipleThumbnailPreview({ attachments }: { attachments: FileSelectAll[
 				<ThumbnailItem key={img.id} attachment={img} />
 			))}
 			{images.length > 4 && (
-				<Typography variant="caption" sx={{ alignSelf: "center", opacity: 0.7 }}>
+				<Typography variant="caption" color="textSecondary" sx={{ alignSelf: "center" }}>
 					+{images.length - 4}
 				</Typography>
 			)}
@@ -109,7 +109,10 @@ export function JournalEntryCardView({
 							cursor: "pointer",
 							border: "1px solid",
 							borderColor: "divider",
-							transition: "all 0.25s ease-in-out",
+							transition: (theme) =>
+								theme.transitions.create(["transform", "box-shadow", "border-color"], {
+									duration: theme.transitions.duration.shorter,
+								}),
 							"&:hover": {
 								transform: "translateY(-6px)",
 								boxShadow: 6,

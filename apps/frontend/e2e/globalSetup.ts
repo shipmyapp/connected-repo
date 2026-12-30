@@ -19,7 +19,9 @@ async function createAuthState<T extends typeof devices>(
 	authFilePath: string,
 ) {
 	const browserType = deviceConfig.defaultBrowserType === "webkit" ? webkit : chromium;
-	const browser = await browserType.launch();
+	const browser = await browserType.launch({
+		executablePath: (browserType === chromium && process.env.CHROMIUM_PATH) || undefined,
+	});
 	const context = await browser.newContext(deviceConfig);
 	const page = await context.newPage();
 

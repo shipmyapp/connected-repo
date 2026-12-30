@@ -13,6 +13,12 @@
  *     `textDisabled`) and passes anything else to the DOM, where it paints nothing. TypeScript
  *     accepts the string, so only this catches it. A path belongs in `sx={{ color: "…" }}`.
  *
+ *  4. `transition: "all …"`: it animates layout too. Name the properties with
+ *     `theme.transitions.create([...])` (§7);
+ *  5. a `fontSize` under 12px (§3).
+ *
+ * The rendered half (overflow, contrast, tap targets, boxes in boxes) is `yarn check:design`.
+ *
  * A literal that cannot come from the theme (a canvas drawn in a worker, a third party's logo,
  * the fallback shown when the theme itself failed) carries a `design-literal: <why>` comment on
  * its line or in the three lines above it. Tests are not scanned.
@@ -37,6 +43,8 @@ const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*\d/;
 const GENERIC_FONT = /^(inherit|initial|unset|monospace|serif|sans-serif|system-ui|ui-monospace)$/;
 const FONT = /fontFamily\s*:\s*["'`]([^"'`]*)["'`]/;
 const COLOUR_PROP = /\bcolor=(?:"[a-z]+\.[a-zA-Z]+"|\{[^}]*["'][a-z]+\.[a-zA-Z]+["'][^}]*\})/;
+const TRANSITION_ALL = /\btransition\s*:\s*["'`]all\b/;
+const FONT_SIZE = /\bfontSize\s*:\s*(?:["'`]([\d.]+)(rem|px)["'`]|([\d.]+)\b)/;
 const REASON = /design-literal:\s*\S.{5,}/;
 const LOOK_BACK = 3;
 
@@ -66,6 +74,13 @@ const fontProblem = (code) => {
 	return families.some((f) => f !== "" && !GENERIC_FONT.test(f));
 };
 
+const isTinyFont = (code) => {
+	const match = FONT_SIZE.exec(code);
+	if (!match) return false;
+	const size = Number(match[1] ?? match[3]);
+	return (match[2] === "rem" ? size * 16 : size) < 12;
+};
+
 const problems = [];
 for (const { path, rel } of files) {
 	const lines = readFileSync(path, "utf8").split("\n");
@@ -83,6 +98,14 @@ for (const { path, rel } of files) {
 		const code = line.replace(/\/\/.*$/, "");
 		if (COLOUR_PROP.test(code)) {
 			problems.push(`${rel}:${i + 1}  palette path in a color prop: use textSecondary / error / … or sx  ${trimmed.slice(0, 80)}`);
+			return;
+		}
+		if (TRANSITION_ALL.test(code)) {
+			problems.push(`${rel}:${i + 1}  transition: all: name the properties with theme.transitions.create  ${trimmed.slice(0, 80)}`);
+			return;
+		}
+		if (isTinyFont(code)) {
+			problems.push(`${rel}:${i + 1}  words under 12px  ${trimmed.slice(0, 80)}`);
 			return;
 		}
 		// "#123" in a URL fragment or a selector is not a colour: only a literal inside a string.

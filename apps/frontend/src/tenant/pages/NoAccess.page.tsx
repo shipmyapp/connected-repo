@@ -68,7 +68,7 @@ export default function NoAccessPage() {
 							<LockOutlinedIcon fontSize="large" />
 						</Avatar>
 						<Box>
-							<Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
+							<Typography variant="h4" component="h1" sx={{ fontWeight: 800, mb: 1 }}>
 								{brand.appName} is private
 							</Typography>
 							<Typography color="textSecondary">

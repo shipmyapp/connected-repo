@@ -133,6 +133,10 @@ jobs:
       - name: Design guard
         run: yarn lint:design
 
+      # Every skill and command docs/prompts.md tells people to use exists.
+      - name: Prompts
+        run: yarn lint:prompts
+
       # Backend tests run against NODE_ENV=test using the committed
       # apps/backend/.env.test (placeholder values, DB pointed at localhost).
       # The postgres service above matches its postgres/postgres credentials;

@@ -116,7 +116,7 @@ export function TeamBrandingForm({ team, canManage }: TeamBrandingFormProps) {
 	};
 
 	const liveUrl = team.slug && rootDomain ? tenantUrlForSlug(team.slug) : null;
-	const primaryPreview = form.primaryColor.trim() || DEFAULT_APP_BRAND.themeColor;
+	const primaryPreview = form.primaryColor.trim() || "primary.main";
 	const disabled = !canManage || mutation.isPending;
 
 	return (
@@ -261,8 +261,6 @@ export function TeamBrandingForm({ team, canManage }: TeamBrandingFormProps) {
 					sx={{
 						p: 2,
 						borderRadius: 2,
-						border: "1px solid",
-						borderColor: "divider",
 						bgcolor: form.backgroundColor.trim() || "background.default",
 					}}
 				>
